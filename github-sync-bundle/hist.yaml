@@ -1,0 +1,116 @@
+- generic [ref=e1]:
+  - complementary [ref=e2]:
+    - generic [ref=e3]:
+      - emphasis [ref=e4]: RS
+      - text: System
+    - generic [ref=e5]: 遥感检索 · 指数处理
+    - tablist "功能模块" [ref=e6]:
+      - tab "检索下载" [ref=e7] [cursor=pointer]
+      - tab "指数处理" [ref=e13] [cursor=pointer]
+      - tab "时序分析" [ref=e20] [cursor=pointer]
+      - tab "InSAR 形变" [ref=e24] [cursor=pointer]
+      - tab "自动任务" [ref=e30] [cursor=pointer]
+      - tab "历史记录" [active] [selected] [ref=e35] [cursor=pointer]
+      - tab "设置" [ref=e41] [cursor=pointer]
+    - button "浅色模式" [ref=e47] [cursor=pointer]
+  - main [ref=e51]:
+    - text: ▸ ▸ ▸ ▸
+    - tabpanel [ref=e491]:
+      - generic [ref=e492]:
+        - generic [ref=e493]:
+          - generic [ref=e494]:
+            - generic [ref=e495] [cursor=pointer]:
+              - radio "全部" [checked] [ref=e496]
+              - text: 全部
+            - generic [ref=e497] [cursor=pointer]:
+              - radio "下载" [ref=e498]
+              - text: 下载
+            - generic [ref=e499] [cursor=pointer]:
+              - radio "指数处理" [ref=e500]
+              - text: 指数处理
+          - textbox "搜索场景 / 产品 / 指数…" [ref=e501]
+          - generic [ref=e502] [cursor=pointer]:
+            - checkbox "仅看失败" [ref=e503]
+            - text: 仅看失败
+        - generic [ref=e504]:
+          - generic [ref=e505]: 共 5 条 · 下载 4 · 处理 1 · 失败 2
+          - generic [ref=e506] [cursor=pointer]:
+            - checkbox "全选" [ref=e507]
+            - text: 全选
+          - button "↻ 刷新" [ref=e508] [cursor=pointer]
+          - button "重跑所选" [disabled] [ref=e509]
+          - button "删除所选" [disabled] [ref=e510]
+          - button "清空" [ref=e511] [cursor=pointer]
+      - paragraph [ref=e512]: 历史记录保存每次下载与指数处理的完整参数，服务重启后依然可以「按原条件重跑」：下载记录可直接重新下载影像，处理记录会用原来的场景、指数、掩膜/裁剪参数再算一遍（已删除的场景自动跳过）。
+      - generic [ref=e513]:
+        - generic [ref=e514]: 加载中…
+        - generic [ref=e592]:
+          - checkbox [ref=e594]
+          - generic [ref=e595]:
+            - generic [ref=e596]:
+              - generic [ref=e597]: insar
+              - generic "insar" [ref=e598]
+              - generic [ref=e599]: 已完成
+              - generic [ref=e600]: 11-25 14:41 · 3.8s
+            - generic [ref=e601]:
+              - button "↻ 重新处理" [ref=e602] [cursor=pointer]
+              - button "详情" [ref=e603] [cursor=pointer]
+              - button "删除" [ref=e604] [cursor=pointer]
+        - generic [ref=e605]:
+          - checkbox [ref=e607]
+          - generic [ref=e608]:
+            - generic [ref=e609]:
+              - generic [ref=e610]: 下载
+              - generic "Landsat 8/9 · LC09_L2SP_128033_20260831_2026…" [ref=e611]
+              - generic [ref=e612]: 进行中
+              - generic [ref=e613]: 11-25 14:39
+            - generic [ref=e614]: 格式 bands · 目录 /workspace/rs-system-optimiz…
+            - generic [ref=e615]: 10% · 下载中 blue 1/9：0.02 / 0.09 GB
+            - generic [ref=e617]:
+              - button "取消" [ref=e618] [cursor=pointer]
+              - button "↻ 重新下载" [ref=e619] [cursor=pointer]
+              - button "详情" [ref=e620] [cursor=pointer]
+              - button "删除" [ref=e621] [cursor=pointer]
+        - generic [ref=e622]:
+          - checkbox [ref=e624]
+          - generic [ref=e625]:
+            - generic [ref=e626]:
+              - generic [ref=e627]: 下载
+              - generic "Landsat 8/9 · LC08_L2SP_128033_20260901_2026…" [ref=e628]
+              - generic [ref=e629]: 失败
+              - generic [ref=e630]: 11-25 14:37 · 1.9s
+            - generic [ref=e631]: 格式 bands · 目录 /workspace/rs-system-optimiz…
+            - generic [ref=e632]: "RuntimeError: Landsat 下载失败（已依次尝试主通道与备用通道）——USGS M2M：未配置用户名/M2M Token；Planetary Computer：备用通道未找到该场景（LC08_L2SP_128033_20260901_20260911_02_T1）：LC08_L2SP_128033_20260901_02_T1 → HTTP 404"
+            - generic [ref=e633]:
+              - button "↻ 重新下载" [ref=e634] [cursor=pointer]
+              - button "详情" [ref=e635] [cursor=pointer]
+              - button "删除" [ref=e636] [cursor=pointer]
+        - generic [ref=e637]:
+          - checkbox [ref=e639]
+          - generic [ref=e640]:
+            - generic [ref=e641]:
+              - generic [ref=e642]: 下载
+              - generic "Landsat 8/9 · LC08_L2SP_128033_20261103_2026…" [ref=e643]
+              - generic [ref=e644]: 失败
+              - generic [ref=e645]: 11-25 14:29 · 1.8s
+            - generic [ref=e646]: 格式 bands · 目录 /workspace/rs-system-optimiz…
+            - generic [ref=e647]: "RuntimeError: Landsat 下载失败（已依次尝试主通道与备用通道）——USGS M2M：未配置用户名/M2M Token；Planetary Computer：备用通道未找到该场景（LC08_L2SP_128033_20261103_20261104_02_T1）：LC08_L2SP_128033_20261103_02_T1 → HTTP 404"
+            - generic [ref=e648]:
+              - button "↻ 重新下载" [ref=e649] [cursor=pointer]
+              - button "详情" [ref=e650] [cursor=pointer]
+              - button "删除" [ref=e651] [cursor=pointer]
+        - generic [ref=e652]:
+          - checkbox [ref=e654]
+          - generic [ref=e655]:
+            - generic [ref=e656]:
+              - generic [ref=e657]: 下载
+              - generic "Landsat 8/9 · LC09_L2SP_128033_20261018_2026…" [ref=e658]
+              - generic [ref=e659]: 进行中
+              - generic [ref=e660]: 11-25 14:29
+            - generic [ref=e661]: 格式 bands · 目录 /workspace/rs-system-optimiz…
+            - generic [ref=e662]: 16% · 下载中 blue 1/9：0.08 / 0.09 GB
+            - generic [ref=e664]:
+              - button "取消" [ref=e665] [cursor=pointer]
+              - button "↻ 重新下载" [ref=e666] [cursor=pointer]
+              - button "详情" [ref=e667] [cursor=pointer]
+              - button "删除" [ref=e668] [cursor=pointer]

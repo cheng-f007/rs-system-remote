@@ -1,0 +1,45 @@
+- generic [ref=e1]:
+  - complementary [ref=e2]:
+    - generic [ref=e3]:
+      - emphasis [ref=e4]: RS
+      - text: System
+    - generic [ref=e5]: 遥感检索 · 指数处理
+    - tablist "功能模块" [ref=e6]:
+      - tab "检索下载" [ref=e7] [cursor=pointer]
+      - tab "指数处理" [ref=e13] [cursor=pointer]
+      - tab "时序分析" [ref=e20] [cursor=pointer]
+      - tab "InSAR 形变" [ref=e24] [cursor=pointer]
+      - tab "自动任务" [ref=e30] [cursor=pointer]
+      - tab "历史记录" [ref=e35] [cursor=pointer]
+      - tab "设置" [active] [selected] [ref=e41] [cursor=pointer]
+    - button "浅色模式" [ref=e47] [cursor=pointer]
+  - main [ref=e51]:
+    - text: ▸ ▸ ▸
+    - tabpanel [ref=e150]:
+      - generic [ref=e151]:
+        - heading "数据源账号" [level=3] [ref=e152]
+        - paragraph [ref=e153]:
+          - text: 凭据仅保存在本机 data/credentials.json。哨兵账号在
+          - link "CDSE" [ref=e154] [cursor=pointer]:
+            - /url: https://dataspace.copernicus.eu/
+          - text: 注册；Landsat 在
+          - link "USGS ERS" [ref=e155] [cursor=pointer]:
+            - /url: https://ers.cr.usgs.gov/
+          - text: 注册并在 Profile 中申请 M2M Token。
+        - paragraph [ref=e156]: Landsat 下载有备用通道：USGS M2M 未开通 MACHINE 权限、登录失败或下载中断时，会自动改用 Microsoft Planetary Computer 公共镜像（匿名可用、无需 USGS 权限），检索也会自动降级到该通道，结果行标注「备用」。
+        - generic [ref=e157]:
+          - generic [ref=e158]:
+            - text: 哨兵（CDSE）用户名
+            - textbox "哨兵（CDSE）用户名" [ref=e159]
+          - generic [ref=e160]:
+            - text: 哨兵密码
+            - textbox "哨兵密码" [ref=e161]:
+              - /placeholder: 未设置
+          - generic [ref=e162]:
+            - text: Landsat 用户名
+            - textbox "Landsat 用户名" [ref=e163]
+          - generic [ref=e164]:
+            - text: Landsat M2M Token
+            - textbox "Landsat M2M Token" [ref=e165]:
+              - /placeholder: 未设置
+          - button "保存设置" [ref=e166] [cursor=pointer]

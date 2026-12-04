@@ -1,0 +1,166 @@
+- generic [ref=e1]:
+  - complementary [ref=e2]:
+    - generic [ref=e3]:
+      - emphasis [ref=e4]: RS
+      - text: System
+    - generic [ref=e5]: 遥感检索 · 指数处理
+    - tablist "功能模块" [ref=e6]:
+      - tab "检索下载" [ref=e7] [cursor=pointer]
+      - tab "指数处理" [ref=e13] [cursor=pointer]
+      - tab "时序分析" [ref=e20] [cursor=pointer]
+      - tab "InSAR 形变" [ref=e24] [cursor=pointer]
+      - tab "矿山专题" [ref=e30] [cursor=pointer]
+      - tab "生态监测" [selected] [ref=e35] [cursor=pointer]
+      - tab "自动任务" [ref=e40] [cursor=pointer]
+      - tab "历史记录" [ref=e45] [cursor=pointer]
+      - tab "设置" [ref=e51] [cursor=pointer]
+    - button "浅色模式" [ref=e57] [cursor=pointer]
+  - main [ref=e61]:
+    - text: ▸ ▸ ▸
+    - tabpanel [ref=e160]:
+      - tablist [ref=e161]:
+        - tab "一期·本底反演" [ref=e162] [cursor=pointer]
+        - tab "三期·格局/城镇/水域" [ref=e163] [cursor=pointer]
+        - tab "四期·退化/耕地" [ref=e164] [cursor=pointer]
+        - tab "五期·机器学习分类" [ref=e165] [cursor=pointer]
+      - generic [ref=e166]:
+        - complementary [ref=e167]:
+          - generic [ref=e168]:
+            - heading "范围与场景（共用）" [level=3] [ref=e169]
+            - generic [ref=e170] [cursor=pointer]:
+              - checkbox "使用检索页 AOI 范围（矩形）" [checked] [ref=e171]
+              - text: 使用检索页 AOI 范围（矩形）
+            - generic [ref=e172]:
+              - generic [ref=e173] [cursor=pointer]:
+                - checkbox "按上传边界精确裁剪（逐像元）" [checked] [ref=e174]
+                - text: 按上传边界精确裁剪（逐像元）
+              - generic [ref=e175] [cursor=pointer]:
+                - text: 上传边界（KML / KMZ / GeoJSON / SHP.zip）
+                - button "上传边界（KML / KMZ / GeoJSON / SHP.zip）" [ref=e176]
+              - generic [ref=e177]:
+                - text: 已加载 test_boundary · 面积 389.197 km² · 5 个顶点 · 已启用 ·
+                - generic [ref=e283]: 临时边界，不保存
+              - generic [ref=e178]:
+                - button "🗺 预览边界" [ref=e179] [cursor=pointer]
+                - button "移除" [ref=e180] [cursor=pointer]
+              - paragraph [ref=e181]: 裁剪在「单景分类」时按边界逐像元生效；三期/四期分析消费已分类结果，须用同一边界逐景分类以保证可比。临时边界不落盘/不进历史。
+            - textbox "搜索场景（日期 / 来源）…" [ref=e182]
+            - generic [ref=e184] [cursor=pointer]:
+              - checkbox "2021-08-26 · sentinel" [checked] [ref=e185]
+              - generic "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE" [ref=e186]: 2021-08-26 · sentinel
+            - paragraph [ref=e187]: 勾选单景做分类；勾选 2 景以上做跨期分析（按日期排序）。三期/四期需先对所选场景逐一完成「单景分类」。
+          - generic [ref=e188]:
+            - generic [ref=e189]:
+              - heading "生态系统分类" [level=3] [ref=e190]
+              - paragraph [ref=e191]: 决策树六类：森林 / 灌丛 / 草地 / 湿地水体 / 农田 / 城镇。阈值为经验值，可在规则面板调整。
+              - button "🌿 单景分类" [ref=e192] [cursor=pointer]
+            - generic [ref=e194]:
+              - heading "植被长势动态" [level=3] [ref=e195]
+              - generic [ref=e196]:
+                - text: 距平指数
+                - combobox "距平指数" [ref=e197] [cursor=pointer]:
+                  - option "NDVI 归一化植被指数" [selected]
+                  - option "EVI 增强植被指数"
+              - paragraph [ref=e198]: 逐景全域均值 + 区域基线距平 + Mann-Kendall 趋势。
+              - button "📈 计算长势动态" [ref=e199] [cursor=pointer]
+            - generic [ref=e201]:
+              - heading "分类规则（可编辑阈值）" [level=3] [ref=e202]
+              - generic [ref=e203]:
+                - generic [ref=e204]: 按优先级短路判定；阈值经验值待实地标定
+                - generic [ref=e205]:
+                  - generic [ref=e206]:
+                    - generic "湿地/水体·MNDWI阈值" [ref=e207]
+                    - spinbutton "湿地/水体·MNDWI阈值" [ref=e208]: "0.1"
+                  - generic [ref=e209]:
+                    - generic "湿地/水体·NDVI阈值" [ref=e210]
+                    - spinbutton "湿地/水体·NDVI阈值" [ref=e211]: "0.35"
+                  - generic [ref=e212]:
+                    - generic "湿地/水体·NDWI(四波段)阈值" [ref=e213]
+                    - spinbutton "湿地/水体·NDWI(四波段)阈值" [ref=e214]: "0.15"
+                  - generic [ref=e215]:
+                    - generic "湿地/水体·NDVI(四波段)阈值" [ref=e216]
+                    - spinbutton "湿地/水体·NDVI(四波段)阈值" [ref=e217]: "0.35"
+                  - generic [ref=e218]:
+                    - generic "城镇建设用地·NDVI阈值" [ref=e219]
+                    - spinbutton "城镇建设用地·NDVI阈值" [ref=e220]: "0.3"
+                  - generic [ref=e221]:
+                    - generic "城镇建设用地·BSI阈值" [ref=e222]
+                    - spinbutton "城镇建设用地·BSI阈值" [ref=e223]: "0.05"
+                  - generic [ref=e224]:
+                    - generic "城镇建设用地·NDVI(四波段)阈值" [ref=e225]
+                    - spinbutton "城镇建设用地·NDVI(四波段)阈值" [ref=e226]: "0.28"
+                  - generic [ref=e227]:
+                    - generic "城镇建设用地·BSI4B(四波段)阈值" [ref=e228]
+                    - spinbutton "城镇建设用地·BSI4B(四波段)阈值" [ref=e229]: "0.2"
+                  - generic [ref=e230]:
+                    - generic "农田·NDVI阈值" [ref=e231]
+                    - spinbutton "农田·NDVI阈值" [ref=e232]: "0.5"
+                  - generic [ref=e233]:
+                    - generic "农田·FVC阈值" [ref=e234]
+                    - spinbutton "农田·FVC阈值" [ref=e235]: "0.6"
+                  - generic [ref=e236]:
+                    - generic "森林·NDVI阈值" [ref=e237]
+                    - spinbutton "森林·NDVI阈值" [ref=e238]: "0.65"
+                  - generic [ref=e239]:
+                    - generic "森林·FVC阈值" [ref=e240]
+                    - spinbutton "森林·FVC阈值" [ref=e241]: "0.75"
+                  - generic [ref=e242]:
+                    - generic "森林·EVI阈值" [ref=e243]
+                    - spinbutton "森林·EVI阈值" [ref=e244]: "0.5"
+                  - generic [ref=e245]:
+                    - generic "灌丛·NDVI阈值" [ref=e246]
+                    - spinbutton "灌丛·NDVI阈值" [ref=e247]: "0.45"
+                  - generic [ref=e248]:
+                    - generic "灌丛·NDVI阈值" [ref=e249]
+                    - spinbutton "灌丛·NDVI阈值" [ref=e250]: "0.65"
+                  - generic [ref=e251]:
+                    - generic "灌丛·FVC阈值" [ref=e252]
+                    - spinbutton "灌丛·FVC阈值" [ref=e253]: "0.45"
+                  - generic [ref=e254]:
+                    - generic "灌丛·FVC阈值" [ref=e255]
+                    - spinbutton "灌丛·FVC阈值" [ref=e256]: "0.75"
+                  - generic [ref=e257]:
+                    - generic "草地·NDVI阈值" [ref=e258]
+                    - spinbutton "草地·NDVI阈值" [ref=e259]: "0.25"
+                  - generic [ref=e260]:
+                    - generic "草地·NDVI阈值" [ref=e261]
+                    - spinbutton "草地·NDVI阈值" [ref=e262]: "0.45"
+                  - generic [ref=e263]:
+                    - generic "草地·FVC阈值" [ref=e264]
+                    - spinbutton "草地·FVC阈值" [ref=e265]: "0.2"
+                  - generic [ref=e266]:
+                    - generic "草地·FVC阈值" [ref=e267]
+                    - spinbutton "草地·FVC阈值" [ref=e268]: "0.5"
+                  - generic [ref=e269]:
+                    - generic "最低置信度（低于此值标未分类）" [ref=e270]
+                    - spinbutton "最低置信度（低于此值标未分类）" [ref=e271]: "0.35"
+        - generic [ref=e273]:
+          - generic [ref=e274]:
+            - heading "分类专题图与面积占比" [level=3] [ref=e275]
+            - generic [ref=e276]: 分类后显示专题图预览
+            - generic [ref=e278]: 分类结果的六类面积表显示在此
+          - generic [ref=e279]:
+            - heading "植被长势动态" [level=3] [ref=e280]
+            - generic [ref=e281]: 计算后显示逐景 NDVI 均值与距平趋势
+  - dialog "边界预览 · test_boundary" [ref=e284]:
+    - generic [ref=e285]:
+      - generic [ref=e286]:
+        - generic [ref=e287]: 边界预览 · test_boundary
+        - button "×" [active] [ref=e288] [cursor=pointer]
+      - generic [ref=e289]:
+        - generic:
+          - generic:
+            - img:
+              - generic [ref=e290] [cursor=pointer]
+        - generic:
+          - generic [ref=e291]:
+            - button "Zoom in" [ref=e292] [cursor=pointer]: +
+            - button "Zoom out" [ref=e293] [cursor=pointer]: −
+          - button "Layers" [ref=e295] [cursor=pointer]
+          - generic [ref=e296]:
+            - link "Leaflet" [ref=e297] [cursor=pointer]:
+              - /url: https://leafletjs.com
+            - text: "| © ESRI"
+      - generic [ref=e302]:
+        - generic [ref=e303]: 389.197 km² · 5 个顶点 · 外包框 109.0000, 38.0000, 109.2000, 38.2000
+        - button "关闭" [ref=e304] [cursor=pointer]
