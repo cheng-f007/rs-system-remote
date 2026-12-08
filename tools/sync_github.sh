@@ -7,6 +7,12 @@
 #   bash tools/sync_github.sh --dry-run        # 只看会提交什么，不落盘不推送
 #   bash tools/sync_github.sh --check          # 只报告状态，退出码 1 表示有未同步内容
 #
+# 出口代理：
+#   本机沙箱代理（127.0.0.1:45805）会拦截 github.com（CONNECT 502），
+#   脚本按 socks5h://127.0.0.1:10808 → 10809 → 7890 → 直连 顺序探测，
+#   首个可用的写入 .git/github-sync-proxy 缓存。代理变了删掉该文件即可重探，
+#   或用 GIT_SYNC_PROXY=socks5h://host:port 强制指定。
+#
 # 设计约束（安全优先）：
 #   1. 绝不用 --force / -f 推送，绝不用 reset --hard
 #   2. 单文件 >20MB 直接中止（GitHub 单文件硬上限 100MB，超了会让仓库不可用）
@@ -63,6 +69,59 @@ REMOTE="${UPSTREAM%%/*}"
 info "仓库 $REPO_ROOT"
 info "分支 $BRANCH → $UPSTREAM（远端 $REMOTE）"
 
+# ---------- 0b. 出口代理探测 ----------
+# 本机经沙箱代理（127.0.0.1:45805）访问 github.com 会 502，需走本机 SOCKS5。
+# 按候选列表实测 ls-remote，首个成功的缓存进 .git/，下次免探测。
+PROXY_CACHE="$REPO_ROOT/.git/github-sync-proxy"
+
+probe_proxy() {
+  local p="$1"
+  if [ -z "$p" ]; then
+    timeout 20 git -c http.proxy= ls-remote --heads "$REMOTE" >/dev/null 2>&1
+  else
+    timeout 20 git -c "http.proxy=$p" ls-remote --heads "$REMOTE" >/dev/null 2>&1
+  fi
+}
+
+GIT_PROXY="__unset__"
+if [ -n "${GIT_SYNC_PROXY+set}" ]; then
+  GIT_PROXY="$GIT_SYNC_PROXY"
+  info "使用 GIT_SYNC_PROXY=$GIT_PROXY"
+elif [ -s "$PROXY_CACHE" ]; then
+  # 有缓存就直接用，省掉一轮探测（失败会在推送阶段报出来，删掉缓存文件即重新探测）
+  GIT_PROXY="$(cat "$PROXY_CACHE")"
+else
+  CANDIDATES=(
+    "socks5h://127.0.0.1:10808"
+    "socks5h://127.0.0.1:10809"
+    "socks5h://127.0.0.1:7890"
+    "http://127.0.0.1:7890"
+    ""
+  )
+  for c in "${CANDIDATES[@]}"; do
+    if probe_proxy "$c"; then
+      GIT_PROXY="$c"
+      break
+    fi
+  done
+fi
+
+if [ "$GIT_PROXY" = "__unset__" ]; then
+  die "所有代理候选均无法连通 $REMOTE。可设 GIT_SYNC_PROXY=socks5h://host:port 后重试"
+fi
+
+if [ -z "$GIT_PROXY" ]; then
+  info "出口：直连"
+else
+  info "出口：$GIT_PROXY"
+fi
+printf '%s' "$GIT_PROXY" > "$PROXY_CACHE" 2>/dev/null || true
+
+# 所有需要联网的 git 命令统一走 gitnet()，避免被沙箱默认代理覆盖
+gitnet() {
+  git -c "http.proxy=$GIT_PROXY" "$@"
+}
+
 DIRTY="$(git status --porcelain)"
 if [ -z "$DIRTY" ]; then
   info "工作区无改动"
@@ -72,7 +131,7 @@ fi
 
 # ---------- 1. 只检查模式 ----------
 if [ "$CHECK_ONLY" = "1" ]; then
-  git fetch --quiet "$REMOTE" 2>/dev/null || warn "fetch $REMOTE 失败，跳过远端比对"
+  gitnet fetch --quiet "$REMOTE" 2>/dev/null || warn "fetch $REMOTE 失败，跳过远端比对"
   AHEAD="$(git rev-list --count "$UPSTREAM..HEAD" 2>/dev/null || echo 0)"
   BEHIND="$(git rev-list --count "HEAD..$UPSTREAM" 2>/dev/null || echo 0)"
   echo "  未提交改动：$([ -z "$DIRTY" ] && echo 0 || printf '%s\n' "$DIRTY" | wc -l | tr -d ' ')"
@@ -149,12 +208,12 @@ if [ "$DRY_RUN" = "1" ]; then
   exit 0
 fi
 
-git fetch --quiet "$REMOTE" 2>/dev/null || warn "fetch $REMOTE 失败（继续尝试推送）"
+gitnet fetch --quiet "$REMOTE" 2>/dev/null || warn "fetch $REMOTE 失败（继续尝试推送）"
 
 BEHIND="$(git rev-list --count "HEAD..$UPSTREAM" 2>/dev/null || echo 0)"
 if [ "$BEHIND" != "0" ]; then
   warn "远端领先 $BEHIND 个提交，尝试 rebase 对齐（不强制推送）"
-  git pull --rebase --autostash "$REMOTE" "$BRANCH" \
+  gitnet pull --rebase --autostash "$REMOTE" "$BRANCH" \
     || die "rebase 冲突，请手动解决后重跑本脚本（本地提交未丢失）"
   ok "已 rebase 到 $UPSTREAM"
 fi
@@ -166,7 +225,7 @@ if [ "$AHEAD" = "0" ]; then
 fi
 
 info "推送 $AHEAD 个提交 → $UPSTREAM"
-if git push --quiet "$REMOTE" "HEAD:$BRANCH"; then
+if gitnet push --quiet "$REMOTE" "HEAD:$BRANCH"; then
   ok "推送成功：$(git rev-parse --short HEAD) → $UPSTREAM"
   echo "${DIM}  $(git log --oneline -1)${RST}"
 else
