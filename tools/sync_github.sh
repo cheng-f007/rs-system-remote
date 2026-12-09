@@ -13,6 +13,10 @@
 #   首个可用的写入 .git/github-sync-proxy 缓存。代理变了删掉该文件即可重探，
 #   或用 GIT_SYNC_PROXY=socks5h://host:port 强制指定。
 #
+# 鉴权：
+#   优先读取环境里的 GH_PAT / GITHUB_TOKEN，用一次性 credential helper 注入，
+#   Token 不写入 URL、不落盘、不出现在进程参数里；没有则走 git credential helper。
+#
 # 设计约束（安全优先）：
 #   1. 绝不用 --force / -f 推送，绝不用 reset --hard
 #   2. 单文件 >20MB 直接中止（GitHub 单文件硬上限 100MB，超了会让仓库不可用）
@@ -117,9 +121,20 @@ else
 fi
 printf '%s' "$GIT_PROXY" > "$PROXY_CACHE" 2>/dev/null || true
 
-# 所有需要联网的 git 命令统一走 gitnet()，避免被沙箱默认代理覆盖
+# 所有需要联网的 git 命令统一走 gitnet()，避免被沙箱默认代理覆盖。
+# 非交互环境优先用 GH_PAT / GITHUB_TOKEN，避免 GCM 因无 GUI 而取不到凭据。
+CRED_ARGS=()
+GH_TOKEN="${GH_PAT:-${GITHUB_TOKEN:-}}"
+if [ -n "$GH_TOKEN" ]; then
+  export GH_SYNC_TOKEN="$GH_TOKEN"
+  CRED_ARGS=(-c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo password="$GH_SYNC_TOKEN"; }; f')
+  info "鉴权：环境 GitHub Token（不落盘）"
+else
+  info "鉴权：git credential helper"
+fi
+
 gitnet() {
-  git -c "http.proxy=$GIT_PROXY" "$@"
+  git "${CRED_ARGS[@]}" -c "http.proxy=$GIT_PROXY" "$@"
 }
 
 DIRTY="$(git status --porcelain)"
