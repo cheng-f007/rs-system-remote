@@ -1,0 +1,1644 @@
+{
+  "aoi": {
+    "id": "a0e98be8acd1",
+    "name": "袁大滩",
+    "bbox": [
+      109.42142399,
+      38.22641819,
+      109.59428064,
+      38.37793864
+    ],
+    "area_km2": 189.991,
+    "vertices": 386
+  },
+  "scene": "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE",
+  "product_id": "a4079dd1-f4e8-432c-b018-1f3031240f85",
+  "indices": [
+    "NDVI",
+    "FVC",
+    "SAVI",
+    "EVI",
+    "NDWI",
+    "BSI"
+  ],
+  "task": "b670cf7d894a",
+  "results": [
+    {
+      "scene_id": "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE",
+      "index": "BSI",
+      "scene_date": "2021-08-26",
+      "tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI.tif",
+      "out_dir": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI",
+      "preview_fs": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI_preview.png",
+      "preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/preview",
+      "stats": {
+        "min": -0.3106,
+        "max": 0.3157,
+        "mean": 0.0203,
+        "std": 0.0862,
+        "p2": -0.2094,
+        "p50": 0.0547,
+        "p98": 0.1044,
+        "valid_pct": 100.0,
+        "valid_px": 1896035,
+        "area_km2": 189.603
+      },
+      "pixel_area_km2": 0.0001,
+      "legend": {
+        "vmin": -0.6,
+        "vmax": 0.8,
+        "ramp": "dry"
+      },
+      "hist": {
+        "edges": [
+          -0.6,
+          -0.5417,
+          -0.4833,
+          -0.425,
+          -0.3667,
+          -0.3083,
+          -0.25,
+          -0.1917,
+          -0.1333,
+          -0.075,
+          -0.0167,
+          0.0417,
+          0.1,
+          0.1583,
+          0.2167,
+          0.275,
+          0.3333,
+          0.3917,
+          0.45,
+          0.5083,
+          0.5667,
+          0.625,
+          0.6833,
+          0.7417,
+          0.8
+        ],
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          4138,
+          73837,
+          117991,
+          90102,
+          137079,
+          361828,
+          1036087,
+          74917,
+          45,
+          8,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "class_preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/class",
+      "classes": [
+        {
+          "label": "-0.6 - -0.46",
+          "count": 0,
+          "pct": 0.0,
+          "area_km2": 0.0
+        },
+        {
+          "label": "-0.46 - -0.32",
+          "count": 0,
+          "pct": 0.0,
+          "area_km2": 0.0
+        },
+        {
+          "label": "-0.32 - -0.18",
+          "count": 106285,
+          "pct": 5.6,
+          "area_km2": 10.629
+        },
+        {
+          "label": "-0.18 - -0.04",
+          "count": 248187,
+          "pct": 13.1,
+          "area_km2": 24.819
+        },
+        {
+          "label": "-0.04 - 0.1",
+          "count": 1466591,
+          "pct": 77.3,
+          "area_km2": 146.659
+        },
+        {
+          "label": "0.1 - 0.24",
+          "count": 74964,
+          "pct": 4.0,
+          "area_km2": 7.496
+        },
+        {
+          "label": "0.24 - 0.38",
+          "count": 8,
+          "pct": 0.0,
+          "area_km2": 0.001
+        },
+        {
+          "label": "0.38 - 0.52",
+          "count": 0,
+          "pct": 0.0,
+          "area_km2": 0.0
+        },
+        {
+          "label": "0.52 - 0.66",
+          "count": 0,
+          "pct": 0.0,
+          "area_km2": 0.0
+        }
+      ],
+      "class_colors": [
+        "#FFF8BC",
+        "#FEEC9D",
+        "#FEDE80",
+        "#FEC763",
+        "#FDAC49",
+        "#FD923E",
+        "#F55F2C",
+        "#E32C21",
+        "#BF0225",
+        "#950026"
+      ],
+      "sym_symbology_json": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI_symbology.json",
+      "sym_class_tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI_class.tif",
+      "sym_clr": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI.clr",
+      "sym_qml": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI_class.qml",
+      "sym_lyrx": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI_class.lyrx",
+      "symbology": {
+        "lyrx": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI_class.lyrx",
+        "qml": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI_class.qml",
+        "clr": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI.clr",
+        "class_tif": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI_class.tif",
+        "json": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/BSI/BSI_symbology.json"
+      },
+      "note": "值越大裸土/建设/采坑暴露越强",
+      "mask_strategy": "cloud",
+      "params": {},
+      "quality": {
+        "level": "ok",
+        "warnings": []
+      },
+      "clip": {
+        "aoi_id": "a0e98be8acd1",
+        "name": "袁大滩",
+        "area_km2": 189.991,
+        "bbox": [
+          109.42142399,
+          38.22641819,
+          109.59428064,
+          38.37793864
+        ],
+        "pixels": 1896065,
+        "raster_area_km2": 189.607,
+        "all_touched": false
+      },
+      "preprocess": {
+        "mode": "product",
+        "level": "L1",
+        "mode_label": "沿用产品自带反射率（不做额外处理）",
+        "applied": false,
+        "method": "6s",
+        "method_label": "6S 辐射传输（专业：逐像元反演 + 气溶胶自反演）",
+        "pct": 1.0,
+        "alpha": 1.3,
+        "vis": 23.0,
+        "atmo": "mls",
+        "atmo_label": "Mid-Latitude Summer 中纬夏季",
+        "aerosol": "rural",
+        "aerosol_label": "Rural 乡村/山地",
+        "elev": 0.0,
+        "aod": null,
+        "aod_mode": "自动反演（暗像元）",
+        "wv": null,
+        "sixs": {
+          "error": "6S 调用失败：[Errno 13] Permission denied: '/workspace/rs-system-optimized/tools/sixs/bin/sixs.exe'",
+          "fallback": "6S 调用失败，已回退内置方法"
+        },
+        "sun_elevation": null,
+        "meta_source": "内置系数",
+        "bands": {
+          "blue": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "green": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "red": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "nir": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir1": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir2": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene_id": "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE",
+      "index": "EVI",
+      "scene_date": "2021-08-26",
+      "tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI.tif",
+      "out_dir": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI",
+      "preview_fs": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI_preview.png",
+      "preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/preview",
+      "stats": {
+        "min": -1.5,
+        "max": 1.5,
+        "mean": 0.2784,
+        "std": 0.1855,
+        "p2": 0.0842,
+        "p50": 0.2053,
+        "p98": 0.7555,
+        "valid_pct": 100.0,
+        "valid_px": 1896065,
+        "area_km2": 189.607
+      },
+      "pixel_area_km2": 0.0001,
+      "legend": {
+        "vmin": -0.2,
+        "vmax": 0.9,
+        "ramp": "veg"
+      },
+      "hist": {
+        "edges": [
+          -0.2,
+          -0.1542,
+          -0.1083,
+          -0.0625,
+          -0.0167,
+          0.0292,
+          0.075,
+          0.1208,
+          0.1667,
+          0.2125,
+          0.2583,
+          0.3042,
+          0.35,
+          0.3958,
+          0.4417,
+          0.4875,
+          0.5333,
+          0.5792,
+          0.625,
+          0.6708,
+          0.7167,
+          0.7625,
+          0.8083,
+          0.8542,
+          0.9
+        ],
+        "counts": [
+          2,
+          234,
+          493,
+          1372,
+          9171,
+          19164,
+          101129,
+          474820,
+          390298,
+          225316,
+          144366,
+          97134,
+          64717,
+          45945,
+          36457,
+          32232,
+          31409,
+          34109,
+          44447,
+          60824,
+          49739,
+          18078,
+          5949,
+          3768
+        ]
+      },
+      "class_preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/class",
+      "classes": [
+        {
+          "label": "-0.2 - -0.09",
+          "count": 402,
+          "pct": 0.0,
+          "area_km2": 0.04
+        },
+        {
+          "label": "-0.09 - 0.02",
+          "count": 8562,
+          "pct": 0.5,
+          "area_km2": 0.856
+        },
+        {
+          "label": "0.02 - 0.13",
+          "count": 196368,
+          "pct": 10.4,
+          "area_km2": 19.637
+        },
+        {
+          "label": "0.13 - 0.24",
+          "count": 940302,
+          "pct": 49.6,
+          "area_km2": 94.03
+        },
+        {
+          "label": "0.24 - 0.35",
+          "count": 317890,
+          "pct": 16.8,
+          "area_km2": 31.789
+        },
+        {
+          "label": "0.35 - 0.46",
+          "count": 125946,
+          "pct": 6.6,
+          "area_km2": 12.595
+        },
+        {
+          "label": "0.46 - 0.57",
+          "count": 78472,
+          "pct": 4.1,
+          "area_km2": 7.847
+        },
+        {
+          "label": "0.57 - 0.68",
+          "count": 96033,
+          "pct": 5.1,
+          "area_km2": 9.603
+        },
+        {
+          "label": "0.68 - 0.79",
+          "count": 112838,
+          "pct": 6.0,
+          "area_km2": 11.284
+        }
+      ],
+      "class_colors": [
+        "#BE1826",
+        "#E54E35",
+        "#F88D52",
+        "#FDC776",
+        "#FEEFA5",
+        "#ECF7A5",
+        "#BFE47A",
+        "#86CB66",
+        "#40AA59",
+        "#0D8043"
+      ],
+      "sym_symbology_json": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI_symbology.json",
+      "sym_class_tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI_class.tif",
+      "sym_clr": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI.clr",
+      "sym_qml": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI_class.qml",
+      "sym_lyrx": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI_class.lyrx",
+      "symbology": {
+        "lyrx": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI_class.lyrx",
+        "qml": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI_class.qml",
+        "clr": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI.clr",
+        "class_tif": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI_class.tif",
+        "json": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/EVI/EVI_symbology.json"
+      },
+      "l": 1.0,
+      "formula": "EVI（三波段标准式）",
+      "mask_strategy": "cloud",
+      "params": {
+        "l": 1.0,
+        "formula": "evi"
+      },
+      "quality": {
+        "level": "ok",
+        "warnings": []
+      },
+      "clip": {
+        "aoi_id": "a0e98be8acd1",
+        "name": "袁大滩",
+        "area_km2": 189.991,
+        "bbox": [
+          109.42142399,
+          38.22641819,
+          109.59428064,
+          38.37793864
+        ],
+        "pixels": 1896065,
+        "raster_area_km2": 189.607,
+        "all_touched": false
+      },
+      "preprocess": {
+        "mode": "product",
+        "level": "L1",
+        "mode_label": "沿用产品自带反射率（不做额外处理）",
+        "applied": false,
+        "method": "6s",
+        "method_label": "6S 辐射传输（专业：逐像元反演 + 气溶胶自反演）",
+        "pct": 1.0,
+        "alpha": 1.3,
+        "vis": 23.0,
+        "atmo": "mls",
+        "atmo_label": "Mid-Latitude Summer 中纬夏季",
+        "aerosol": "rural",
+        "aerosol_label": "Rural 乡村/山地",
+        "elev": 0.0,
+        "aod": null,
+        "aod_mode": "自动反演（暗像元）",
+        "wv": null,
+        "sixs": {
+          "error": "6S 调用失败：[Errno 13] Permission denied: '/workspace/rs-system-optimized/tools/sixs/bin/sixs.exe'",
+          "fallback": "6S 调用失败，已回退内置方法"
+        },
+        "sun_elevation": null,
+        "meta_source": "内置系数",
+        "bands": {
+          "blue": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "green": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "red": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "nir": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir1": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir2": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene_id": "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE",
+      "index": "FVC",
+      "scene_date": "2021-08-26",
+      "tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC.tif",
+      "out_dir": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC",
+      "preview_fs": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC_preview.png",
+      "preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/preview",
+      "stats": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.2741,
+        "std": 0.2749,
+        "p2": 0.0,
+        "p50": 0.1671,
+        "p98": 0.964,
+        "valid_pct": 100.0,
+        "valid_px": 1896065,
+        "area_km2": 189.607
+      },
+      "pixel_area_km2": 0.0001,
+      "legend": {
+        "vmin": 0,
+        "vmax": 1,
+        "ramp": "veg"
+      },
+      "hist": {
+        "edges": [
+          0.0,
+          0.0417,
+          0.0833,
+          0.125,
+          0.1667,
+          0.2083,
+          0.25,
+          0.2917,
+          0.3333,
+          0.375,
+          0.4167,
+          0.4583,
+          0.5,
+          0.5417,
+          0.5833,
+          0.625,
+          0.6667,
+          0.7083,
+          0.75,
+          0.7917,
+          0.8333,
+          0.875,
+          0.9167,
+          0.9583,
+          1.0
+        ],
+        "counts": [
+          249956,
+          255025,
+          241022,
+          200363,
+          151011,
+          113015,
+          89203,
+          72874,
+          59252,
+          47861,
+          38295,
+          31342,
+          26525,
+          22914,
+          21403,
+          20297,
+          20036,
+          20424,
+          22189,
+          26462,
+          35010,
+          45435,
+          43741,
+          42410
+        ]
+      },
+      "class_preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/class",
+      "classes": [
+        {
+          "label": "低覆盖 <20%",
+          "count": 1070854,
+          "pct": 56.5,
+          "area_km2": 107.085
+        },
+        {
+          "label": "中低 20-40%",
+          "count": 390787,
+          "pct": 20.6,
+          "area_km2": 39.079
+        },
+        {
+          "label": "中 40-60%",
+          "count": 145829,
+          "pct": 7.7,
+          "area_km2": 14.583
+        },
+        {
+          "label": "中高 60-80%",
+          "count": 100455,
+          "pct": 5.3,
+          "area_km2": 10.046
+        },
+        {
+          "label": "高覆盖 >80%",
+          "count": 188140,
+          "pct": 9.9,
+          "area_km2": 18.814
+        }
+      ],
+      "class_colors": [
+        "#D73027",
+        "#F46D43",
+        "#FDAE61",
+        "#A6D96A",
+        "#1A9850"
+      ],
+      "sym_symbology_json": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC_symbology.json",
+      "sym_class_tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC_class.tif",
+      "sym_clr": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC.clr",
+      "sym_qml": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC_class.qml",
+      "sym_lyrx": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC_class.lyrx",
+      "symbology": {
+        "lyrx": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC_class.lyrx",
+        "qml": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC_class.qml",
+        "clr": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC.clr",
+        "class_tif": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC_class.tif",
+        "json": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/FVC/FVC_symbology.json"
+      },
+      "ndvi_soil": 0.0932,
+      "ndvi_veg": 0.5087,
+      "endmember_mode": "auto",
+      "warning": "场景缺乏纯植被端元（NDVI P95<0.55），植被端元估计不可靠，建议改用手动指定",
+      "notes": [
+        "场景缺乏纯植被端元（NDVI P95<0.55），植被端元估计不可靠，建议改用手动指定"
+      ],
+      "mask_strategy": "cloud",
+      "params": {
+        "endmember": "auto",
+        "soil": 0.05,
+        "veg": 0.85
+      },
+      "quality": {
+        "level": "ok",
+        "warnings": []
+      },
+      "clip": {
+        "aoi_id": "a0e98be8acd1",
+        "name": "袁大滩",
+        "area_km2": 189.991,
+        "bbox": [
+          109.42142399,
+          38.22641819,
+          109.59428064,
+          38.37793864
+        ],
+        "pixels": 1896065,
+        "raster_area_km2": 189.607,
+        "all_touched": false
+      },
+      "preprocess": {
+        "mode": "product",
+        "level": "L1",
+        "mode_label": "沿用产品自带反射率（不做额外处理）",
+        "applied": false,
+        "method": "6s",
+        "method_label": "6S 辐射传输（专业：逐像元反演 + 气溶胶自反演）",
+        "pct": 1.0,
+        "alpha": 1.3,
+        "vis": 23.0,
+        "atmo": "mls",
+        "atmo_label": "Mid-Latitude Summer 中纬夏季",
+        "aerosol": "rural",
+        "aerosol_label": "Rural 乡村/山地",
+        "elev": 0.0,
+        "aod": null,
+        "aod_mode": "自动反演（暗像元）",
+        "wv": null,
+        "sixs": {
+          "error": "6S 调用失败：[Errno 13] Permission denied: '/workspace/rs-system-optimized/tools/sixs/bin/sixs.exe'",
+          "fallback": "6S 调用失败，已回退内置方法"
+        },
+        "sun_elevation": null,
+        "meta_source": "内置系数",
+        "bands": {
+          "blue": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "green": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "red": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "nir": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir1": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir2": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene_id": "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE",
+      "index": "NDVI",
+      "scene_date": "2021-08-26",
+      "tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI.tif",
+      "out_dir": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI",
+      "preview_fs": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI_preview.png",
+      "preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/preview",
+      "stats": {
+        "min": -0.1355,
+        "max": 0.6331,
+        "mean": 0.2058,
+        "std": 0.1169,
+        "p2": 0.0649,
+        "p50": 0.1626,
+        "p98": 0.4937,
+        "valid_pct": 100.0,
+        "valid_px": 1896065,
+        "area_km2": 189.607
+      },
+      "pixel_area_km2": 0.0001,
+      "legend": {
+        "vmin": -0.2,
+        "vmax": 0.9,
+        "ramp": "veg"
+      },
+      "hist": {
+        "edges": [
+          -0.2,
+          -0.1542,
+          -0.1083,
+          -0.0625,
+          -0.0167,
+          0.0292,
+          0.075,
+          0.1208,
+          0.1667,
+          0.2125,
+          0.2583,
+          0.3042,
+          0.35,
+          0.3958,
+          0.4417,
+          0.4875,
+          0.5333,
+          0.5792,
+          0.625,
+          0.6708,
+          0.7167,
+          0.7625,
+          0.8083,
+          0.8542,
+          0.9
+        ],
+        "counts": [
+          0,
+          48,
+          319,
+          1495,
+          12864,
+          35831,
+          349753,
+          587502,
+          303314,
+          167764,
+          95635,
+          62053,
+          53589,
+          63344,
+          111770,
+          42701,
+          6435,
+          1610,
+          38,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "class_preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/class",
+      "classes": [
+        {
+          "label": "-0.2 - -0.09",
+          "count": 149,
+          "pct": 0.0,
+          "area_km2": 0.015
+        },
+        {
+          "label": "-0.09 - 0.02",
+          "count": 10707,
+          "pct": 0.6,
+          "area_km2": 1.071
+        },
+        {
+          "label": "0.02 - 0.13",
+          "count": 526996,
+          "pct": 27.8,
+          "area_km2": 52.7
+        },
+        {
+          "label": "0.13 - 0.24",
+          "count": 864705,
+          "pct": 45.6,
+          "area_km2": 86.471
+        },
+        {
+          "label": "0.24 - 0.35",
+          "count": 214026,
+          "pct": 11.3,
+          "area_km2": 21.403
+        },
+        {
+          "label": "0.35 - 0.46",
+          "count": 155766,
+          "pct": 8.2,
+          "area_km2": 15.577
+        },
+        {
+          "label": "0.46 - 0.57",
+          "count": 121416,
+          "pct": 6.4,
+          "area_km2": 12.142
+        },
+        {
+          "label": "0.57 - 0.68",
+          "count": 2300,
+          "pct": 0.1,
+          "area_km2": 0.23
+        },
+        {
+          "label": "0.68 - 0.79",
+          "count": 0,
+          "pct": 0.0,
+          "area_km2": 0.0
+        }
+      ],
+      "class_colors": [
+        "#BE1826",
+        "#E54E35",
+        "#F88D52",
+        "#FDC776",
+        "#FEEFA5",
+        "#ECF7A5",
+        "#BFE47A",
+        "#86CB66",
+        "#40AA59",
+        "#0D8043"
+      ],
+      "sym_symbology_json": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI_symbology.json",
+      "sym_class_tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI_class.tif",
+      "sym_clr": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI.clr",
+      "sym_qml": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI_class.qml",
+      "sym_lyrx": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI_class.lyrx",
+      "symbology": {
+        "lyrx": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI_class.lyrx",
+        "qml": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI_class.qml",
+        "clr": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI.clr",
+        "class_tif": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI_class.tif",
+        "json": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDVI/NDVI_symbology.json"
+      },
+      "mask_strategy": "cloud",
+      "params": {},
+      "quality": {
+        "level": "ok",
+        "warnings": []
+      },
+      "clip": {
+        "aoi_id": "a0e98be8acd1",
+        "name": "袁大滩",
+        "area_km2": 189.991,
+        "bbox": [
+          109.42142399,
+          38.22641819,
+          109.59428064,
+          38.37793864
+        ],
+        "pixels": 1896065,
+        "raster_area_km2": 189.607,
+        "all_touched": false
+      },
+      "preprocess": {
+        "mode": "product",
+        "level": "L1",
+        "mode_label": "沿用产品自带反射率（不做额外处理）",
+        "applied": false,
+        "method": "6s",
+        "method_label": "6S 辐射传输（专业：逐像元反演 + 气溶胶自反演）",
+        "pct": 1.0,
+        "alpha": 1.3,
+        "vis": 23.0,
+        "atmo": "mls",
+        "atmo_label": "Mid-Latitude Summer 中纬夏季",
+        "aerosol": "rural",
+        "aerosol_label": "Rural 乡村/山地",
+        "elev": 0.0,
+        "aod": null,
+        "aod_mode": "自动反演（暗像元）",
+        "wv": null,
+        "sixs": {
+          "error": "6S 调用失败：[Errno 13] Permission denied: '/workspace/rs-system-optimized/tools/sixs/bin/sixs.exe'",
+          "fallback": "6S 调用失败，已回退内置方法"
+        },
+        "sun_elevation": null,
+        "meta_source": "内置系数",
+        "bands": {
+          "blue": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "green": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "red": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "nir": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir1": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir2": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene_id": "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE",
+      "index": "NDWI",
+      "scene_date": "2021-08-26",
+      "tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI.tif",
+      "out_dir": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI",
+      "preview_fs": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI_preview.png",
+      "preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/preview",
+      "stats": {
+        "min": -0.6511,
+        "max": 0.2705,
+        "mean": -0.2387,
+        "std": 0.0422,
+        "p2": -0.2986,
+        "p50": -0.2472,
+        "p98": -0.1323,
+        "valid_pct": 100.0,
+        "valid_px": 1896035,
+        "area_km2": 189.603
+      },
+      "pixel_area_km2": 0.0001,
+      "legend": {
+        "vmin": -0.8,
+        "vmax": 0.8,
+        "ramp": "water"
+      },
+      "hist": {
+        "edges": [
+          -0.8,
+          -0.7333,
+          -0.6667,
+          -0.6,
+          -0.5333,
+          -0.4667,
+          -0.4,
+          -0.3333,
+          -0.2667,
+          -0.2,
+          -0.1333,
+          -0.0667,
+          0.0,
+          0.0667,
+          0.1333,
+          0.2,
+          0.2667,
+          0.3333,
+          0.4,
+          0.4667,
+          0.5333,
+          0.6,
+          0.6667,
+          0.7333,
+          0.8
+        ],
+        "counts": [
+          0,
+          0,
+          1,
+          6,
+          24,
+          98,
+          954,
+          437139,
+          1176496,
+          242562,
+          24988,
+          8739,
+          3084,
+          1382,
+          347,
+          194,
+          21,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "class_preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/class",
+      "classes": [
+        {
+          "label": "-0.8 - -0.64",
+          "count": 1,
+          "pct": 0.0,
+          "area_km2": 0.0
+        },
+        {
+          "label": "-0.64 - -0.48",
+          "count": 23,
+          "pct": 0.0,
+          "area_km2": 0.002
+        },
+        {
+          "label": "-0.48 - -0.32",
+          "count": 3946,
+          "pct": 0.2,
+          "area_km2": 0.395
+        },
+        {
+          "label": "-0.32 - -0.16",
+          "count": 1821803,
+          "pct": 96.1,
+          "area_km2": 182.18
+        },
+        {
+          "label": "-0.16 - 0",
+          "count": 65234,
+          "pct": 3.4,
+          "area_km2": 6.523
+        },
+        {
+          "label": "0 - 0.16",
+          "count": 4713,
+          "pct": 0.2,
+          "area_km2": 0.471
+        },
+        {
+          "label": "0.16 - 0.32",
+          "count": 315,
+          "pct": 0.0,
+          "area_km2": 0.032
+        },
+        {
+          "label": "0.32 - 0.48",
+          "count": 0,
+          "pct": 0.0,
+          "area_km2": 0.0
+        },
+        {
+          "label": "0.48 - 0.64",
+          "count": 0,
+          "pct": 0.0,
+          "area_km2": 0.0
+        }
+      ],
+      "class_colors": [
+        "#A46833",
+        "#CDA06B",
+        "#E3C7A2",
+        "#EDF1F4",
+        "#C4DAEE",
+        "#A0CAE1",
+        "#72B2D7",
+        "#4C99CA",
+        "#2C7CBA",
+        "#1358A2"
+      ],
+      "sym_symbology_json": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI_symbology.json",
+      "sym_class_tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI_class.tif",
+      "sym_clr": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI.clr",
+      "sym_qml": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI_class.qml",
+      "sym_lyrx": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI_class.lyrx",
+      "symbology": {
+        "lyrx": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI_class.lyrx",
+        "qml": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI_class.qml",
+        "clr": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI.clr",
+        "class_tif": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI_class.tif",
+        "json": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/NDWI/NDWI_symbology.json"
+      },
+      "formula": "MNDWI",
+      "water_th": 0.0,
+      "note": "实际使用 MNDWI；> 0.0 判为水体（浑浊煤泥水/尾矿库建议 0.1~0.2 更严，或用分级图目视调整）",
+      "mask_strategy": "cloud",
+      "params": {
+        "formula": "mndwi",
+        "water_th": 0.0
+      },
+      "quality": {
+        "level": "ok",
+        "warnings": []
+      },
+      "clip": {
+        "aoi_id": "a0e98be8acd1",
+        "name": "袁大滩",
+        "area_km2": 189.991,
+        "bbox": [
+          109.42142399,
+          38.22641819,
+          109.59428064,
+          38.37793864
+        ],
+        "pixels": 1896065,
+        "raster_area_km2": 189.607,
+        "all_touched": false
+      },
+      "preprocess": {
+        "mode": "product",
+        "level": "L1",
+        "mode_label": "沿用产品自带反射率（不做额外处理）",
+        "applied": false,
+        "method": "6s",
+        "method_label": "6S 辐射传输（专业：逐像元反演 + 气溶胶自反演）",
+        "pct": 1.0,
+        "alpha": 1.3,
+        "vis": 23.0,
+        "atmo": "mls",
+        "atmo_label": "Mid-Latitude Summer 中纬夏季",
+        "aerosol": "rural",
+        "aerosol_label": "Rural 乡村/山地",
+        "elev": 0.0,
+        "aod": null,
+        "aod_mode": "自动反演（暗像元）",
+        "wv": null,
+        "sixs": {
+          "error": "6S 调用失败：[Errno 13] Permission denied: '/workspace/rs-system-optimized/tools/sixs/bin/sixs.exe'",
+          "fallback": "6S 调用失败，已回退内置方法"
+        },
+        "sun_elevation": null,
+        "meta_source": "内置系数",
+        "bands": {
+          "blue": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "green": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "red": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "nir": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir1": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir2": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          }
+        }
+      }
+    },
+    {
+      "scene_id": "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE",
+      "index": "SAVI",
+      "scene_date": "2021-08-26",
+      "tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI.tif",
+      "out_dir": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI",
+      "preview_fs": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI_preview.png",
+      "preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/preview",
+      "stats": {
+        "min": -0.0798,
+        "max": 0.5969,
+        "mean": 0.1682,
+        "std": 0.0956,
+        "p2": 0.0539,
+        "p50": 0.132,
+        "p98": 0.4087,
+        "valid_pct": 100.0,
+        "valid_px": 1896065,
+        "area_km2": 189.607
+      },
+      "pixel_area_km2": 0.0001,
+      "legend": {
+        "vmin": -0.2,
+        "vmax": 0.9,
+        "ramp": "veg"
+      },
+      "hist": {
+        "edges": [
+          -0.2,
+          -0.1542,
+          -0.1083,
+          -0.0625,
+          -0.0167,
+          0.0292,
+          0.075,
+          0.1208,
+          0.1667,
+          0.2125,
+          0.2583,
+          0.3042,
+          0.35,
+          0.3958,
+          0.4417,
+          0.4875,
+          0.5333,
+          0.5792,
+          0.625,
+          0.6708,
+          0.7167,
+          0.7625,
+          0.8083,
+          0.8542,
+          0.9
+        ],
+        "counts": [
+          0,
+          0,
+          47,
+          1289,
+          17053,
+          55483,
+          696350,
+          512564,
+          200698,
+          93520,
+          65750,
+          69989,
+          118344,
+          51937,
+          8621,
+          3470,
+          884,
+          66,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "class_preview": "/api/result-image/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/class",
+      "classes": [
+        {
+          "label": "-0.2 - -0.09",
+          "count": 0,
+          "pct": 0.0,
+          "area_km2": 0.0
+        },
+        {
+          "label": "-0.09 - 0.02",
+          "count": 13086,
+          "pct": 0.7,
+          "area_km2": 1.309
+        },
+        {
+          "label": "0.02 - 0.13",
+          "count": 905944,
+          "pct": 47.8,
+          "area_km2": 90.594
+        },
+        {
+          "label": "0.13 - 0.24",
+          "count": 626943,
+          "pct": 33.1,
+          "area_km2": 62.694
+        },
+        {
+          "label": "0.24 - 0.35",
+          "count": 166772,
+          "pct": 8.8,
+          "area_km2": 16.677
+        },
+        {
+          "label": "0.35 - 0.46",
+          "count": 174334,
+          "pct": 9.2,
+          "area_km2": 17.433
+        },
+        {
+          "label": "0.46 - 0.57",
+          "count": 8843,
+          "pct": 0.5,
+          "area_km2": 0.884
+        },
+        {
+          "label": "0.57 - 0.68",
+          "count": 143,
+          "pct": 0.0,
+          "area_km2": 0.014
+        },
+        {
+          "label": "0.68 - 0.79",
+          "count": 0,
+          "pct": 0.0,
+          "area_km2": 0.0
+        }
+      ],
+      "class_colors": [
+        "#BE1826",
+        "#E54E35",
+        "#F88D52",
+        "#FDC776",
+        "#FEEFA5",
+        "#ECF7A5",
+        "#BFE47A",
+        "#86CB66",
+        "#40AA59",
+        "#0D8043"
+      ],
+      "sym_symbology_json": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI_symbology.json",
+      "sym_class_tif": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI_class.tif",
+      "sym_clr": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI.clr",
+      "sym_qml": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI_class.qml",
+      "sym_lyrx": "/workspace/rs-system-optimized/data/results/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI_class.lyrx",
+      "symbology": {
+        "lyrx": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI_class.lyrx",
+        "qml": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI_class.qml",
+        "clr": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI.clr",
+        "class_tif": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI_class.tif",
+        "json": "/api/result-file/S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE/SAVI/SAVI_symbology.json"
+      },
+      "l": 0.5,
+      "mask_strategy": "cloud",
+      "params": {
+        "l": 0.5
+      },
+      "quality": {
+        "level": "ok",
+        "warnings": []
+      },
+      "clip": {
+        "aoi_id": "a0e98be8acd1",
+        "name": "袁大滩",
+        "area_km2": 189.991,
+        "bbox": [
+          109.42142399,
+          38.22641819,
+          109.59428064,
+          38.37793864
+        ],
+        "pixels": 1896065,
+        "raster_area_km2": 189.607,
+        "all_touched": false
+      },
+      "preprocess": {
+        "mode": "product",
+        "level": "L1",
+        "mode_label": "沿用产品自带反射率（不做额外处理）",
+        "applied": false,
+        "method": "6s",
+        "method_label": "6S 辐射传输（专业：逐像元反演 + 气溶胶自反演）",
+        "pct": 1.0,
+        "alpha": 1.3,
+        "vis": 23.0,
+        "atmo": "mls",
+        "atmo_label": "Mid-Latitude Summer 中纬夏季",
+        "aerosol": "rural",
+        "aerosol_label": "Rural 乡村/山地",
+        "elev": 0.0,
+        "aod": null,
+        "aod_mode": "自动反演（暗像元）",
+        "wv": null,
+        "sixs": {
+          "error": "6S 调用失败：[Errno 13] Permission denied: '/workspace/rs-system-optimized/tools/sixs/bin/sixs.exe'",
+          "fallback": "6S 调用失败，已回退内置方法"
+        },
+        "sun_elevation": null,
+        "meta_source": "内置系数",
+        "bands": {
+          "blue": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "green": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "red": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "nir": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir1": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          },
+          "swir2": {
+            "gain": 0.0001,
+            "bias": 0.0,
+            "method": "TOA 反射率 ρ=DN/10000",
+            "level": "L1",
+            "coef_source": "内置",
+            "atcorr": {
+              "fallback": "6S 调用失败，已回退简化辐射传输 RT"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

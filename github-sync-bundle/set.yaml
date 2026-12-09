@@ -1,0 +1,121 @@
+- generic [active] [ref=e1]:
+  - complementary [ref=e2]:
+    - generic [ref=e3]:
+      - emphasis [ref=e4]: RS
+      - text: System
+    - generic [ref=e5]: 遥感检索 · 指数处理
+    - tablist "功能模块" [ref=e6]:
+      - tab "检索下载" [selected] [ref=e7] [cursor=pointer]
+      - tab "指数处理" [ref=e13] [cursor=pointer]
+      - tab "时序分析" [ref=e20] [cursor=pointer]
+      - tab "InSAR 形变" [ref=e24] [cursor=pointer]
+      - tab "自动任务" [ref=e30] [cursor=pointer]
+      - tab "历史记录" [ref=e35] [cursor=pointer]
+      - tab "设置" [ref=e41] [cursor=pointer]
+    - button "浅色模式" [ref=e47] [cursor=pointer]
+  - main [ref=e51]:
+    - tabpanel [ref=e52]:
+      - generic [ref=e53]:
+        - complementary [ref=e54]:
+          - generic [ref=e55]:
+            - heading "1. 选择数据源" [level=3] [ref=e56]
+            - generic [ref=e57]:
+              - generic [ref=e58] [cursor=pointer]:
+                - radio "哨兵-2 L2A" [checked] [ref=e59]
+                - text: 哨兵-2 L2A
+              - generic [ref=e60] [cursor=pointer]:
+                - radio "Landsat 8/9 C2 L2" [ref=e61]
+                - text: Landsat 8/9 C2 L2
+              - generic [ref=e62] [cursor=pointer]:
+                - radio "陆探一号 LT-1" [ref=e63]
+                - text: 陆探一号 LT-1
+          - generic [ref=e64]:
+            - heading "2. 空间范围（AOI）" [level=3] [ref=e65]
+            - button "🗺 地图框选" [ref=e66] [cursor=pointer]
+            - generic [ref=e67]:
+              - textbox "minLon" [ref=e68]
+              - textbox "minLat" [ref=e69]
+              - textbox "maxLon" [ref=e70]
+              - textbox "maxLat" [ref=e71]
+            - generic [ref=e72] [cursor=pointer]:
+              - text: 或上传矢量文件（KML / SHP / GeoJSON / Shapefile.zip）
+              - button "或上传矢量文件（KML / SHP / GeoJSON / Shapefile.zip）" [ref=e73]
+          - generic [ref=e74]:
+            - heading "3. 时间与云量" [level=3] [ref=e75]
+            - generic [ref=e76]:
+              - generic [ref=e77]:
+                - text: 开始
+                - textbox "开始" [ref=e78]: 2026-08-27
+              - generic [ref=e79]:
+                - text: 结束
+                - textbox "结束" [ref=e80]: 2026-11-25
+            - generic [ref=e82]:
+              - generic [ref=e83]:
+                - text: 产品级别
+                - combobox "产品级别" [ref=e84] [cursor=pointer]:
+                  - option "L2 地表反射率（已含大气校正）" [selected]
+                  - option "L1 TOA（可跑 6S 专业大气校正）"
+              - generic [ref=e85]:
+                - text: 最大云量 %
+                - spinbutton "最大云量 %" [ref=e86]: "20"
+            - generic [ref=e87]: L2 可直接算指数；选 L1 才能在「预处理」里用 6S 辐射传输从 TOA 反演地表反射率（体积更大、需自行校正）
+            - button "🔍 检索" [ref=e88] [cursor=pointer]
+          - generic [ref=e90]:
+            - heading "4. 下载格式与保存路径" [level=3] [ref=e91]
+            - generic [ref=e92]:
+              - text: 下载格式
+              - combobox "下载格式" [ref=e93] [cursor=pointer]:
+                - option "仅指数所需波段（JP2，体积最小）" [selected]
+                - option "仅所需波段并转为 GeoTIFF（.tif，兼容 ArcGIS/QGIS）"
+                - option "完整产品包（官方 ZIP，含全部波段与元数据）"
+            - text: 保存目录
+            - generic [ref=e94]:
+              - textbox "默认 data/downloads" [ref=e95]: /workspace/rs-system-optimized/data/downloads
+              - button "📁 浏览" [ref=e96] [cursor=pointer]
+            - generic [ref=e97]: 仅下载 B02/B03/B04/B08/B11/B12 + SCL，约 0.3–0.5 GB；支持断点续传，处理速度最快。
+            - generic [ref=e98]: 磁盘可用 272.5 GB / 共 274.9 GB
+        - generic [ref=e99]:
+          - generic [ref=e100]:
+            - generic:
+              - generic [ref=e101]:
+                - button "Zoom in" [ref=e102] [cursor=pointer]: +
+                - button "Zoom out" [ref=e103] [cursor=pointer]: −
+              - button "Layers" [ref=e105] [cursor=pointer]
+              - generic [ref=e106]:
+                - link "Leaflet" [ref=e107] [cursor=pointer]:
+                  - /url: https://leafletjs.com
+                - text: "| © ESRI World Imagery"
+          - button "清除预览" [ref=e112] [cursor=pointer]
+      - generic [ref=e113]:
+        - heading [level=3] [ref=e114]:
+          - text: 检索结果
+          - textbox "筛选产品名/日期…" [ref=e115]
+          - button "⬇ 批量下载所选" [ref=e116] [cursor=pointer]
+        - table [ref=e118]:
+          - rowgroup [ref=e119]:
+            - row [ref=e120]:
+              - columnheader [ref=e121]:
+                - checkbox [ref=e122]
+              - columnheader "图册" [ref=e123]
+              - columnheader "日期" [ref=e124] [cursor=pointer]
+              - columnheader "云量%" [ref=e125] [cursor=pointer]
+              - columnheader "产品" [ref=e126]
+              - columnheader "大小" [ref=e127]
+              - columnheader "操作" [ref=e128]
+          - rowgroup
+      - generic [ref=e129]:
+        - heading "下载任务" [level=3] [ref=e130]
+        - generic [ref=e131]:
+          - generic [ref=e132]:
+            - generic "点击查看该任务的处理结果" [ref=e133] [cursor=pointer]:
+              - generic [ref=e134]: 下载 LC09_L2SP_128033_20261018_20261021_02_T1 · bands · 进行中
+              - generic [ref=e135]: 12%
+            - generic [ref=e138]: 下载中 blue 1/9：0.04 / 0.09 GB
+            - button "取消" [ref=e140] [cursor=pointer]
+          - generic [ref=e141]:
+            - generic "点击查看该任务的处理结果" [ref=e142] [cursor=pointer]:
+              - generic [ref=e143]: 下载 LC08_L2SP_128033_20261103_20261104_02_T1 · bands · 失败
+              - generic [ref=e144]: 4%
+            - generic [ref=e147]: "RuntimeError: Landsat 下载失败（已依次尝试主通道与备用通道）——USGS M2M：未配置用户名/M2M Token；Planetary Computer：备用通道未找到该场景（LC08_L2SP_128033_20261103_20261104_02_T1）：LC08_L2SP_128033_20261103_02_T1 → HTTP 404"
+            - button "重试" [ref=e149] [cursor=pointer]
+    - text: ▸ ▸ ▸

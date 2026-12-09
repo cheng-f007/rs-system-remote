@@ -1,0 +1,76 @@
+- generic [ref=e1]:
+  - complementary [ref=e2]:
+    - generic [ref=e3]:
+      - emphasis [ref=e4]: RS
+      - text: System
+    - generic [ref=e5]: 遥感检索 · 指数处理
+    - tablist "功能模块" [ref=e6]:
+      - tab "检索下载" [ref=e7] [cursor=pointer]
+      - tab "指数处理" [ref=e13] [cursor=pointer]
+      - tab "时序分析" [ref=e20] [cursor=pointer]
+      - tab "InSAR 形变" [ref=e24] [cursor=pointer]
+      - tab "矿山专题" [active] [selected] [ref=e30] [cursor=pointer]
+      - tab "生态监测" [ref=e35] [cursor=pointer]
+      - tab "自动任务" [ref=e40] [cursor=pointer]
+      - tab "历史记录" [ref=e45] [cursor=pointer]
+      - tab "设置" [ref=e51] [cursor=pointer]
+    - button "浅色模式" [ref=e57] [cursor=pointer]
+  - main [ref=e61]:
+    - text: ▸ ▸ ▸
+    - tabpanel [ref=e160]:
+      - generic [ref=e161]:
+        - complementary [ref=e162]:
+          - generic [ref=e163]:
+            - heading "范围与场景" [level=3] [ref=e164]
+            - generic [ref=e165] [cursor=pointer]:
+              - checkbox "使用检索页 AOI 范围（矩形）" [checked] [ref=e166]
+              - text: 使用检索页 AOI 范围（矩形）
+            - generic [ref=e167]:
+              - generic [ref=e168] [cursor=pointer]:
+                - checkbox "按上传边界精确裁剪（逐像元）" [ref=e169]
+                - text: 按上传边界精确裁剪（逐像元）
+              - generic [ref=e170] [cursor=pointer]:
+                - text: 上传边界（KML / KMZ / GeoJSON / SHP.zip）
+                - button "上传边界（KML / KMZ / GeoJSON / SHP.zip）" [ref=e171]
+              - generic [ref=e172]: 未选择边界文件；不勾选则按矩形/整景计算
+              - generic [ref=e173]:
+                - button "🗺 预览边界" [disabled] [ref=e174]
+                - button "移除" [disabled] [ref=e175]
+              - paragraph [ref=e176]: 边界按多边形逐像元裁剪（非外包矩形），边界外为 NoData、面积只计边界内像元；临时边界不落盘/不进历史，移除或重启后需重新上传。
+            - textbox "搜索场景（日期 / 来源）…" [ref=e177]
+            - generic [ref=e179] [cursor=pointer]:
+              - checkbox "2021-08-26 · sentinel" [ref=e180]
+              - generic "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE" [ref=e181]: 2021-08-26 · sentinel
+            - paragraph [ref=e182]: 勾选 2 景以上做尾矿库面积时序；「采坑裸土分级」取勾选的第一景；「排土场变化」取最早与最晚勾选景。
+          - generic [ref=e183]:
+            - heading "尾矿库 / 沉陷积水时序" [level=3] [ref=e184]
+            - generic [ref=e185]:
+              - text: 水体判据
+              - combobox "水体判据" [ref=e186] [cursor=pointer]:
+                - option "MNDWI（GREEN-SWIR1，矿区推荐）" [selected]
+                - option "NDWI（GREEN-NIR）"
+            - generic [ref=e187]:
+              - text: 水体阈值
+              - spinbutton "水体阈值" [ref=e188]: "0.1"
+            - paragraph [ref=e189]: 浑浊煤泥水 / 尾矿库建议 0.1~0.2 更严，减少湿裸地误判。
+            - button "🌊 计算面积时序" [ref=e190] [cursor=pointer]
+          - generic [ref=e192]:
+            - heading "采坑 / 排土场裸土分级" [level=3] [ref=e193]
+            - paragraph [ref=e194]: 单景 BSI 分级（< -0.1 覆盖、-0.1~0.1 轻度、0.1~0.3 中度、>0.3 重度采掘面），输出面积表与 CSV。
+            - button "⛏ 裸土分级" [ref=e195] [cursor=pointer]
+          - generic [ref=e197]:
+            - heading "排土场变化 / 复垦检测" [level=3] [ref=e198]
+            - generic [ref=e199]:
+              - text: BSI 差值阈值
+              - spinbutton "BSI 差值阈值" [ref=e200]: "0.03"
+            - generic [ref=e201] [cursor=pointer]:
+              - checkbox "NDVI 交叉验证（排除季相差异）" [checked] [ref=e202]
+              - text: NDVI 交叉验证（排除季相差异）
+            - button "🆚 两期变化检测" [ref=e203] [cursor=pointer]
+        - generic [ref=e205]:
+          - generic [ref=e206]:
+            - heading "尾矿库面积时序" [level=3] [ref=e207]
+            - generic [ref=e208]: 勾选场景后计算水体面积随时间变化
+          - generic [ref=e210]:
+            - heading "裸土分级 / 变化检测结果" [level=3] [ref=e211]
+            - generic [ref=e212]: 「裸土分级」与「两期变化检测」的面积表显示在此

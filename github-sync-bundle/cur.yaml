@@ -1,0 +1,138 @@
+- generic [active] [ref=e1]:
+  - complementary [ref=e2]:
+    - generic [ref=e3]:
+      - emphasis [ref=e4]: RS
+      - text: System
+    - generic [ref=e5]: 遥感检索 · 指数处理
+    - tablist "功能模块" [ref=e6]:
+      - tab "检索下载" [selected] [ref=e7] [cursor=pointer]
+      - tab "指数处理" [ref=e13] [cursor=pointer]
+      - tab "时序分析" [ref=e20] [cursor=pointer]
+      - tab "InSAR 形变" [ref=e24] [cursor=pointer]
+      - tab "矿山专题" [ref=e30] [cursor=pointer]
+      - tab "生态监测" [ref=e35] [cursor=pointer]
+      - tab "自动任务" [ref=e40] [cursor=pointer]
+      - tab "历史记录" [ref=e45] [cursor=pointer]
+      - tab "设置" [ref=e51] [cursor=pointer]
+    - button "浅色模式" [ref=e57] [cursor=pointer]
+  - main [ref=e61]:
+    - tabpanel [ref=e62]:
+      - generic [ref=e63]:
+        - complementary [ref=e64]:
+          - generic [ref=e65]:
+            - heading "1. 选择数据源" [level=3] [ref=e66]
+            - generic [ref=e67]:
+              - generic [ref=e68] [cursor=pointer]:
+                - radio "哨兵-2 L2A" [checked] [ref=e69]
+                - text: 哨兵-2 L2A
+              - generic [ref=e70] [cursor=pointer]:
+                - radio "Landsat 8/9 C2 L2" [ref=e71]
+                - text: Landsat 8/9 C2 L2
+              - generic "生成 CRESDA 官网检索引导（无在线检索 API）：按区域/时间/重叠度下单后到「InSAR 形变」页导入产品 ZIP" [ref=e72] [cursor=pointer]:
+                - radio "陆探一号 LT-1（检索助手）" [ref=e73]
+                - text: 陆探一号 LT-1（检索助手）
+          - generic [ref=e74]:
+            - heading "2. 空间范围（AOI）" [level=3] [ref=e75]
+            - button "🗺 地图框选" [ref=e76] [cursor=pointer]
+            - generic [ref=e77]:
+              - textbox "minLon" [ref=e78]
+              - textbox "minLat" [ref=e79]
+              - textbox "maxLon" [ref=e80]
+              - textbox "maxLat" [ref=e81]
+            - generic [ref=e82] [cursor=pointer]:
+              - text: 或上传矢量文件（KML / SHP / GeoJSON / Shapefile.zip）
+              - button "或上传矢量文件（KML / SHP / GeoJSON / Shapefile.zip）" [ref=e83]
+          - generic [ref=e84]:
+            - heading "3. 时间与云量" [level=3] [ref=e85]
+            - generic [ref=e86]:
+              - generic [ref=e87]:
+                - text: 开始
+                - textbox "开始" [ref=e88]: 2026-09-04
+              - generic [ref=e89]:
+                - text: 结束
+                - textbox "结束" [ref=e90]: 2026-12-03
+            - generic [ref=e92]:
+              - generic [ref=e93]:
+                - text: 产品级别
+                - combobox "产品级别" [ref=e94] [cursor=pointer]:
+                  - option "L2 地表反射率（已含大气校正）" [selected]
+                  - option "L1 TOA（可跑 6S 专业大气校正）"
+              - generic [ref=e95]:
+                - text: 最大云量 %
+                - spinbutton "最大云量 %" [ref=e96]: "20"
+              - generic "影像范围对边界（框选/坐标/边界文件）的空间覆盖比例，低于该值的影像不返回。100% 表示只返回完全覆盖边界的整景影像" [ref=e97]:
+                - text: 最低重叠度 %
+                - spinbutton "最低重叠度 %" [ref=e98]: "100"
+            - generic [ref=e99]: L2 可直接算指数；选 L1 才能在「预处理」里用 6S 辐射传输从 TOA 反演地表反射率（体积更大、需自行校正）
+            - button "🔍 检索" [ref=e100] [cursor=pointer]
+          - generic [ref=e102]:
+            - heading "4. 下载格式与保存路径" [level=3] [ref=e103]
+            - generic [ref=e104]:
+              - text: 下载格式
+              - combobox "下载格式" [ref=e105] [cursor=pointer]:
+                - option "仅指数所需波段（JP2，体积最小）" [selected]
+                - option "仅所需波段并转为 GeoTIFF（.tif，兼容 ArcGIS/QGIS）"
+                - option "完整产品包（官方 ZIP，含全部波段与元数据）"
+            - text: 保存目录
+            - generic [ref=e106]:
+              - textbox "默认 data/downloads" [ref=e107]: /workspace/rs-system-optimized/data/downloads
+              - button "📁 浏览" [ref=e108] [cursor=pointer]
+            - generic [ref=e109]: 仅下载 B02/B03/B04/B08/B11/B12 + SCL，约 0.3–0.5 GB；支持断点续传，处理速度最快。
+            - generic [ref=e110]: 磁盘可用 271.2 GB / 共 274.9 GB
+        - generic [ref=e111]:
+          - generic [ref=e112]:
+            - generic:
+              - generic [ref=e113]:
+                - button "Zoom in" [ref=e114] [cursor=pointer]: +
+                - button "Zoom out" [ref=e115] [cursor=pointer]: −
+              - button "Layers" [ref=e117] [cursor=pointer]
+              - generic [ref=e118]:
+                - link "Leaflet" [ref=e119] [cursor=pointer]:
+                  - /url: https://leafletjs.com
+                - text: "| © ESRI World Imagery"
+          - button "清除预览" [ref=e124] [cursor=pointer]
+      - generic [ref=e125]:
+        - heading [level=3] [ref=e126]:
+          - text: 检索结果
+          - textbox "筛选产品名/日期…" [ref=e127]
+          - button "⬇ 批量下载所选" [ref=e128] [cursor=pointer]
+        - table [ref=e130]:
+          - rowgroup [ref=e131]:
+            - row [ref=e132]:
+              - columnheader [ref=e133]:
+                - checkbox [ref=e134]
+              - columnheader "图册" [ref=e135]
+              - columnheader "日期" [ref=e136] [cursor=pointer]
+              - columnheader "云量%" [ref=e137] [cursor=pointer]
+              - columnheader "覆盖度%" [ref=e138] [cursor=pointer]
+              - columnheader "产品" [ref=e139]
+              - columnheader "大小" [ref=e140]
+              - columnheader "操作" [ref=e141]
+          - rowgroup
+      - generic [ref=e142]:
+        - heading "SHP × 边界 空间匹配 上传矢量要素与检索边界，按覆盖度自动筛出匹配要素并汇总成表单" [level=3] [ref=e143]
+        - generic [ref=e144]:
+          - generic [ref=e145] [cursor=pointer]:
+            - text: ① SHP 要素（.zip / .shp / .geojson，浏览器读取，不上传原文件）
+            - button "① SHP 要素（.zip / .shp / .geojson，浏览器读取，不上传原文件）" [ref=e146]
+          - generic [ref=e147]:
+            - text: ② 检索边界来源
+            - combobox "② 检索边界来源" [ref=e148] [cursor=pointer]:
+              - option "上传边界文件（KML / SHP.zip / GeoJSON）" [selected]
+              - option "使用上方检索页框选矩形"
+              - option "使用已加载的裁剪边界"
+          - generic [ref=e149] [cursor=pointer]:
+            - text: 上传边界文件
+            - button "上传边界文件" [ref=e150]
+          - generic [ref=e151]:
+            - text: ③ 覆盖度基准
+            - combobox "③ 覆盖度基准" [ref=e152] [cursor=pointer]:
+              - option "要素被边界覆盖 %（推荐）" [selected]
+              - option "边界被要素覆盖 %"
+          - generic [ref=e153]:
+            - text: 最低覆盖度 %
+            - spinbutton "最低覆盖度 %" [ref=e154]: "80"
+          - button "🔗 自动匹配" [ref=e155] [cursor=pointer]
+        - generic [ref=e156]: 尚未载入 SHP 要素。
+      - heading "下载任务" [level=3] [ref=e159]
+    - text: ▸ ▸ ▸

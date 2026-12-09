@@ -1,0 +1,51 @@
+# ============================================================
+# 遥感系统产物同步仓库 - 忽略规则
+# 用途：只同步"交付产物"，绝不入库真实数据、凭据与工具缓存
+# ============================================================
+
+# --- 真实数据与运行数据（体积大 / 含敏感信息，严禁入库） ---
+data/
+logs/
+downloads/
+results/
+uploads/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.jsonl
+credentials.json
+
+# --- Python 缓存 ---
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# --- 前端 / 工具缓存 ---
+node_modules/
+.playwright-cli/
+.codebuddy/
+*.log
+.tmp/
+temp/
+rs-system-remote/
+
+# --- 操作系统 / 编辑器 ---
+.DS_Store
+Thumbs.db
+~$*
+*.swp
+
+# --- 安全红线：含凭据/真实数据的源码包，严禁入库（尤其仓库公开后） ---
+# rs-system-optimized.zip 内含 data/credentials.json、.cred_key、tasks.sqlite3、
+# 真实影像 TIF，绝不可推到 GitHub。同步请用脱敏包 rs-system-source-clean.zip。
+rs-system-optimized.zip
+
+# --- 大体积归档包按需同步 ---
+# 全量归档包 rs-system-全量产物归档-*.zip 已核验无敏感项，默认入库；
+# 若希望仓库轻量，可取消注释下一行跳过。
+# rs-system-全量产物归档-*.zip
