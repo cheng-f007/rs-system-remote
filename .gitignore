@@ -29,6 +29,8 @@ tools/ui_bd_import.py
 .DS_Store
 .idea/
 .vscode/
+~$*.docx
+~$*.doc
 
 # SAM 模型权重（375MB~2.4GB，体积过大不入库；首次运行自动下载）
 models/

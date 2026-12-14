@@ -181,6 +181,8 @@ GLOBAL_PARAMS = {
 
 SPECS = {
     "NDVI": {
+        "reference": "Rouse et al. 1973 (NASA NTRS 19740022614)",
+        "category": "vegetation",
         "label": "NDVI 归一化植被指数", "group": "植被",
         "formula": "(NIR - RED) / (NIR + RED)",
         "desc": "最常用的植被长势指标，严格取值 -1~1，植被越茂盛越接近 1；"
@@ -189,6 +191,8 @@ SPECS = {
         "ramp": "ndvi", "range": [-1, 1], "classes": "NDVI", "params": {},
     },
     "FVC": {
+        "reference": "Carlson & Ripley 1997 (标准目录未收录)",
+        "category": "custom",
         "label": "FVC 植被覆盖度", "group": "植被",
         "formula": "(NDVI - NDVI_soil) / (NDVI_veg - NDVI_soil)",
         "desc": "像元二分法估算植被覆盖度（0-1），端元自动按分位数取并做物理约束。",
@@ -206,6 +210,8 @@ SPECS = {
         },
     },
     "SAVI": {
+        "reference": "Huete 1988, doi:10.1016/0034-4257(88)90106-X",
+        "category": "vegetation",
         "label": "SAVI 土壤调节植被指数", "group": "植被",
         "formula": "((NIR - RED) / (NIR + RED + L)) × (1 + L)",
         "desc": "引入土壤调节因子 L，适合矿区、荒漠等稀疏植被区。",
@@ -215,6 +221,8 @@ SPECS = {
                          "min": 0, "max": 1, "step": 0.1}},
     },
     "EVI": {
+        "reference": "Huete et al. 2002, doi:10.1016/S0034-4257(02)00096-2；EVI2: Jiang et al. 2008, doi:10.1016/j.rse.2008.06.006",
+        "category": "vegetation",
         "label": "EVI 增强型植被指数", "group": "植被",
         "formula": "2.5 × (NIR - RED) / (NIR + 6×RED - 7.5×BLUE + L)；"
                    "EVI2 = 2.5 × (NIR - RED) / (NIR + 2.4×RED + L)",
@@ -231,6 +239,8 @@ SPECS = {
                                            "evi2": "EVI2（两波段，免蓝，哨兵-2 推荐）"}}},
     },
     "NDWI": {
+        "reference": "McFeeters 1996, doi:10.1080/01431169608948714；MNDWI: Xu 2006, doi:10.1080/01431160600589179",
+        "category": "water",
         "label": "NDWI 水体指数", "group": "水体/裸土",
         "formula": "MNDWI = (GREEN - SWIR1) / (GREEN + SWIR1)（默认）；"
                    "NDWI = (GREEN - NIR) / (GREEN + NIR)（可选）",
@@ -249,6 +259,8 @@ SPECS = {
                                         "建议 0.1~0.2 更严，减少湿裸地误判"}},
     },
     "BSI": {
+        "reference": "Rikimaru et al. 2002 (标准目录未收录)",
+        "category": "soil",
         "label": "BSI 裸土指数", "group": "水体/裸土",
         "formula": "((SWIR1 + RED) - (NIR + BLUE)) / ((SWIR1 + RED) + (NIR + BLUE))",
         "desc": "反映裸土、排土场、采坑与建设用地暴露程度，与植被呈负相关。",
@@ -256,6 +268,8 @@ SPECS = {
         "ramp": "dry", "range": [-0.6, 0.8], "params": {},
     },
     "LST": {
+        "reference": "Landsat C2 L2 ST_B10 产品算法 (USGS)",
+        "category": "thermal",
         "label": "LST 地表温度", "group": "热环境",
         "formula": "L2: ST_B10 × 0.00341802 + 149.0（K，地表温度）；"
                    "L1: K2/ln(K1/L+1)（K，热红外亮温，未做发射率校正）",
@@ -274,6 +288,8 @@ SPECS = {
         },
     },
     "TVDI": {
+        "reference": "Sandholt et al. 2002 (标准目录未收录)",
+        "category": "thermal",
         "label": "TVDI 温度植被干旱指数", "group": "热环境",
         "formula": "(LST - LST_min) / (LST_max - LST_min)",
         "desc": "构建 NDVI-LST 特征空间，干湿边分别线性拟合，值越大越干旱。",
@@ -303,6 +319,8 @@ SPECS = {
         },
     },
     "RSEI": {
+        "reference": "徐涵秋 2013 (标准目录未收录)",
+        "category": "composite",
         "label": "RSEI 遥感生态指数", "group": "综合生态",
         "formula": "PCA1(绿度, 湿度, 干度, 热度)",
         "desc": "绿度/湿度/干度/热度四分量主成分合成，0-1，越大生态越好。",
@@ -348,6 +366,8 @@ SPECS = {
         },
     },
     "NDBI": {
+        "reference": "Zha et al. 2003, doi:10.1080/01431160304987",
+        "category": "urban",
         "label": "NDBI 归一化建筑指数", "group": "城市与热环境",
         "formula": "(SWIR1 - NIR) / (SWIR1 + NIR)",
         "desc": "突出不透水面与建成区，矿区可用来跟踪硬化面积（道路、厂房、排土场平台）。",
@@ -355,6 +375,8 @@ SPECS = {
         "ramp": "diverge", "range": [-1, 1],
     },
     "IBI": {
+        "reference": "Xu 2008, doi:10.1080/01431160802039957",
+        "category": "urban",
         "label": "IBI 建筑用地指数", "group": "城市与热环境",
         "formula": "[2·SWIR1/(SWIR1+NIR)] / [NIR/(NIR+RED) + GREEN/(GREEN+SWIR1)]",
         "desc": "Xu 2008 比值式，比 NDBI 更抗裸土干扰；值越大建筑用地越集中（截断于 2.0）。",
@@ -362,6 +384,8 @@ SPECS = {
         "ramp": "dry", "range": [0, 2],
     },
     "UTFVI": {
+        "reference": "Zhang et al. 2006 / Guha et al. 2020 (标准目录未收录)",
+        "category": "urban",
         "label": "UTFVI 城市热岛强度", "group": "城市与热环境",
         "formula": "(LST - LST_mean) / LST",
         "desc": "按本景均温归一的归一化热岛强度，用于复垦区热环境改善评价。"

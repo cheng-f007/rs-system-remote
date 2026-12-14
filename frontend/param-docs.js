@@ -353,10 +353,10 @@ const PARAM_DOCS = {
   "idx.SAVI.l": {
     name: "土壤调节因子 L（SAVI）",
     meaning: "SAVI 中抑制土壤背景影响的调节因子。",
-    range: "0–1（步长 0.1）",
+    range: "0–1（步长 0.1）；Awesome Spectral Indices v1 建议范围 0.25–1",
     default: "0.5",
     effect: "L=0 退化为 NDVI；植被覆盖度高时取小值，稀疏植被/裸土区取大值。",
-    tip: "矿区稀疏植被推荐 0.5–1。"
+    tip: "标准建议：高覆盖度 0.25 / 中等覆盖度 0.5 / 低覆盖度或矿区稀疏植被 1.0。"
   },
   "idx.EVI.l": {
     name: "土壤调节因子 L（EVI）",

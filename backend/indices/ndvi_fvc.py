@@ -91,12 +91,15 @@ def run_evi(ctx, save: bool = True) -> dict:
     L = float(p.get("l", 1.0))
     red, nir = ctx.refl("red"), ctx.refl("nir")
     if p.get("formula", "evi") == "evi2":
-        # EVI2（Gitelson 2007）：免蓝波段两波段式。S2 蓝波段原生 20m 且对
-        # 气溶胶敏感，升采样后蓝项引入误差；EVI2 与 EVI 相关系数 >0.98。
+        # EVI2（Jiang et al. 2008, doi:10.1016/j.rse.2008.06.006）：免蓝波段两波段式。
+        # S2 蓝波段原生 20m 且对气溶胶敏感，升采样后蓝项引入误差；EVI2 与 EVI 相关系数 >0.98。
+        # 系数 2.4 溯源：ASI v1 标准式 g·(N−R)/(N+(C1−C2/c)·R+L)，
+        # C1=6.0, C2=7.5, c=2.08 → C1−C2/c=2.394，取整为 2.4（差 0.24%）。
+        # 保持 2.4 不动以维持历史结果口径一致。
         den = nir + 2.4 * red + L
         with np.errstate(invalid="ignore", divide="ignore"):
             arr = 2.5 * (nir - red) / den
-        formula_note = "EVI2（两波段，免蓝波段，Gitelson 2007）"
+        formula_note = "EVI2（两波段免蓝，Jiang 2008；RED 系数 2.4 = C1−C2/c≈2.394 取整）"
     else:
         blue = ctx.refl("blue")
         den = nir + 6.0 * red - 7.5 * blue + L
