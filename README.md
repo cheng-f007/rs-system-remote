@@ -19,7 +19,7 @@
    - NDVI（归一化植被指数）：哨兵-2 或 Landsat
    - FVC（植被覆盖度，像元二分法）：端元可自动（分位 + 物理约束）/ 纯分位 / 手动指定；自动模式先按物理下限抬升裸土端元再约束端元间隔，多重端元告警全部保留
    - SAVI（土壤调节植被指数，适合稀疏植被的矿区）：L 因子可调，公式与 Awesome Spectral Indices 标准式一致，分母无效像元按 NaN 处理
-   - **方法对标**：12 个指数公式逐条对照 `awesome-spectral-indices`（v1 目录 340 项）/ spyndex，NDVI、SAVI、EVI/EVI2、NDWI/MNDWI、BSI、NDBI 与标准式完全一致；UTFVI 分母采用 Zhang 2006 原始式 `(Ts−Tmean)/Ts`（多数文献口径）；TVDI/RSEI/FVC/BSI/LST/UTFVI 为标准目录未收录的自定义方法，按对应文献实现。注册表每个指数带 `reference`（权威 DOI）与 `category`（应用领域）元数据，参数「?」说明可溯源；IBI 采用 Xu 2008 比值式（与 v1 三指数归一化式同源异式，数值不等价，作为独立课题保留双口径，详见《指数方法对标v1二次核查报告-20261214.md》）
+   - **方法对标**：12 个指数公式逐条对照 `awesome-spectral-indices`（v1 目录 340 项）/ spyndex，NDVI、SAVI、EVI/EVI2、NDWI/MNDWI、BSI、NDBI 与标准式完全一致；UTFVI 分母采用 Zhang 2006 原始式 `(Ts−Tmean)/Ts`（多数文献口径）；TVDI/RSEI/FVC/BSI/LST/UTFVI 为标准目录未收录的自定义方法，按对应文献实现。注册表每个指数带 `reference`（权威 DOI）与 `category`（应用领域）元数据，参数「?」说明可溯源；IBI 采用 Xu 2008 比值式（已用 8 景真实影像与 v1 三指数归一化式做并行对比，v1 式数值爆炸且丧失区分度，决定维持本地口径，详见《IBI双口径并行对比验证报告-20261214.md》）
 
    - EVI（增强型植被指数，高覆盖区不易饱和）
    - NDWI/MNDWI（水体指数，识别水面/尾矿库）：默认 MNDWI，可切换
