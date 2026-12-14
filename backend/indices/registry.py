@@ -378,10 +378,21 @@ SPECS = {
         "reference": "Xu 2008, doi:10.1080/01431160802039957",
         "category": "urban",
         "label": "IBI 建筑用地指数", "group": "城市与热环境",
-        "formula": "[2·SWIR1/(SWIR1+NIR)] / [NIR/(NIR+RED) + GREEN/(GREEN+SWIR1)]",
-        "desc": "Xu 2008 比值式，比 NDBI 更抗裸土干扰；值越大建筑用地越集中（截断于 2.0）。",
+        "formula": "默认 Xu2008 比值式：[2·SWIR1/(SWIR1+NIR)] / "
+                   "[NIR/(NIR+RED)+GREEN/(GREEN+SWIR1)]；"
+                   "可选 ASI-v1 归一化式：(NDBI−(SAVI+MNDWI)/2)/(NDBI+(SAVI+MNDWI)/2)",
+        "desc": "默认 Xu 2008 比值式，比 NDBI 更抗裸土干扰，值越大建筑用地越集中（截断于 2.0）。"
+                "ASI-v1 归一化式仅适合水体占比低的纯城市建成区；矿区尾矿库/水体场景"
+                "分母易趋零导致数值爆炸，已做除零保护并在结果卡显式告警。",
         "needs": ["green", "red", "nir", "swir1"], "thermal": False,
         "ramp": "dry", "range": [0, 2],
+        "params": {
+            "formula": {"type": "select", "default": "xu2008", "label": "计算口径",
+                        "options": {"xu2008": "Xu 2008 比值式（默认，矿区推荐）",
+                                    "asi_v1": "ASI v1 归一化式（仅纯城市建成区，慎用）"}},
+            "l": {"type": "number", "default": 0.5, "label": "SAVI 调节因子 L（仅 ASI-v1 口径）",
+                  "min": 0.0, "max": 1.0, "step": 0.1},
+        },
     },
     "UTFVI": {
         "reference": "Zhang et al. 2006 / Guha et al. 2020 (标准目录未收录)",

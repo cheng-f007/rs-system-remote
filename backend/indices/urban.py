@@ -22,31 +22,92 @@ def run_ndbi(ctx, save: bool = True) -> dict:
                 extra={"note": "值越大不透水面/建成区越强；-1~1，0 附近为过渡带"})
 
 
-def run_ibi(ctx, save: bool = True) -> dict:
-    """IBI 建筑用地指数（Xu 2008 原始比值式）
-
-    IBI = [2·SWIR1/(SWIR1+NIR)] / [NIR/(NIR+RED) + GREEN/(GREEN+SWIR1)]
-
-    分母两项分别刻画植被与土壤-水体过渡，相除后建筑用地被突出。
-    比值式无固定上界，实务中建筑密集区可到 1.5 以上，故按 [0, 2] 截断；
-    截断比例会写进结果，便于判断是否需要调整取值范围。
-    """
-    g, r = ctx.refl("green"), ctx.refl("red")
-    n, s1 = ctx.refl("nir"), ctx.refl("swir1")
+def _ibi_xu2008(g, r, n, s1):
+    """Xu 2008 原始比值式（本地默认口径）"""
     with np.errstate(invalid="ignore", divide="ignore"):
         a1 = 2 * s1 / (s1 + n)
         a2 = n / (n + r)
         a3 = g / (g + s1)
-    ibi = _safe_div(a1, a2 + a3, (a2 + a3) < 1e-6)
-    ibi = ibi.astype(np.float32)
-    ibi[~np.isfinite(ibi)] = np.nan
+    return _safe_div(a1, a2 + a3, (a2 + a3) < 1e-6)
 
+
+def _ibi_asi_v1(g, r, n, s1, L=0.5):
+    """ASI v1 三指数归一化式 + 分母趋零保护
+
+    IBI = (NDBI − (SAVI+MNDWI)/2) / (NDBI + (SAVI+MNDWI)/2)
+
+    ⚠ 该式分母在矿区水体/尾矿库场景会系统性趋零（MNDWI 为负抵消 NDBI 为正），
+    产生 ±1e5 级的数值爆炸（已用 8 景真实影像验证，见《IBI双口径并行对比验证报告》）。
+    保护措施：
+      1. |分母|<1e-2 的像元置 NaN（分母 <0.01 即放大 100 倍，结果不可信）；
+      2. 统计超上界(>2)饱和比例——饱和说明该场景两口径区分度已丧失。
+    两项异常占比都回传，由 run_ibi 写入结果卡显式告警，避免把爆炸/饱和值
+    当作有效成果。该口径仅建议在水体占比低的纯城市建成区使用。
+    """
+    DEN_MIN = 1e-2
+    ndbi = _safe_div(s1 - n, s1 + n)
+    savi = _safe_div((n - r) * (1 + L), n + r + L)
+    mndwi = _safe_div(g - s1, g + s1)
+    mid = (savi + mndwi) / 2.0
+    den = ndbi + mid
+    finite = np.isfinite(den)
+    bad = ~finite | (np.abs(den) < DEN_MIN)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        raw = (ndbi - mid) / den
+    # 饱和比例：分母有效像元中原始值超出 [0,2] 的占比
+    ok = finite & np.isfinite(raw)
+    saturation_pct = float((np.abs(raw[ok]) > 2.0).mean() * 100) if ok.any() else 0.0
+    raw[bad | ~np.isfinite(raw)] = np.nan
+    out = np.clip(raw, 0.0, 2.0).astype(np.float32)
+    denom_pct = float(bad.mean() * 100)
+    return out, denom_pct, saturation_pct
+
+
+def run_ibi(ctx, save: bool = True) -> dict:
+    """IBI 建筑用地指数：默认 Xu 2008 比值式，可选 ASI-v1 归一化式。
+
+    默认式值域稳定、适合矿区；ASI-v1 式在矿区水体场景分母趋零，需显式告警。
+    """
+    p = ctx.p("IBI")
+    formula = str(p.get("formula", "xu2008") or "xu2008").lower()
+    g, r = ctx.refl("green"), ctx.refl("red")
+    n, s1 = ctx.refl("nir"), ctx.refl("swir1")
+
+    extra: dict = {}
+    if formula == "asi_v1":
+        L = float(p.get("l", 0.5))
+        ibi, denom_pct, saturation_pct = _ibi_asi_v1(g, r, n, s1, L)
+        formula_note = "ASI v1 归一化式 (NDBI−(SAVI+MNDWI)/2)/(NDBI+(SAVI+MNDWI)/2)"
+        extra.update({"formula": formula_note, "l": L,
+                      "denominator_nodata_pct": round(denom_pct, 2),
+                      "saturation_pct": round(saturation_pct, 2),
+                      "note": "ASI-v1 口径，仅适合水体占比低的纯城市建成区；"
+                              "分母趋零像元已置 NoData"})
+        warn = None
+        if denom_pct > 0.5:
+            warn = (f"ASI-v1 口径下 {denom_pct:.1f}% 像元分母趋零"
+                    "（|NDBI+(SAVI+MNDWI)/2|<0.01）已置 NoData——"
+                    "该场景（多水体/尾矿库）不适用此口径，请改用默认 Xu 2008 比值式")
+        elif saturation_pct > 20:
+            warn = (f"ASI-v1 口径下 {saturation_pct:.1f}% 有效像元超出 [0,2] 被截断，"
+                    "结果已丧失区分度；该场景不适用此口径，请改用默认 Xu 2008 比值式")
+        if warn:
+            extra["warning"] = warn
+            extra.setdefault("notes", []).append(warn)
+    else:
+        ibi = _ibi_xu2008(g, r, n, s1)
+        if formula != "xu2008":
+            extra["notes"] = [f"未知口径 {formula}，已回退默认 Xu 2008 比值式"]
+        extra.update({"formula": "Xu 2008 比值式",
+                      "note": "值越大建筑用地越集中；0 附近为植被/水体"})
+
+    ibi = ibi.astype(np.float32)
     v = ibi[np.isfinite(ibi)]
     clipped = float((v > 2.0).mean() * 100) if v.size else 0.0
     out = np.clip(ibi, 0.0, 2.0)
     out[~np.isfinite(ibi)] = np.nan
-    extra = {"note": "值越大建筑用地越集中；0 附近为植被/水体"}
-    if clipped > 0.5:
+    extra["clipped_pct"] = round(clipped, 2)
+    if clipped > 0.5 and "warning" not in extra:
         extra["warning"] = (f"{clipped:.1f}% 的像元超过 2.0 被截断，"
                             "该区域建筑极密集，建议结合 NDBI 判读")
     return emit(ctx, "IBI", out, save=save, extra=extra)

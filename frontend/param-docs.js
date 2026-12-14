@@ -366,6 +366,22 @@ const PARAM_DOCS = {
     effect: "影响 EVI 对土壤背景的敏感度。",
     tip: "保持默认 1.0 通常即可。"
   },
+  "idx.IBI.formula": {
+    name: "计算口径（IBI）",
+    meaning: "IBI 的建筑用地计算形式。默认 Xu 2008 比值式，稳定且适合矿区；ASI v1 归一化式来自 awesome-spectral-indices v1 目录，与默认值同源异式、数值不等价。",
+    range: "xu2008（默认）/ asi_v1（慎用）",
+    default: "xu2008",
+    effect: "ASI-v1 式为 (NDBI−(SAVI+MNDWI)/2)/(NDBI+(SAVI+MNDWI)/2)，分母在矿区水体/尾矿库场景会系统性趋零，产生 ±1e5 级爆炸；程序已对分母<0.01 置 NoData 并在结果卡告警。经 8 景真实影像验证，该口径与默认式 Pearson≈0、热点 IoU≈0.19，抓的是不同地块。",
+    tip: "常规与矿区监测保持默认 Xu 2008。仅在水体占比低的纯城市建成区专题研究中，才在知悉差异的前提下试选 ASI-v1，并与默认口径结果并列判读。"
+  },
+  "idx.IBI.l": {
+    name: "SAVI 调节因子 L（仅 ASI-v1 口径）",
+    meaning: "ASI-v1 式中 SAVI 分量的土壤背景调节因子；对默认 Xu 2008 口径无效。",
+    range: "0–1（步长 0.1）",
+    default: "0.5",
+    effect: "改变 (N−R)(1+L)/(N+R+L) 的土壤抑制强度。实测 L=0.25/0.5/1.0 均无法消除 v1 式在矿区场景的分母趋零问题。",
+    tip: "仅在选用 ASI-v1 口径时可调；默认值 0.5 为标准建议。"
+  },
   "idx.EVI.formula": {
     name: "计算式（EVI）",
     meaning: "EVI 的波段组合形式。",
