@@ -25,11 +25,16 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import tempfile
 import time
 import zipfile
 
-from . import config
+try:                                    # 作为包导入：python -m backend.migrate ...
+    from . import config
+except ImportError:                     # 直接按脚本运行：python backend\\migrate.py ...
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from backend import config
 
 DATA_DIR = config.DATA_DIR
 SCHEMA_VERSION = 2

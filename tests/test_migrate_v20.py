@@ -158,3 +158,20 @@ def test_upgrade_routes_status_migrate_rollback(tmp_path, monkeypatch):
     r = c.post("/api/upgrade/rollback", json={})
     assert r.status_code == 200 and r.json()["ok"] is True
     assert c.get("/api/upgrade/status").json()["needs_migration"] is True
+
+
+def test_cli_runs_from_any_working_directory(tmp_path):
+    """在任意目录直接按脚本路径运行也可用（不依赖 cwd 在仓库根）。"""
+    import subprocess
+    import sys
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    script = os.path.join(root, "backend", "migrate.py")
+    d = _mkdir_legacy(tmp_path)
+    r = subprocess.run([sys.executable, script, "status", "--data-dir", str(d)],
+                       cwd=str(tmp_path), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=60,
+                       env={**os.environ, "PYTHONPATH": ""})
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    assert out["needs_migration"] is True and out["target_version"] == M.SCHEMA_VERSION
