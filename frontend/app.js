@@ -1529,6 +1529,27 @@ function sceneLabelById(id) {
   return s ? sceneLabel(s) : (id || "");
 }
 
+/* RS-05：与后端 _validate_periods 同一口径的前端预检。
+   去重后按「日期」计有效时相；同日不同景属于同一时相，不能作为两期对比。
+   最终以服务端校验为准（此处只提前给出同样文案，避免页面与接口口径不一致）。 */
+function crossPeriodError(ids) {
+  const uniq = [...new Set((ids || []).filter(Boolean))];
+  if (uniq.length < 2) return "至少需要 2 个不同时相（同一场景只计一次，同景不能对比）";
+  const dates = new Set();
+  const undated = [];
+  uniq.forEach((id) => {
+    const sc = sceneIndex.get(id);
+    const d = sc && sc.date ? String(sc.date).slice(0, 10) : "";
+    if (d) dates.add(d); else undated.push(id);
+  });
+  if (undated.length) return "有场景缺少成像日期，无法确认时相";
+  if (dates.size < 2) {
+    return `所选场景均属同一观测日（${[...dates].join("、")}），`
+      + "同日不同景属于同一时相，不能作为两期对比；请选择不同日期的影像";
+  }
+  return "";
+}
+
 function updateSceneCount() {
   $("#scene-count").textContent = selScenes.size ? `已选 ${selScenes.size} 景` : "";
 }
@@ -2398,10 +2419,20 @@ function resultCard(sid, it) {
     ? `<div class="r-warn" title="结果可信度提示">⚠ ${escH(warns.join("；"))}</div>` : "";
   const lines = [];
   if (it.clip) {
-    lines.push(escH(`边界裁剪 ${it.clip.name}`
-      + (it.clip.area_km2 != null ? `（几何 ${it.clip.area_km2} km²`
-        + (it.clip.raster_area_km2 != null ? ` / 栅格 ${it.clip.raster_area_km2} km²` : "")
-        + "）" : "")));
+    const c = it.clip;
+    const kind = c.approx ? "矩形近似裁剪" : "边界裁剪";
+    let t = `${kind} ${c.name}`;
+    if (c.area_km2 != null) {
+      t += `（几何 ${c.area_km2} km²`;
+      if (c.approx && c.area_original_km2 != null) {
+        t += ` / 原范围 ${c.area_original_km2} km²`;
+      }
+      const ra = c.area_rasterized_km2 != null ? c.area_rasterized_km2 : c.raster_area_km2;
+      if (ra != null) t += ` / 栅格 ${ra} km²`;
+      t += "）";
+    }
+    if (c.approx) t += " · 近似（原边界已释放，按外包矩形重算面积）";
+    lines.push(escH(t));
   }
   if (it.ndvi_soil != null) lines.push(escH(`端元 裸土 ${it.ndvi_soil} / 植被 ${it.ndvi_veg}`));
   if (it.dry_edge) lines.push(escH(it.dry_edge));
@@ -2840,6 +2871,8 @@ $("#btn-series").addEventListener("click", async () => {
   st.classList.remove("err");
   const ids = [...$$(".ser-pick:checked")].map((c) => c.value);
   if (ids.length < 2) { st.textContent = "请至少勾选 2 景场景"; st.classList.add("err"); return; }
+  const perErr = crossPeriodError(ids);
+  if (perErr) { st.textContent = perErr; st.classList.add("err"); return; }
   if (st.dataset.busy) return;              // 防重复点击
   st.dataset.busy = "1";
   const bbox = seriesBbox(st);              // 无有效 AOI 时自动取消勾选并按整景
@@ -3341,6 +3374,8 @@ $("#btn-diff").addEventListener("click", async () => {
   const a = $("#diff-a").value, b = $("#diff-b").value;
   if (!a || !b) { st.textContent = "请选择前后两期场景"; st.classList.add("err"); return; }
   if (a === b) { st.textContent = "两期不能是同一景"; st.classList.add("err"); return; }
+  const perErr = crossPeriodError([a, b]);
+  if (perErr) { st.textContent = perErr; st.classList.add("err"); return; }
   const norm = $("#diff-norm").value || "none";
   if (st.dataset.busy) return;              // 防重复点击
   st.dataset.busy = "1";

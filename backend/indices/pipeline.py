@@ -544,14 +544,23 @@ def _annotate(info: dict, ctx: SceneCtx) -> dict:
         info["downsampled"] = False
     if ctx.clip and ctx.inside is not None:
         px = info.get("pixel_area_km2") or 0
+        raster_area = round(float(ctx.total_px or 0) * px, 3) if px else None
+        clip_area = ctx.clip.get("area_km2")
+        # RS-09：三种面积分别落盘，避免近似重跑把原多边形面积当实测面积；
+        # approx 标识同步写进 stats.json，前端/导出据此标注「矩形近似」。
         info["clip"] = {
             "aoi_id": ctx.clip.get("aoi_id") or "",
             "name": ctx.clip.get("name") or "边界文件",
-            "area_km2": ctx.clip.get("area_km2"),
+            "area_km2": clip_area,
+            "area_original_km2": ctx.clip.get("area_original_km2", clip_area),
+            "area_geometry_km2": ctx.clip.get("area_geometry_km2", clip_area),
+            # 栅格化面积：边界内像元数 × 单像元面积（与首次裁剪同一栅格化结果）
+            "area_rasterized_km2": raster_area,
             "bbox": ctx.clip.get("bbox"),
             "pixels": ctx.total_px,
-            "raster_area_km2": round(float(ctx.total_px or 0) * px, 3) if px else None,
+            "raster_area_km2": raster_area,       # 旧字段保留兼容
             "all_touched": bool(ctx.clip.get("all_touched", False)),
+            "approx": bool(ctx.clip.get("approx", False)),
         }
     info["quality"] = _quality(info)
     # 整景重试：把计算模式与兜底标记写进结果，供前端结果卡片显示。

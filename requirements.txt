@@ -8,6 +8,7 @@ numpy>=1.26,<3
 scipy>=1.13,<2
 requests>=2.31,<3
 shapely>=2.0,<3
+pyproj>=3.6,<4            # 投影转换与测地面积（RS-02：基础模块顶层依赖，必须随基础清单安装）
 python-multipart>=0.0.9,<1
 pytest>=8,<10
 httpx>=0.27,<1            # FastAPI TestClient 依赖；缺它多个测试在收集阶段失败

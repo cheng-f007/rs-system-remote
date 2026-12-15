@@ -39,6 +39,7 @@ from .indices.pipeline import (compute_array, diff_pair, preprocess_image_path,
 from .indices.utils import (DIVERGE_RAMP, colorize, downsample_rgb, pixel_area_km2,
                             result_url, results_base, save_png, save_result)
 from . import history as hist
+from . import preflight
 from . import dashboard_stats
 from . import coverage as coverage_mod
 from . import spatial_match as spatial_match_mod
@@ -128,6 +129,10 @@ def _init_local_token() -> str:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """统一启动/关闭钩子（替代 deprecated 的 on_event）"""
+    # RS-02：启动前依赖预检——必需依赖缺失时以中文原因中止启动，
+    # 可选模型组件缺失只记日志，不让主应用以半残状态运行。
+    dep = preflight.assert_ready()
+    logger.info(preflight.format_report(dep))
     _init_local_token()
     recover_tasks()          # 重启恢复：未完成的任务标记 interrupted，不自动重跑
     sched.start()
@@ -566,6 +571,9 @@ def _resolve_clip(clip: dict | None) -> dict | None:
         return {"aoi_id": rec["id"], "name": rec.get("name") or "边界",
                 "geojson": rec["geojson"], "bbox": rec.get("bbox"),
                 "area_km2": rec.get("area_km2"),
+                "area_original_km2": rec.get("area_km2"),
+                "area_geometry_km2": rec.get("area_km2"),
+                "approx": False,
                 "all_touched": bool(clip.get("all_touched", False))}
     if clip.get("geojson"):
         try:
@@ -576,6 +584,9 @@ def _resolve_clip(clip: dict | None) -> dict | None:
         return {"name": clip.get("name") or "内联边界",
                 "geojson": parsed["geojson"], "bbox": parsed["bbox"],
                 "area_km2": parsed["area_km2"],
+                "area_original_km2": parsed["area_km2"],
+                "area_geometry_km2": parsed["area_km2"],
+                "approx": False,
                 "all_touched": bool(clip.get("all_touched", False))}
     raise HTTPException(400, "clip 需提供 aoi_id（已上传边界）或 geojson")
 
@@ -1315,6 +1326,11 @@ def api_process(p: ProcessIn):
     # 只留说明性参数：临时边界不落盘，历史里也不留 aoi_id/几何
     payload["clip_aoi"] = ({"name": clip_ctx.get("name"),
                             "area_km2": clip_ctx.get("area_km2"),
+                            "area_original_km2": clip_ctx.get("area_original_km2",
+                                                               clip_ctx.get("area_km2")),
+                            "area_geometry_km2": clip_ctx.get("area_geometry_km2",
+                                                               clip_ctx.get("area_km2")),
+                            "approx": bool(clip_ctx.get("approx", False)),
                             "bbox": clip_ctx.get("bbox"), "temp": True}
                            if clip_ctx else None)
     task_id = create_task("process", payload, run_indices, uniq, p.indices,
@@ -1326,12 +1342,26 @@ def api_process(p: ProcessIn):
     return {"task_id": task_id, "scenes": uniq, "indices": p.indices,
             "history_id": entry_id,
             "clip": ({"name": clip_ctx.get("name"),
-                      "area_km2": clip_ctx.get("area_km2")} if clip_ctx else None)}
+                      "area_km2": clip_ctx.get("area_km2"),
+                      "area_original_km2": clip_ctx.get("area_original_km2",
+                                                         clip_ctx.get("area_km2")),
+                      "area_geometry_km2": clip_ctx.get("area_geometry_km2",
+                                                         clip_ctx.get("area_km2")),
+                      "approx": bool(clip_ctx.get("approx", False))}
+                     if clip_ctx else None)}
 
 
 def _rect_clip(bbox: list, name: str = "边界矩形",
                area_km2: float | None = None) -> dict | None:
-    """按外包框构造矩形裁剪上下文（临时边界已释放时用于重跑近似还原）"""
+    """按外包框构造矩形裁剪上下文（临时边界已释放时用于重跑近似还原）。
+
+    RS-09：分别保留三种面积，禁止用原多边形面积冒充实测面积：
+      * `area_original_km2`：首次裁剪时的原边界多边形面积（带孔多边形已扣孔）；
+      * `area_geometry_km2`：本次实际使用的几何（外包矩形）面积，用与
+        `parse_aoi` 同一测地算法重算；
+      * 栅格化面积在管线 `_annotate` 按像元数×像元面积写入 stats.json。
+    同时 `approx=True` 透传到统计文件、历史与响应，界面据此标注「矩形近似」。
+    """
     try:
         x1, y1, x2, y2 = [float(v) for v in list(bbox)[:4]]
     except Exception:
@@ -1339,8 +1369,18 @@ def _rect_clip(bbox: list, name: str = "边界矩形",
     if not (x2 > x1 and y2 > y1):
         return None
     ring = [[x1, y1], [x2, y1], [x2, y2], [x1, y2], [x1, y1]]
-    return {"name": name, "bbox": [x1, y1, x2, y2], "area_km2": area_km2,
-            "geojson": {"type": "Polygon", "coordinates": [ring]},
+    gj = {"type": "Polygon", "coordinates": [ring]}
+    try:
+        # 与首次裁剪（parse_aoi）完全相同的球面多边形面积算法
+        geom_area = aoi_geom.polygon_area_km2(gj)
+    except Exception:
+        geom_area = None
+    return {"name": name, "bbox": [x1, y1, x2, y2],
+            # 主面积字段改为本次实际几何面积，不再沿用原多边形面积
+            "area_km2": geom_area if geom_area is not None else area_km2,
+            "area_original_km2": area_km2,
+            "area_geometry_km2": geom_area,
+            "geojson": gj,
             "all_touched": False, "approx": True}
 
 
@@ -1351,6 +1391,11 @@ def _clip_for_history(clip_ctx: dict | None, raw: dict | None) -> dict | None:
         return None
     return {"name": clip_ctx.get("name") or "边界文件",
             "area_km2": clip_ctx.get("area_km2"),
+            "area_original_km2": clip_ctx.get("area_original_km2",
+                                               clip_ctx.get("area_km2")),
+            "area_geometry_km2": clip_ctx.get("area_geometry_km2",
+                                               clip_ctx.get("area_km2")),
+            "approx": bool(clip_ctx.get("approx", False)),
             "bbox": clip_ctx.get("bbox"),
             "temp": True}
 
@@ -1538,6 +1583,91 @@ def _baseline_fixed_params(index: str, scene_id: str) -> tuple[dict, str]:
     return {}, ""
 
 
+# ---------------- RS-05：跨期输入统一校验 ----------------
+class PeriodCheckError(Exception):
+    """跨期输入校验失败（服务端统一口径，携带结构化缺失/日期信息）"""
+
+    def __init__(self, detail: str, *, code: str, missing: list | None = None,
+                 extra: dict | None = None):
+        super().__init__(detail)
+        self.detail = detail
+        self.code = code
+        self.extra = {"missing": list(missing or [])}
+        if extra:
+            self.extra.update(extra)
+
+
+@app.exception_handler(PeriodCheckError)
+async def _period_check_handler(request: Request, exc: PeriodCheckError):
+    """统一返回 400：detail 为中文说明（前端直接展示），同时带上 missing 列表"""
+    return JSONResponse(status_code=400,
+                        content={"detail": exc.detail, "code": exc.code,
+                                 **exc.extra})
+
+
+# 同日不同景口径：同一观测日内的不同景（同卫星相邻轨道/同传感器不同景）
+# 只能算同一时相，不能当作两期对比；跨期接口默认拒绝（allow_same_date=False）。
+SAME_DATE_POLICY = "same_date_rejected"
+
+
+def _validate_periods(scene_ids, *, label: str = "跨期分析", min_periods: int = 2,
+                      allow_same_date: bool = False) -> dict:
+    """RS-05：服务端先核实场景、去重，再检查有效时相数。
+
+    规则（页面与接口同一口径，最终以本函数为准）：
+      1. 输入去重，同一场景只计一次；
+      2. 逐个核实场景存在，缺失的统一放 `missing` 列表返回；
+      3. 每个场景必须带成像日期，否则无法确认时相（`missing_date`）；
+      4. 以「日期」为时相：同日不同景属于同一观测日，不能作为不同时相
+         （`same_date`，显式策略见 `SAME_DATE_POLICY`）；
+      5. 有效时相数 < min_periods 一律拒绝，不生成跨期结论。
+    """
+    ids = [str(s) for s in (scene_ids or []) if s]
+    seen, uniq = set(), []
+    for s in ids:
+        if s not in seen:
+            seen.add(s)
+            uniq.append(s)
+    dups = sorted({s for s in ids if ids.count(s) > 1})
+    by_id = {s: get_scene(s) for s in uniq}
+    missing = [s for s in uniq if not by_id[s]]
+    if len(uniq) < min_periods:
+        extra = (f"；另有 {len(missing)} 景不存在：{'、'.join(missing[:5])}"
+                 if missing else "")
+        raise PeriodCheckError(
+            f"{label}至少需要 {min_periods} 个不同时相（去重后仅 {len(uniq)} 景，"
+            "同景不能对比）" + extra,
+            code="single_scene", missing=missing)
+    if missing:
+        head = "、".join(missing[:5]) + ("…" if len(missing) > 5 else "")
+        raise PeriodCheckError(
+            f"{label}有 {len(missing)} 景不存在或已删除：{head}，请重新选择场景",
+            code="missing_scenes", missing=missing)
+    dated, undated = [], []
+    for s in uniq:
+        d = str((by_id[s] or {}).get("date") or "").strip()
+        (dated if d else undated).append((d, s) if d else s)
+    if undated:
+        raise PeriodCheckError(
+            f"{label}有 {len(undated)} 景缺少成像日期，无法确认时相："
+            + "、".join(undated[:5]), code="missing_date", missing=[],
+            extra={"undated": undated})
+    dates = sorted({d for d, _ in dated})
+    if len(dates) < min_periods and not allow_same_date:
+        day_txt = "、".join(dates)
+        raise PeriodCheckError(
+            f"{label}的有效时相不足：所选场景均属同一观测日（{day_txt}），"
+            "同日不同景属于同一时相，不能作为两期对比；请选择不同日期的影像",
+            code="same_date", missing=[],
+            extra={"dates": dates, "same_date": True,
+                   "scenes_by_date": {d: [s for dd, s in dated if dd == d]
+                                      for d in dates}})
+    return {"scenes": uniq, "by_id": by_id, "dates": dates,
+            "ordered": sorted(dated), "duplicates": dups,
+            "n_input": len(ids), "n_unique": len(uniq),
+            "same_date_policy": SAME_DATE_POLICY}
+
+
 class SeriesIn(BaseModel):
     scene_ids: list[str]
     index: str
@@ -1559,10 +1689,10 @@ def api_timeseries(q: SeriesIn):
     使整条曲线处于同一辐射基准上（消除跨传感器/大气条件差异的台阶）。
     clip 给定时所有景按边界多边形精确裁剪，统计只计边界内像元。
     """
-    if len(q.scene_ids) < 2:
-        raise HTTPException(400, "时序分析至少需要 2 景")
     if len(q.scene_ids) > 24:
         raise HTTPException(400, "一次最多分析 24 景")
+    # RS-05：去重 + 核实场景存在 + 有效时相数检查（同日不同景按同一时相拒绝）
+    chk = _validate_periods(q.scene_ids, label="时序分析")
     norm = (q.norm or "none").lower()
     # 指数参数：整个序列复用同一套（固定区间/固定干湿边），否则每景独立定标
     series_params = dict(q.params or {})
@@ -1585,12 +1715,7 @@ def api_timeseries(q: SeriesIn):
             bbox_eff = tuple(cb)
     else:
         bbox_eff = bbox
-    ordered = []
-    for sid in q.scene_ids:
-        sc = get_scene(sid)
-        if sc:
-            ordered.append((sc.get("date") or "", sid))
-    ordered.sort()
+    ordered = list(chk["ordered"])     # RS-05：已核实存在、去重、按日期升序
     ref = None
     ref_id = ordered[0][1] if ordered else None
     if norm in ("pif", "hist") and ref_id and q.index.upper() != "LST":
@@ -1733,11 +1858,9 @@ def api_diff(q: DiffIn):
     残留的大气差异、太阳高度角与传感器响应差异（避免「假变化」）。
     clip 指定时两期都按边界多边形精确裁剪后再相减，边界外为 NoData。
     """
-    if q.scene_a == q.scene_b:
-        raise HTTPException(400, "两期差值需要选择不同的场景")
-    sa, sb = get_scene(q.scene_a), get_scene(q.scene_b)
-    if not sa or not sb:
-        raise HTTPException(404, "场景不存在")
+    # RS-05：服务端统一核实场景存在、去重与有效时相（同日不同景不算两期）
+    chk = _validate_periods([q.scene_a, q.scene_b], label="两期差值")
+    sa, sb = chk["by_id"][q.scene_a], chk["by_id"][q.scene_b]
     bbox = tuple(q.bbox) if q.bbox else None
     clip_ctx = _resolve_clip(q.clip)
     cb = _clip_bbox(clip_ctx)
@@ -1799,6 +1922,13 @@ def api_diff(q: DiffIn):
                               "note": note, "normalization": ninfo, "change": change,
                               "clip": ({"name": clip_ctx.get("name"),
                                         "area_km2": clip_ctx.get("area_km2"),
+                                        "area_original_km2": clip_ctx.get(
+                                            "area_original_km2",
+                                            clip_ctx.get("area_km2")),
+                                        "area_geometry_km2": clip_ctx.get(
+                                            "area_geometry_km2",
+                                            clip_ctx.get("area_km2")),
+                                        "approx": bool(clip_ctx.get("approx", False)),
                                         "bbox": clip_ctx.get("bbox"),
                                         "temp": True}
                                        if clip_ctx else None)},
@@ -1844,9 +1974,11 @@ def api_mining_tailings(q: MiningSeriesIn):
         raise HTTPException(400, "请提供场景列表")
     if len(q.scene_ids) > 24:
         raise HTTPException(400, "一次最多分析 24 景")
+    # RS-05：跨期输入统一校验（缺景/同景/同日不同景一律不出结论）
+    chk = _validate_periods(q.scene_ids, label="尾矿库积水时序")
     bbox, clip_ctx = _mining_scope(tuple(q.bbox) if q.bbox else None, q.clip)
     try:
-        out = mining.tailings_series(q.scene_ids, get_scene, bbox, clip_ctx,
+        out = mining.tailings_series(chk["scenes"], get_scene, bbox, clip_ctx,
                                      water_th=float(q.water_th),
                                      formula=q.formula)
     except HTTPException:
@@ -1894,9 +2026,12 @@ class MiningChangeIn(BaseModel):
 @app.post("/api/mining/dump-change")
 def api_mining_change(q: MiningChangeIn):
     """排土场变化/复垦改善检测：两期 BSI 差值 + NDVI 交叉验证，输出面积表"""
+    # RS-05：两期必须为不同时相（缺景/同景/同日不同景均拒绝）
+    chk = _validate_periods([q.scene_a, q.scene_b], label="排土场变化检测")
+    a_id, b_id = chk["scenes"][0], chk["scenes"][1]
     bbox, clip_ctx = _mining_scope(tuple(q.bbox) if q.bbox else None, q.clip)
     try:
-        out = mining.dump_change(q.scene_a, q.scene_b, bbox, clip_ctx,
+        out = mining.dump_change(a_id, b_id, bbox, clip_ctx,
                                  th=float(q.th),
                                  cross_check=bool(q.cross_check))
     except HTTPException:
@@ -1953,6 +2088,8 @@ def api_eco_growth(q: EcoGrowthIn):
         raise HTTPException(400, "请提供场景列表")
     if len(q.scene_ids) > 24:
         raise HTTPException(400, "一次最多分析 24 景")
+    chk = _validate_periods(q.scene_ids, label="植被长势动态")
+    ids = chk["scenes"]
     bbox, clip_ctx = _mining_scope(tuple(q.bbox) if q.bbox else None, q.clip)
 
     def codes_lookup(sid):
@@ -1969,11 +2106,11 @@ def api_eco_growth(q: EcoGrowthIn):
 
     try:
         lut = {}
-        for sid in q.scene_ids:
+        for sid in ids:
             c = codes_lookup(sid)
             if c is not None:
                 lut[sid] = c
-        out = eco.growth_series(q.scene_ids, get_scene, lut, bbox, clip_ctx,
+        out = eco.growth_series(ids, get_scene, lut, bbox, clip_ctx,
                                 base_idx=q.base_idx)
     except HTTPException:
         raise
@@ -2023,6 +2160,11 @@ class EcoSeriesIn(BaseModel):
     top_n: int = Field(6, ge=1, le=20)
 
 
+def _eco_validated_ids(q, label: str) -> list[str]:
+    """RS-05：生态跨期接口共用的输入校验（去重/核实场景/有效时相数）"""
+    return _validate_periods(q.scene_ids, label=label)["scenes"]
+
+
 def _eco_stack(q_ids: list[str], strict: bool):
     """读取多景 codes 栈，EcoAlignmentError 转 409"""
     try:
@@ -2053,7 +2195,8 @@ def api_eco_transition(q: EcoSeriesIn):
     """三期：跨期格局演变 + 转移矩阵 + 生态边界变迁"""
     if len(q.scene_ids) < 2:
         raise HTTPException(400, "格局演变至少需要 2 期已分类场景")
-    stack, profiles, quality = _eco_stack(q.scene_ids, q.strict)
+    ids = _eco_validated_ids(q, "格局演变")
+    stack, profiles, quality = _eco_stack(ids, q.strict)
     try:
         out = eco.landscape_evolution(stack, profiles, quality,
                                       classes=q.classes, connectivity=q.connectivity,
@@ -2063,12 +2206,12 @@ def api_eco_transition(q: EcoSeriesIn):
     except Exception as e:
         raise HTTPException(400, f"格局演变分析失败: {e}")
     try:
-        eco.save_analysis(q.scene_ids[0], "transition",
+        eco.save_analysis(ids[0], "transition",
                           [[r["from"], r["to"], r["area_km2"]] for r in out["transition"]["top"]],
                           ["转移自", "转移到", "面积_km2"], out["summary"])
     except Exception:
         pass
-    out["csv_url"] = f"/api/eco/analysis/{q.scene_ids[0]}/transition/transition.csv"
+    out["csv_url"] = f"/api/eco/analysis/{ids[0]}/transition/transition.csv"
     out["note"] = "格局指标经验值待标定；尺度敏感，同分辨率同网格可比；4邻域默认"
     return out
 
@@ -2090,13 +2233,14 @@ def api_eco_urban(q: EcoUrbanIn):
     """三期：城镇扩张（UEII/重心迁移）+ 形态 + 全域绿化覆盖"""
     if len(q.scene_ids) < 2:
         raise HTTPException(400, "城镇扩张至少需要 2 期已分类场景")
-    stack, profiles, quality = _eco_stack(q.scene_ids, q.strict)
+    ids = _eco_validated_ids(q, "城镇扩张")
+    stack, profiles, quality = _eco_stack(ids, q.strict)
     fvc = ndvi = None
     if q.with_green:
         try:
             bbox, clip_ctx = _mining_scope(tuple(q.bbox) if q.bbox else None, q.clip)
-            fvc, _ = compute_array(q.scene_ids[-1], "FVC", bbox, None, q.gopts, None, clip_ctx)
-            ndvi, _ = compute_array(q.scene_ids[-1], "NDVI", bbox, None, q.gopts, None, clip_ctx)
+            fvc, _ = compute_array(ids[-1], "FVC", bbox, None, q.gopts, None, clip_ctx)
+            ndvi, _ = compute_array(ids[-1], "NDVI", bbox, None, q.gopts, None, clip_ctx)
         except Exception as e:
             quality.setdefault("warnings", []).append(f"绿化覆盖特征计算失败: {e}")
     try:
@@ -2115,7 +2259,8 @@ def api_eco_urban(q: EcoUrbanIn):
 @app.post("/api/eco/water")
 def api_eco_water(q: EcoSeriesIn):
     """三期：水域湿地面积动态 + 水系格局 + 永久/季节水体频次"""
-    stack, profiles, quality = _eco_stack(q.scene_ids, q.strict)
+    ids = _eco_validated_ids(q, "水域动态")
+    stack, profiles, quality = _eco_stack(ids, q.strict)
     try:
         out = eco.water_dynamics(stack, profiles, quality)
     except eco.EcoAlignmentError as e:
@@ -2123,12 +2268,12 @@ def api_eco_water(q: EcoSeriesIn):
     except Exception as e:
         raise HTTPException(400, f"水域动态分析失败: {e}")
     try:
-        eco.save_analysis(q.scene_ids[0], "water",
+        eco.save_analysis(ids[0], "water",
                           [[r["date"], r["area_km2"]] for r in out["records"]],
                           ["日期", "水域面积_km2"], out["summary"])
     except Exception:
         pass
-    out["csv_url"] = f"/api/eco/analysis/{q.scene_ids[0]}/water/water.csv"
+    out["csv_url"] = f"/api/eco/analysis/{ids[0]}/water/water.csv"
     out["note"] = "MNDWI/NDWI 跨传感器不可直接比；水位季节波动易误判为面积变化"
     return out
 
@@ -2187,7 +2332,8 @@ def api_eco_farmland(q: EcoSeriesIn):
     """四期：耕地范围变化 + 季相质量控制"""
     if len(q.scene_ids) < 2:
         raise HTTPException(400, "耕地变化至少需要 2 期已分类场景")
-    stack, profiles, quality = _eco_stack(q.scene_ids, q.strict)
+    ids = _eco_validated_ids(q, "耕地变化")
+    stack, profiles, quality = _eco_stack(ids, q.strict)
     try:
         out = eco.farmland_dynamics(stack, profiles, quality, strict=q.strict)
     except eco.EcoAlignmentError as e:
@@ -2198,12 +2344,12 @@ def api_eco_farmland(q: EcoSeriesIn):
         return out
     try:
         t = out["transitions"]
-        eco.save_analysis(q.scene_ids[0], "farmland",
+        eco.save_analysis(ids[0], "farmland",
                           [[k, v] for k, v in t.items()],
                           ["指标", "值_km2或%"], out["summary"])
     except Exception:
         pass
-    out["csv_url"] = f"/api/eco/analysis/{q.scene_ids[0]}/farmland/farmland.csv"
+    out["csv_url"] = f"/api/eco/analysis/{ids[0]}/farmland/farmland.csv"
     out["note"] = "30m 下碎片化为相对量；耕地与草地/撂荒地混淆；季相不一致会产生假变化"
     return out
 
@@ -2211,7 +2357,8 @@ def api_eco_farmland(q: EcoSeriesIn):
 @app.post("/api/eco/fragmentation")
 def api_eco_fragmentation(q: EcoSeriesIn):
     """四期：耕地碎片化序列 + FI 综合指数"""
-    stack, profiles, quality = _eco_stack(q.scene_ids, q.strict)
+    ids = _eco_validated_ids(q, "耕地碎片化")
+    stack, profiles, quality = _eco_stack(ids, q.strict)
     try:
         out = eco.fragmentation_series(stack, profiles, quality,
                                        connectivity=q.connectivity)
@@ -2220,7 +2367,7 @@ def api_eco_fragmentation(q: EcoSeriesIn):
     except Exception as e:
         raise HTTPException(400, f"碎片化分析失败: {e}")
     try:
-        eco.save_analysis(q.scene_ids[0], "fragmentation",
+        eco.save_analysis(ids[0], "fragmentation",
                           [[p.get("date") or i, p.get("np"), p.get("pd"),
                             p.get("ed"), p.get("div"), p.get("ai"), p.get("lsi")]
                            for i, p in enumerate(out["periods"])],
@@ -2228,7 +2375,7 @@ def api_eco_fragmentation(q: EcoSeriesIn):
                           out["index"])
     except Exception:
         pass
-    out["csv_url"] = f"/api/eco/analysis/{q.scene_ids[0]}/fragmentation/fragmentation.csv"
+    out["csv_url"] = f"/api/eco/analysis/{ids[0]}/fragmentation/fragmentation.csv"
     out["note"] = "FI 以首期为基线(=1)，越大越碎；各分项裁剪[0,2]防极值"
     return out
 
@@ -2478,17 +2625,49 @@ def _rerun_process(e: dict) -> dict:
             c = p["clip"] if isinstance(p["clip"], dict) else {}
             clip_ctx = _rect_clip(c.get("bbox") or [], (c.get("name") or "边界") + "（矩形近似）",
                                   c.get("area_km2"))
-            note = ("原边界为临时文件（不落盘、已释放），本次按边界外包矩形近似裁剪"
-                    if clip_ctx else "原边界已释放，本次按整幅处理")
+            if clip_ctx:
+                note = "原边界为临时文件（不落盘、已释放），本次按边界外包矩形近似裁剪"
+                if (clip_ctx.get("area_original_km2") is not None
+                        and clip_ctx.get("area_geometry_km2") is not None):
+                    note += (f"；原范围面积 {clip_ctx['area_original_km2']} km²，"
+                             f"近似矩形几何面积 {clip_ctx['area_geometry_km2']} km²")
+            else:
+                note = "原边界已释放，本次按整幅处理"
     bbox = tuple(p["bbox"]) if p.get("bbox") else None
     payload = dict(p)
     payload["scene_ids"] = alive
+    # RS-09：近似重跑把 approx 与三种面积写进新历史记录，避免沿用原多边形面积
+    if clip_ctx and clip_ctx.get("approx"):
+        base_clip = dict(p["clip"]) if isinstance(p.get("clip"), dict) else {}
+        base_clip.update({
+            "approx": True,
+            "area_km2": clip_ctx.get("area_geometry_km2"),
+            "area_original_km2": clip_ctx.get("area_original_km2"),
+            "area_geometry_km2": clip_ctx.get("area_geometry_km2"),
+        })
+        payload["clip"] = base_clip
+        payload["clip_aoi"] = {
+            "name": clip_ctx.get("name"), "bbox": clip_ctx.get("bbox"),
+            "area_km2": clip_ctx.get("area_geometry_km2"),
+            "area_original_km2": clip_ctx.get("area_original_km2"),
+            "area_geometry_km2": clip_ctx.get("area_geometry_km2"),
+            "approx": True, "temp": True}
     full_scene_retry = bool(p.get("full_scene_retry"))
     task_id = create_task("process", payload, run_indices, alive, indices,
                           bbox, gopts, params, clip_ctx, full_scene_retry)
     hid = hist.add("process", payload, task_id=task_id, rerun_of=e["id"])
     out = {"ok": True, "id": e["id"], "task_id": task_id, "history_id": hid,
            "scenes": alive, "indices": indices}
+    if clip_ctx:
+        out["clip"] = {
+            "name": clip_ctx.get("name"),
+            "area_original_km2": clip_ctx.get("area_original_km2",
+                                               clip_ctx.get("area_km2")),
+            "area_geometry_km2": clip_ctx.get("area_geometry_km2",
+                                               clip_ctx.get("area_km2")),
+            "approx": bool(clip_ctx.get("approx", False)),
+        }
+        out["approx"] = bool(clip_ctx.get("approx", False))
     if missing:
         out["missing"] = missing
         out["note"] = (note + "；" if note else "") + f"{len(missing)} 景已删除，已跳过"

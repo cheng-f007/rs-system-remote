@@ -486,7 +486,13 @@ def _subtitle(kind: str, params: dict) -> str:
         clip = p.get("clip") or {}
         if clip.get("name"):
             area = f" {clip['area_km2']}km²" if clip.get("area_km2") else ""
-            bits.append(f"边界 {_short(clip['name'], 18)}{area}")
+            if clip.get("approx"):
+                # RS-09：近似重跑必须显式标注，不能只显示一个面积数字
+                orig = clip.get("area_original_km2")
+                tail = f"（矩形近似；原范围 {orig}km²）" if orig is not None else "（矩形近似）"
+                bits.append(f"边界 {_short(clip['name'], 18)}{area}{tail}")
+            else:
+                bits.append(f"边界 {_short(clip['name'], 18)}{area}")
         if p.get("bbox"):
             bits.append("限 AOI 范围")
         return " · ".join(bits)

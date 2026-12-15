@@ -39,7 +39,6 @@ import zipfile
 
 import numpy as np
 import rasterio
-from pyproj import Geod, Transformer
 from rasterio import features
 import shapely
 from shapely import STRtree
@@ -49,6 +48,11 @@ from .config import get_scene
 from .indices.pipeline import _prepare
 from .indices.utils import results_base
 
+# 说明（RS-02）：pyproj 在基础清单中声明，但建筑模块是可选扩展，
+# 这里不再在模块顶层导入 Geod/Transformer，改为实际用到时惰性导入，
+# 保证即使投影库异常也不会阻断主应用与其它指数的加载。
+
+
 # 模型权重目录（仓库根/models，已在 .gitignore 中排除，375MB 不入库）
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
 
@@ -57,9 +61,18 @@ COARSE_GSD_M = 4.0
 # 推荐值（仅用于提示文案，不做强制）
 GOOD_GSD_M = 1.0
 
-_GEOD = Geod(ellps="WGS84")
+_GEOD = None                            # 惰性创建（见 _geod()）
 _SAM_CACHE: dict = {}
 _SAM_LOCK = threading.Lock()          # SAM 模型不是线程安全的，串行化推理
+
+
+def _geod():
+    """惰性获取 WGS84 椭球测地计算器（首次调用时导入 pyproj）"""
+    global _GEOD
+    if _GEOD is None:
+        from pyproj import Geod
+        _GEOD = Geod(ellps="WGS84")
+    return _GEOD
 
 
 # ===================== 分辨率 =====================
@@ -352,7 +365,7 @@ def _keep_labels(cnt, nd_mean, br_mean, px_area, p: dict) -> np.ndarray:
 def _geom_metrics(geom: Polygon, geographic: bool, unit_factor: float) -> dict:
     """面积/周长按米计；紧致度与矩形度是无量纲比，与坐标系无关"""
     if geographic:
-        area, perim = _GEOD.geometry_area_perimeter(geom)
+        area, perim = _geod().geometry_area_perimeter(geom)
         area, perim = abs(area), abs(perim)
     else:
         area, perim = geom.area * unit_factor ** 2, geom.length * unit_factor
@@ -446,6 +459,7 @@ def _write_vector(items: list, crs, out_dir: str, stem: str = "buildings") -> di
     rows, gj = [], []
     tr4326 = None
     if crs is not None and not _crs_of({"crs": crs}).is_geographic:
+        from pyproj import Transformer
         tr4326 = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
 
     def _to_wgs84(g):

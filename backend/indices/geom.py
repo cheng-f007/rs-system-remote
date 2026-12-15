@@ -271,6 +271,18 @@ def _area_km2(polys: list) -> float:
     return max(total, 0.0)
 
 
+def polygon_area_km2(geojson: dict) -> float:
+    """任意 GeoJSON 多边形的球面面积（km²），与 parse_aoi 同一算法（含孔洞扣减）。
+
+    RS-09：近似重跑用外包矩形时，必须用**与首次裁剪相同的算法**重算矩形面积，
+    不能沿用原多边形面积；本函数即该唯一口径，供 `_rect_clip` 与校验复用。
+    """
+    polys = _polygonal(shape(geojson))
+    if not polys:
+        raise ValueError("边界几何为空")
+    return round(_area_km2(polys), 3)
+
+
 def bbox_of(geojson: dict) -> list:
     """从 GeoJSON 几何求经纬度外包框"""
     geoms = _polygonal(shape(geojson))

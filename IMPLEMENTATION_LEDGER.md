@@ -21,10 +21,10 @@
 | 编号 | 任务摘要 | 状态 | 实现位置 | 测试/证据 |
 |---|---|---|---|---|
 | RS-01 | 重算按运行编号隔离写入，先临时目录后发布，历史绑定不可变清单 | ✅ | `history.py`:new_run_id/run_layout/begin_run/commit_run/abort_run/build_artifact_manifest/freeze_result_dir | `test_ledger_v12_rs01_isolation.py`（7 用例） |
-| RS-02 | 基础依赖含投影库；基础版/含模型版各一条安装测试；启动前验证导入 | ⬜ | 待定 | 待补 |
+| RS-02 | 基础依赖含投影库；基础版/含模型版各一条安装测试；启动前验证导入 | ✅ | `requirements.txt` 增 `pyproj>=3.6,<4`；`backend/preflight.py`（必需 9 项 + 可选 2 项导入自检，中文缺失提示）；`buildings.py` 顶层 pyproj 改为惰性导入；`app.lifespan` 启动前 `assert_ready()` | `tests/test_rs_remediation_v20.py`：基础清单声明投影库且不含模型扩展、预检通过/缺 pyproj 中文拒绝、基础版屏蔽 samgeo/torch/lightgbm 仍可导入主应用并读取指数列表、含模型版清单与 SAM 诊断/测地面积/矩形度可用 |
 | RS-03 | 批处理部分失败状态与计数、失败明细、按失败子项重试 | ✅ | `tasks.py`:batch_summary/failure_rows/retry_subitems；`history.py`:_digest_process/failures_csv | `test_ledger_v12_rs03_partial.py`（8 用例） |
 | RS-04 | 差值统计三态（可用/无有效像元/失败），零变化不得误报为失败 | ✅ | `history.py`:diff_stat_state | `test_ledger_v12_rs04_diffstate.py`（8 用例） |
-| RS-05 | 跨期输入校验前后端一致，同景/缺景拒绝，返回缺失列表 | ⬜ | 待定 | 待补 |
+| RS-05 | 跨期输入校验前后端一致，同景/缺景拒绝，返回缺失列表 | ✅ | `app._validate_periods`（去重→核实存在→日期时相→有效时相数；`PeriodCheckError` 400 带 `code`/`missing`/`dates`/`scenes_by_date`），口径「同日不同景=同一时相」写入 `SAME_DATE_POLICY`；接入 diff/timeseries/mining 两接口/eco growth/transition/urban/water/farmland/fragmentation；前端 `crossPeriodError` 同口径预检 | `tests/test_rs_remediation_v20.py`：同景/缺景（missing 列表）/同日不同景/无日期景均拒绝不出结论；正常两景差值与时序仍出结果；7 个跨期路由共用同一校验 |
 | RS-06 | LST 归一化说明统一由执行结果生成，记录请求/实际方法与跳过原因 | ✅ | `frontend/app.js` 时序页：appliedCount/skippedCount 从 `norm.applied`/`norm_note` 推导 | `tests/test_rs06_norm_note_source.py`（3 用例）；状态区分已应用/已跳过/未生效三态 |
 | RS-07 | 历史产物清单完整分页、总字节、任务固化目录、超 400 条归档提示 | ✅ | `history.py`:build_artifact_manifest/paginate/manifest_page/archive_stats；`add(result_dir=)` | `test_ledger_v12_rs07_manifest.py`（7 用例） |
 | RS-16 | 数据库连接显式关闭、事务提交回滚、高频写入耗时记录 | ✅ | `task_store.py`:_managed/upsert_many/write_stats | `test_ledger_v12_rs16_dbsession.py`（6 用例） |
@@ -54,7 +54,7 @@
 | M03-05 | 多景统一网格拼接，重叠区优选，保留来源索引 | ✅ | `coverage.py`:mosaic_scenes + `/api/download/mosaic` | `test_projects_v13.py::test_mosaic_cross_date_requires_permission`、`test_app_routes_v15.py::test_download_mosaic_requires_cross_date_permission` |
 | M03-06 | 下载后按分区复算有效率/云影/完整性，自动备选与缺测记录 | ✅ | `coverage.py`:recompute_zone_quality + `/api/download/zone-quality` | `test_app_routes_v15.py::test_download_zone_quality`（矿界内真实比例） |
 | RS-08 | 重新启用调度 30 秒内实际启动，记录启用/入队/启动时间 | ✅ | `scheduler.py`:`_wake_event`/`wake()`/`update_schedule`/`_run_due`/`_loop` | `tests/test_scheduler_wake_v20.py`（5 用例通过）；Event 唤醒替代 sleep(60)，enable→enqueue→start 三段计时 |
-| RS-09 | 近似重跑分别存原范围/几何/栅格化面积，近似标识透传 | ⬜ | 待定 | 待补 |
+| RS-09 | 近似重跑分别存原范围/几何/栅格化面积，近似标识透传 | ✅ | `geom.polygon_area_km2`（与 `parse_aoi` 同一球面算法）；`_rect_clip` 写 `area_original_km2`/`area_geometry_km2`，主 `area_km2` 改为实际几何面积；`pipeline._annotate` 落盘 `area_rasterized_km2` + `approx` 到 stats.json；`_rerun_process` 新历史记录与响应带 `approx` 及三种面积；历史摘要与前端结果卡明确标注「矩形近似」 | `tests/test_rs_remediation_v20.py`：带孔多边形原面积<矩形面积可区分、重算值与 pyproj 独立计算偏差<0.5% 且与 parse_aoi 一致、stats.json 含三面积与 approx、近似重跑历史/响应透传 |
 
 **V1.3 阶段验证**：跨两景覆盖矿区、重复执行不重复下载。
 
@@ -152,14 +152,15 @@
 | M09-04 候选替换与调度串联 | `_try_replace`+`_rebind_and_rerun`（候选替换上限 `max_replace`、降级策略 `on_missing`）；`scheduler._run_project_flow`：模板 `render_template` 快照（spec_hash、参数/阈值/公式）→ 项目边界（带孔原样 clip + `boundary_version`）→ `flow.create_run(trigger="schedule")` |
 | M09-05 报告两版 | `backend/flow_reports.py`：draft/confirmed 两版、`parent_id`/`supersedes`/`superseded_by`、`change_log`（含 `diff_payload` 定位指数/参数/图斑/面积）；已确认报告不可覆盖（`ReportError`）；5 条 `/api/reports*` 路由 |
 | 本轮测试汇总（M09） | 新增 `tests/test_cycle_v20.py`(10)、`test_flow_v20.py`(14)、`test_flow_reports_v20.py`(5)、`test_schedule_m09_v20.py`(8)；全量 **811 passed / 3 skipped / 0 failed**（774 → 811，+37） |
+| RS-02 依赖与启动预检 | `requirements.txt` 补 `pyproj>=3.6,<4`；新增 `backend/preflight.py`（必需 9 项+可选 2 项，中文缺失提示与安装命令）；`buildings.py` 顶层 pyproj 改惰性 `_geod()`；`app.lifespan` 启动前 `preflight.assert_ready()`，可选模型缺失仅告警 |
+| RS-05 跨期输入校验 | 新增 `_validate_periods`：去重→核实场景存在（`missing` 列表）→成像日期必填→按日期计有效时相（同日不同景=同一时相，`same_date` 策略）→不足 2 期拒绝；`PeriodCheckError` 统一 400 响应含 `code/missing/dates/scenes_by_date`；覆盖 diff、timeseries、mining/tailings-series、mining/dump-change、eco/growth、eco/transition、eco/urban、eco/water、eco/farmland、eco/fragmentation；前端 `crossPeriodError` 同口径预检 |
+| RS-09 近似裁剪三种面积 | `geom.polygon_area_km2`（与 `parse_aoi` 同算法）；`_rect_clip` 分别写 `area_original_km2`/`area_geometry_km2` 且主面积改用实际几何；`pipeline._annotate` 落 `area_rasterized_km2`+`approx` 到 stats.json；`_rerun_process` 新历史与响应透传 `approx` 与面积并生成区分说明；历史摘要/前端结果卡明确标注「矩形近似」 |
+| 本轮测试汇总（RS 整改） | 新增 `tests/test_rs_remediation_v20.py`（16）；全量 **827 passed / 3 skipped / 0 failed**（811 → 827，+16） |
 
 ## 下一项编号
-**RS-02 / RS-05 / RS-09 三项整改**（任务书第 13 章「必须整改项」）
-- RS-02：`requirements.txt` 未声明 `pyproj`，`buildings.py` 顶层 `from pyproj import Geod, Transformer`；缺启动前 import 预检；缺基础版/含模型版两条安装测试。
-- RS-05：`api_diff` 仅拒 `scene_a == scene_b`，未做服务端场景存在性/去重/有效时相数校验与缺失列表；`/api/timeseries` 同类问题。
-- RS-09：`_rect_clip` 只用原多边形 `area_km2` 回填，未分别存「原范围面积/实际几何面积/栅格化面积」；近似标识未透传 stats.json 与导出。
+**E2E-01～13 逐项登记**（任务书第 14 章 13 个端到端场景：按通过/未通过/受阻/未执行/不适用登记证据）。
 
-后续：E2E-01～13 逐项登记。
+前置已完成：M01~M10、RS 全项整改、模板/批处理/周期调度/流程引擎/报告两版。
 
 ## 批次完成记录
 （每批次完成后在此追加：完成时间、实测统计、遗留问题、下一批次）
