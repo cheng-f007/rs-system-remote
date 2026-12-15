@@ -1541,3 +1541,6 @@ label.chk:has(> .doc-btn) { display: flex; align-items: center; flex-wrap: wrap;
   background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
 }
 #tab-selection > .results-block > textarea { margin: 6px 0; }
+
+/* 界面不展示参数与代码类信息：统一确保 hidden 生效 */
+[hidden] { display: none !important; }

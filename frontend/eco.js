@@ -103,7 +103,7 @@ function ecoScope(statusEl) {
       markBboxValidity(true);
       if (statusEl) {
         statusEl.classList.remove("err");
-        statusEl.textContent = "检索页未设置有效 AOI（" + bad + "），已改用上传边界/整景";
+        statusEl.textContent = "检索页未设置有效监测范围（" + bad + "），已改用上传边界/整景";
       }
     } else {
       markBboxValidity(false);
@@ -630,7 +630,7 @@ function waitMlTask(taskId, statusEl, label) {
       if (stopped) return;
       try {
         const r = await apiFetch("/api/tasks/" + encodeURIComponent(taskId));
-        if (!r.ok) throw new Error("任务状态查询失败 HTTP " + r.status);
+        if (!r.ok) throw new Error("任务状态查询失败（状态码 " + r.status + "）");
         const t = await readJson(r);
         if (t.status === "done") { finish(resolve, t.result); statusEl.textContent = label + "完成"; return; }
         if (t.status === "failed" || t.status === "cancelled") {

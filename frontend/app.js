@@ -108,11 +108,11 @@ function depWarning(msg) {
   box.textContent = msg;
 }
 if (typeof L === "undefined") {
-  depWarning("依赖未加载：Leaflet 缺失，请确认 frontend/vendor/leaflet.js 与 leaflet.css 存在，地图与检索功能不可用。");
-  throw new Error("Leaflet 未加载");
+  depWarning("地图组件缺失，请确认地图资源文件完整，否则地图与检索功能不可用。");
+  throw new Error("地图组件未加载");
 }
 if (typeof shp === "undefined") {
-  depWarning("依赖未加载：shpjs 缺失，KML/SHP/GeoJSON 上传解析不可用；请确认 frontend/vendor/shp.min.js 存在。");
+  depWarning("矢量解析组件缺失，矢量边界文件上传解析不可用。");
 }
 
 /* 统一解析响应：后端异常时返回的是纯文本（如 "Internal Server Error"），
@@ -240,8 +240,8 @@ document.addEventListener("keydown", (e) => {
    入口是 type=button 的「?」按钮，点击不触发所在 label 的勾选、不锚定 file input 焦点。
    采用 document 级事件委托，动态重渲染的参数（指数/生态规则）自动获得入口。 */
 function docBtn(key, name) {
-  return `<button type="button" class="doc-btn" data-doc="${escH(key)}" ` +
-    `aria-label="查看参数说明：${escH(name)}" title="查看说明">?</button>`;
+  // 界面不展示参数说明入口（保留函数签名，避免调用点改动）
+  return "";
 }
 
 function openDoc(key) {
@@ -313,10 +313,10 @@ const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   { attribution: "© OpenStreetMap", maxZoom: 18 });
 /* 默认使用 ESRI 无偏移底图；高德为 GCJ-02，叠加 WGS84 AOI/场景会有约数百米偏移 */
 const BASE_LAYERS = {
-  "卫星原图 ESRI（无偏移·推荐）": esriSat,
-  "高德矢量（GCJ-02 有偏移）": gaodeVec,
-  "高德卫星影像（GCJ-02 有偏移）": satGroup,
-  "OpenStreetMap": osm,
+  "卫星影像（无偏移·推荐）": esriSat,
+  "高德矢量（有偏移）": gaodeVec,
+  "高德卫星影像（有偏移）": satGroup,
+  "开源街道地图": osm,
 };
 esriSat.addTo(map);
 L.control.layers(BASE_LAYERS, null, { position: "topright", collapsed: true }).addTo(map);
@@ -339,7 +339,7 @@ function setAoi(b) {
 
 /* 统一 bbox 校验：经度 -180~180、纬度 -90~90，且 min < max */
 function validateBbox(b) {
-  if (!Array.isArray(b) || b.length !== 4) return "请输入完整的四个坐标值（minLon/minLat/maxLon/maxLat）";
+  if (!Array.isArray(b) || b.length !== 4) return "请输入完整的四个坐标值（最小经度、最小纬度、最大经度、最大纬度）";
   const v = b.map(Number);
   if (v.some((n) => !Number.isFinite(n))) return "坐标必须为有效数字";
   if (v[0] < -180 || v[0] > 180 || v[2] < -180 || v[2] > 180) return "经度需在 -180° ~ 180° 之间";
@@ -358,7 +358,7 @@ $("#btn-rect").addEventListener("click", () => {
   const status = $("#search-status");
   status.classList.remove("err");
   if (aoiDrawCleanup) aoiDrawCleanup(true);   // 清理上一次未完成的框选
-  status.textContent = "请在地图上拖拽矩形框选 AOI（按 Esc 取消）";
+  status.textContent = "请在地图上拖拽矩形框选监测范围（按 Esc 取消）";
   map.dragging.disable();
   let start = null, done = false;
   function finish(cancelled) {
@@ -369,7 +369,7 @@ $("#btn-rect").addEventListener("click", () => {
     document.removeEventListener("keydown", onKey);
     map.dragging.enable();                    // finally：无论如何恢复拖拽
     aoiDrawCleanup = null;
-    if (cancelled) status.textContent = "已取消框选 AOI";
+    if (cancelled) status.textContent = "已取消框选监测范围";
   }
   function onDown(e) {
     start = e.latlng;
@@ -386,16 +386,16 @@ $("#btn-rect").addEventListener("click", () => {
         ];
         setAoi(b);
         markBboxValidity(false);
-        status.textContent = "已设置 AOI";
+        status.textContent = "已设置监测范围";
       } else {
-        status.textContent = "已取消框选 AOI（鼠标在地图外释放）";
+        status.textContent = "已取消框选监测范围（鼠标在地图外释放）";
       }
     } finally {
       finish(false);
     }
   }
   function onKey(e) {
-    if (e.key === "Escape") { status.textContent = "已取消框选 AOI"; finish(true); }
+    if (e.key === "Escape") { status.textContent = "已取消框选监测范围"; finish(true); }
   }
   map.on("mousedown", onDown);
   document.addEventListener("pointerup", onDocUp);
@@ -413,7 +413,7 @@ $("#btn-rect").addEventListener("click", () => {
     st.classList.toggle("err", !!bad);
     if (bad) { st.textContent = bad; return; }
     setAoi(b);
-    st.textContent = "已设置 AOI";
+    st.textContent = "已设置监测范围";
   })
 );
 
@@ -436,7 +436,7 @@ function parseKmlBbox(text) {
       if (!isNaN(lon) && !isNaN(lat)) coords.push([lon, lat]);
     });
   });
-  if (!coords.length) throw new Error("KML 中未找到坐标");
+  if (!coords.length) throw new Error("矢量文件中未找到坐标");
   return coords;
 }
 
@@ -493,7 +493,7 @@ $("#aoi-file").addEventListener("change", async (e) => {
     if (ext === "kml") {
       coords = parseKmlBbox(await f.text());
     } else if (ext === "zip" || ext === "shp") {
-      if (typeof shp !== "function") throw new Error("shpjs 未加载，无法解析 SHP/ZIP");
+      if (typeof shp !== "function") throw new Error("矢量解析组件未加载，无法解析矢量文件");
       const gj = await shp(await f.arrayBuffer());
       coords = coordsFromGeoJson(gj);
       if (!coords.length) throw new Error("矢量文件中未找到坐标");
@@ -505,7 +505,7 @@ $("#aoi-file").addEventListener("change", async (e) => {
     if (!b) throw new Error("未找到有效坐标");
     setAoi(b);
     markBboxValidity(false);
-    status.textContent = `已从 ${f.name} 提取 AOI（${coords.length} 个坐标点）`;
+    status.textContent = `已从 ${f.name} 提取监测范围（${coords.length} 个坐标点）`;
   } catch (err) {
     status.textContent = "矢量文件解析失败: " + err.message;
     status.classList.add("err");
@@ -570,9 +570,9 @@ $("#btn-search").addEventListener("click", async () => {
     if (!data.length && l1Hint) {
       // L1 走备用通道且确实无结果：公共镜像只有 Landsat 1-5 老数据，没有 L8/9 的 L1。
       // 仅空结果时才报根因；有结果时不误报，避免覆盖正常计数。
-      status.textContent = "未找到 Landsat 8/9 的 L1 影像：当前未配置 USGS M2M 账号，"
-        + "系统已切换到备用通道，而公共镜像（Planetary Computer）的 L1 仅覆盖 Landsat 1–5（1972–2013），"
-        + "不含 Landsat 8/9。请在「设置」页填写 USGS 用户名与 M2M Token 走主通道，或将产品级别改选 L2 后重试。";
+      status.textContent = "未找到陆地卫星 8/9 号的大气层顶产品：当前未配置主通道账号，"
+        + "系统已切换到备用通道，而公共镜像只覆盖陆地卫星 1–5 号（1972–2013），"
+        + "不含 8/9 号。请在「设置」页填写主通道账号，或将产品级别改选地表反射率产品后重试。";
       status.classList.add("err");
     } else if (!data.length) {
       const rm = +(r.headers.get("X-Search-Removed-Coverage") || 0);
@@ -584,7 +584,7 @@ $("#btn-search").addEventListener("click", async () => {
         `可能还有更早的场景：请缩短时间范围后分段检索）`;
     } else {
       status.textContent = `共找到 ${data.length} 景（${q.start} ~ ${q.end}）`
-        + (l1Hint ? "（备用通道仅含 Landsat 1–5 老数据；如需 L8/9 的 L1，请在设置页配置 USGS M2M 账号）" : "");
+        + (l1Hint ? "（备用通道仅含陆地卫星 1–5 号早期数据；如需 8/9 号大气层顶产品，请在设置页配置主通道账号）" : "");
     }
     // 绘制结果范围（先清掉上一次检索的矩形，避免叠加堆积）
     searchRects.clearLayers();
@@ -626,7 +626,7 @@ async function runLutanAssist(q, statusEl) {
     btn.onclick = u ? () => window.open(u, "_blank", "noopener,noreferrer") : null;
     btn.disabled = !u;
     openModal($("#lutan-modal"));
-    status.textContent = "已生成 CRESDA 检索引导，请在弹窗中按步骤操作";
+    status.textContent = "已生成官网检索引导，请在弹窗中按步骤操作";
   } catch (err) {
     status.textContent = "检索助手失败: " + err.message;
     status.classList.add("err");
@@ -698,7 +698,7 @@ function renderResults() {
       <td>${thumb}</td>
       <td>${escH(it.date)}</td><td>${escH(it.cloud ?? "-")}</td>
       <td title="${escH(it.coverage == null ? "影像无范围信息，覆盖度未知" : "影像范围对边界覆盖 " + it.coverage + "%")}">${it.coverage == null ? "未知" : escH(it.coverage)}</td>
-      <td class="prod" title="${escH(it.name)}">${it.provider === "planetary-computer" ? '<span class="pc-tag" title="来自备用通道 Planetary Computer（无需 USGS 下载权限）">备用</span>' : ""}${escH(it.name)}</td>
+      <td class="prod" title="${escH(it.name)}">${it.provider === "planetary-computer" ? '<span class="pc-tag" title="来自备用通道公共镜像（无需主通道账号）">备用</span>' : ""}${escH(it.name)}</td>
       <td>${escH(it.size ?? "-")}</td>
       <td>
         <button class="btn small ghost" data-dl="${i}">下载</button>
@@ -962,12 +962,12 @@ let storage = { formats: {}, defaults: {}, download_root: "", results_root: "" }
 
 const FORMAT_HINT = {
   sentinel: {
-    bands: "仅下载 B02/B03/B04/B08/B11/B12 + SCL，约 0.3–0.5 GB；支持断点续传，处理速度最快。",
-    tif: "下载所需波段后另存为 GeoTIFF（保留坐标系与 NoData），ArcGIS/QGIS 可直接叠加使用。",
-    full: "下载官方整包 ZIP（约 0.8–1.2 GB，含全部波段与元数据）；该源不支持断点续传，中断需重新下载。",
+    bands: "仅下载计算指数所需波段与云掩膜波段（约 0.3–0.5 GB）；支持断点续传，处理速度最快。",
+    tif: "下载所需波段后另存为 GeoTIFF（保留坐标系与无效值），可在常用地理信息软件中直接叠加使用。",
+    full: "下载官方整包（约 0.8–1.2 GB，含全部波段与元数据）；该来源不支持断点续传，中断需重新下载。",
   },
   landsat: {
-    bands: "解压后仅保留 SR_B2–B7 / ST_B10 / QA_PIXEL 与元数据，删除其余波段及压缩包，最省空间。",
+    bands: "解压后仅保留可见光、近红外、短波红外、热红外与质量波段及元数据，其余波段和压缩包删除，最省空间。",
     full: "保留官方压缩包与产品内全部文件（约 1 GB/景），便于外部软件做其他波段分析。",
   },
 };
@@ -1404,7 +1404,7 @@ function renderTask(t) {
       if (t.result && t.result.pair_id) {
         renderInsarReport(t.result);
         $("#insar-run-status").classList.remove("err");
-        $("#insar-run-status").textContent = "DInSAR 处理完成";
+        $("#insar-run-status").textContent = "差分干涉处理完成";
       }
       loadInsarScenes();
     }
@@ -1412,7 +1412,7 @@ function renderTask(t) {
       if (t.result && t.result.run_id) {
         renderSbasReport(t.result);
         $("#sbas-run-status") && ($("#sbas-run-status").classList.remove("err"),
-          $("#sbas-run-status").textContent = "SBAS 处理完成");
+          $("#sbas-run-status").textContent = "小基线集处理完成");
       }
     }
   }
@@ -1600,7 +1600,7 @@ function renderSceneList() {
       </div>
       <div class="s-meta">${escH(s.source)} · ${escH(s.date || "?")} · ${s.level === "L1" ? '<b class="s-lvl1">L1 TOA</b>' : "L2 SR"} · ${s.has_thermal ? "含温度波段 ✓" : "无温度波段"}
         ${ppTag}
-        ${s.provider === "planetary-computer" ? '<span class="pc-tag" title="该场景经备用通道 Planetary Computer 下载">备用通道</span>' : ""}
+        ${s.provider === "planetary-computer" ? '<span class="pc-tag" title="该场景经备用通道公共镜像下载">备用通道</span>' : ""}
         ${s.valid === false ? '<b class="s-bad">⚠ 文件缺失</b>' : ""}</div>`;
     const pick = el.querySelector(".s-pick");
     const toggle = (flag) => {
@@ -1670,7 +1670,7 @@ function renderIndexGrid() {
   if (!idxMeta) return;
   box.innerHTML = idxMeta.order.map((name) => {
     const s = idxMeta.specs[name];
-    const warn = s.thermal ? '<small class="warn">需Landsat</small>' : "";
+    const warn = s.thermal ? '<small class="warn">需陆地卫星数据</small>' : "";
     const cn = s.label.startsWith(name) ? s.label.slice(name.length).trim() : s.label;
     const on = ["NDVI", "FVC"].includes(name) ? "checked" : "";
     return `<label title="${escH(`${s.label}｜${s.formula}｜${s.desc}`)}">
@@ -1784,7 +1784,7 @@ function ppFallbackRecommend(s) {
     const method = sixsOn ? "6s" : "rt";
     return { level: lvl, mode: "atcorr", method,
              mode_label: PP_MODE_CN.atcorr, method_label: PP_METHOD_CN[method],
-             reason: "L1 为 TOA 反射率，需大气校正后计算地表指数。",
+             reason: "大气层顶反射率需经大气校正后才能计算地表指数。",
              basis: "前端兜底推荐" };
   }
   return { level: lvl, mode: "product", method: "6s",
@@ -1815,7 +1815,7 @@ function updatePpHint() {
   const extra = selScenes.size > 1
     ? `　（已选 ${selScenes.size} 景，预览按第一景；计算时逐景自动匹配）` : "";
   tag.innerHTML = `<span class="r-tag ${lvl === "L1" ? "clip" : ""}">${
-    lvl === "L1" ? "L1 TOA 反射率" : "L2 地表反射率"}</span>`;
+    lvl === "L1" ? "大气层顶反射率" : "L2 地表反射率"}</span>`;
   const recText = `${escH(rec.mode_label || PP_MODE_CN[rec.mode] || rec.mode)} · ${escH(rec.method_label || PP_METHOD_CN[rec.method] || rec.method)}`;
   const autoOn = autoBox && autoBox.checked;
   const chosen = autoOn
@@ -1889,8 +1889,8 @@ function spectraSvg(sp) {
 }
 
 /* 6S 辐射传输报告：反演过程 + 系数表 + 大气参数 */
-const PP_6S_AERO = { rural: "Continental 大陆", urban: "Urban 城市",
-                     maritime: "Maritime 海洋", desert: "Desert 沙尘" };
+const PP_6S_AERO = { rural: "大陆 / 乡村", urban: "城市 / 工业",
+                     maritime: "海洋 / 海岸", desert: "沙漠 / 沙尘" };
 
 function pp6sBlock(rep) {
   const s6 = rep.sixs && !rep.sixs.error ? rep.sixs : null;
@@ -2112,7 +2112,7 @@ async function uploadTifFiles(files) {
     st.textContent = `已导入 ${d.length} 个 TIF 结果`;
     loadResults("UPLOADED");
   } catch (err) {
-    st.textContent = "TIF 上传失败: " + err.message;
+    st.textContent = "影像上传失败：" + err.message;
     st.classList.add("err");
   }
 }
@@ -2157,8 +2157,8 @@ $("#scene-folder").addEventListener("change", async (e) => {
   const tifs = all.filter(DATA_EXT.tif);
   const skipped = all.length - zips.length - tifs.length;
   if (!zips.length && !tifs.length) {
-    toast("文件夹中未发现支持的影像包（.zip/.tar/.tar.gz/.tgz）或 TIF 文件");
-    $("#process-status").textContent = "文件夹中未发现支持的影像包（.zip/.tar/.tar.gz/.tgz）或 TIF 文件";
+    toast("文件夹中未发现支持的影像整包或影像文件");
+    $("#process-status").textContent = "文件夹中未发现支持的影像整包或影像文件";
     $("#process-status").classList.add("err");
     return;
   }
@@ -2267,7 +2267,7 @@ function showClipPreview(aoi) {
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       { maxZoom: 18, attribution: "© ESRI" });
     img.addTo(clipModalMap);   // 边界预览同样默认无偏移底图
-    L.control.layers({ "影像（ESRI 无偏移）": img, "矢量（高德 GCJ-02 有偏移）": vec }, null,
+    L.control.layers({ "卫星影像（无偏移）": img, "高德矢量（有偏移）": vec }, null,
       { position: "topright", collapsed: true }).addTo(clipModalMap);
   }
   if (clipModalLayer) clipModalMap.removeLayer(clipModalLayer);
@@ -2306,7 +2306,7 @@ $("#btn-process").addEventListener("click", async () => {
     return s && s.kind === "sar";
   });
   if (sarIds.length) {
-    st.textContent = `所选 ${sarIds.length} 景为 SAR 场景，请到「InSAR 形变」页处理；已跳过`;
+    st.textContent = `所选 ${sarIds.length} 景为雷达影像，请到「雷达干涉形变」页处理；已跳过`;
     sarIds.forEach((id) => selScenes.delete(id));
     st.classList.add("err");
     renderSceneList();
@@ -2323,7 +2323,7 @@ $("#btn-process").addEventListener("click", async () => {
   }
   if ($("#clip-kml").checked) {
     if (!clipAoi) {
-      st.textContent = "已勾选「按边界文件精确裁剪」，请先上传边界文件（KML / KMZ / GeoJSON / SHP）";
+      st.textContent = "已勾选「按边界文件精确裁剪」，请先上传矢量边界文件";
       st.classList.add("err");
       return;
     }
@@ -2455,8 +2455,8 @@ function resultCard(sid, it) {
       <div class="r-title">${escH(it.index)}
         ${it.mask_strategy === "none" ? `<span class="r-tag" title="云掩膜已关闭；剩余空值均为填充/饱和等无效像元。注意：从历史记录重跑会沿用当时的掩膜设置">无掩膜</span>` : ""}
         ${it.cloud_mask_pct != null ? `<span class="r-tag" title="云掩膜剔除比例">云 ${escH(it.cloud_mask_pct)}%</span>` : ""}
-        ${it.max_px ? `<span class="r-tag" title="按 ${escH(it.max_px)} 像元上限降采样计算，像元尺寸已变粗">降采样</span>` : ""}
-        ${it.clip ? `<span class="r-tag clip" title="按边界多边形裁剪，边界外为 NoData">边界裁剪</span>` : ""}
+        ${it.max_px ? `<span class="r-tag" title="因数据量较大按像元上限降采样计算，像元尺寸已变粗">降采样</span>` : ""}
+        ${it.clip ? `<span class="r-tag clip" title="按边界多边形裁剪，边界外为无效值">边界裁剪</span>` : ""}
         ${it.full_scene_retry ? `<span class="r-tag" title="整景计算后按边界裁剪输出，避免边界内样本不足">整景重试</span>` : ""}
         ${it.fallback_no_mask ? `<span class="r-tag" title="边界内无有效像元，已自动关闭云掩膜兜底，结果可能含云">无掩膜兜底</span>` : ""}
         ${it.preprocess && it.preprocess.applied
@@ -2547,13 +2547,13 @@ function symBtns(sid, index, sym) {
     return url ? `<a class="btn small ghost" href="${escH(url)}" download title="${title}">${label}</a>` : "";
   };
   const items = [
-    link(sym.lyrx, ".lyrx", "ArcGIS Pro 分级渲染（与预览一致）"),
-    link(sym.clr, ".clr", "ESRI 调色板：ArcMap 中「唯一值 → 导入调色板」"),
-    link(sym.qml, ".qml", "QGIS 分级渲染"),
-    link(sym.class_tif, "分类TIF", "带内嵌配色的分类栅格，ArcGIS/QGIS 打开即配色"),
+    link(sym.lyrx, ".lyrx", "地理信息软件分级渲染（与预览一致）"),
+    link(sym.clr, ".clr", "配套调色板文件已生成，可在制图软件中按唯一值导入"),
+    link(sym.qml, ".qml", "开源软件分级渲染方案"),
+    link(sym.class_tif, "分类栅格", "带内嵌配色的分类栅格，常用制图软件打开即配色"),
   ].filter(Boolean).join("");
   if (!items) return "";
-  return `<span class="sym-btns" title="ArcGIS 符号化文件：ArcMap 生成 .lyr 请用 tools/make_lyr.py（arcpy 环境）；配色断点见 ${escH(index)}_symbology.json">${items}</span>`;
+  return `<span class="sym-btns" title="符号化配套文件：可在常用制图软件中直接导入配色">${items}</span>`;
 }
 
 async function revealDir(path) {
@@ -2850,7 +2850,7 @@ function seriesBbox(statusEl) {
     markBboxValidity(true);
     if (statusEl) {
       statusEl.classList.remove("err");
-      statusEl.textContent = "检索页未设置有效 AOI（" + bad + "），已取消勾选「使用检索页 AOI」，将按整景计算";
+      statusEl.textContent = "检索页未设置有效监测范围（" + bad + "），已取消勾选「使用检索页框选范围」，将按整景计算";
     }
     return null;
   }
@@ -2897,7 +2897,7 @@ $("#btn-series").addEventListener("click", async () => {
     let normStatus = "";
     if (!requestedNorm) normStatus = "";
     else if (appliedCount > 0) normStatus = ` · 实际归一化 ${appliedCount}/${ok.length} 景`;
-    else if (skippedCount > 0) normStatus = " · 归一化已跳过（LST 不参与反射率归一化）";
+    else if (skippedCount > 0) normStatus = " · 归一化已跳过（地表温度不参与反射率归一化）";
     else normStatus = " · 归一化请求未生效（参考景或拟合失败，按原值统计）";
     st.textContent = `完成：${ok.length} 景有效` + (d.length > ok.length ? `，${d.length - ok.length} 景失败` : "")
       + normStatus + (clip ? " · 已按边界裁剪" : "");
@@ -3143,11 +3143,11 @@ function seriesAdvice(an, indexName, points, normalized) {
     if (veg) out.push("植被指标显著下降，建议结合两期差值图定位退化集中区，对退化面积最大的地块安排现场核查（放牧、采掘、工程扰动、病虫害等）。");
     else if (indexName === "NDWI") out.push("水体指数显著下降，提示水域收缩；建议核查上游来水、取水与蒸发渗漏情况。");
     else if (indexName === "BSI") out.push("裸土指数显著下降，裸露地表减少、地表覆被改善；建议保持现有管控强度并复核是否由植被恢复驱动。");
-    else if (indexName === "LST") out.push("地表温度显著下降，热环境改善；建议对照同期 NDVI/BSI 判断是否由植被恢复或土壤水分增加驱动。");
+    else if (indexName === "LST") out.push("地表温度显著下降，热环境改善；建议对照同期植被指数与裸土指数判断是否由植被恢复或土壤水分增加驱动。");
     else if (indexName === "TVDI") out.push("温度植被干旱指数显著下降，干旱胁迫缓解；建议结合降水与土壤水分数据确认持续性。");
     else out.push("指标呈显著下降趋势，建议核查驱动因素并纳入持续监测。");
   } else if (sig && dir > 0) {
-    if (veg) out.push("植被指标显著上升，生态状况改善；建议核实是否由降水年际波动贡献，并结合 RSEI 判断改善的稳定性。");
+    if (veg) out.push("植被指标显著上升，生态状况改善；建议核实是否由降水年际波动贡献，并结合遥感生态指数判断改善的稳定性。");
     else if (indexName === "BSI") out.push("裸土指数显著上升，裸露地表扩张；建议优先排查新增扰动源、排土场与施工道路范围。");
     else if (indexName === "LST") out.push("地表温度显著上升，建议关注裸土扩张与水分减少的叠加效应，必要时开展热环境专项分析。");
     else if (indexName === "NDWI") out.push("水体指数显著上升，水域扩张；建议核查是否与排水、积水或丰水期有关。");
@@ -3253,7 +3253,7 @@ function seriesConclusionHtml(an, indexName, points, normalized) {
     t4.push(`水平突变：Pettitt 检验提示 <b>${escH(an.cpDate)}</b> 前后发生显著突变`
       + `（p=${an.cp.p.toFixed(3)}，突变前均值 ${fv(an.cpBefore)} → 突变后 ${fv(an.cpAfter)}，差 ${sg(jump)}${fv(jump)}）`);
   } else if (points.length >= 5) {
-    t4.push("水平突变：Pettitt 检验未发现显著突变，序列以渐变为主");
+    t4.push("水平突变：突变检验未发现显著突变，序列以渐变为主");
   } else {
     t4.push(`水平突变：期数不足（${points.length} 期），暂不判定突变`);
   }
@@ -3405,7 +3405,7 @@ $("#btn-diff").addEventListener("click", async () => {
           <div class="norm-title">✓ ${n.mode === "pif" ? "伪不变特征" : "直方图匹配"}归一化
             <span class="hint">参考期 ${escH(d.scene_a_date || "前期")}</span></div>
           <div class="norm-bands">${bands.map(([k, v]) => `<span class="norm-chip"
-            title="增益 ${escH(v.gain)} · 偏移 ${escH(v.bias)} · R² ${escH(v.r2)} · PIF ${escH(v.pif_pct)}% · 中位偏差 ${escH(v.abs_diff_before)} → ${escH(v.abs_diff_after)}">
+            title="增益 ${escH(v.gain)} · 偏移 ${escH(v.bias)} · 决定系数 ${escH(v.r2)} · 参照点占比 ${escH(v.pif_pct)}% · 中位偏差 ${escH(v.abs_diff_before)} → ${escH(v.abs_diff_after)}">
             ${escH(k)} ×${Number(v.gain).toFixed(3)} ${v.bias >= 0 ? "+" : ""}${Number(v.bias).toFixed(4)}</span>`).join("")}
           </div>
           ${n.strong ? `<div class="r-warn">增益/偏移偏大，两期辐射条件差异明显，建议核对结果</div>` : ""}
@@ -3419,7 +3419,7 @@ $("#btn-diff").addEventListener("click", async () => {
         <div class="diff-meta">
           <div class="r-title">${escH(d.index)}（${escH(d.scene_a_date || "?")} → ${escH(d.scene_b_date || "?")}）
             ${applied ? `<span class="r-tag clip">归一化</span>` : ""}
-            ${d.clip ? `<span class="r-tag clip" title="按边界多边形裁剪，边界外为 NoData">边界裁剪</span>` : ""}</div>
+            ${d.clip ? `<span class="r-tag clip" title="按边界多边形裁剪，边界外为无效值">边界裁剪</span>` : ""}</div>
           <div class="r-stats">min ${escH(s.min)} · mean ${escH(s.mean)} · max ${escH(s.max)} · 有效像元 ${escH(s.valid_pct)}%</div>
           ${diffLegendHtml(d)}
           ${diffConclusionHtml(d)}
@@ -3437,7 +3437,7 @@ $("#btn-diff").addEventListener("click", async () => {
 
 /* ---------- 自动任务 ---------- */
 const INTERVAL_TEXT = { 24: "每天", 72: "每3天", 168: "每周" };
-const SCH_KIND_TEXT = { optical: "光学检索", lutan: "陆探一号", insar: "InSAR 形变" };
+const SCH_KIND_TEXT = { optical: "光学检索", lutan: "陆探一号", insar: "雷达干涉形变" };
 
 function schApplyKind() {
   const kind = $("#sch-kind").value;
@@ -3474,10 +3474,13 @@ function schMeta(it) {
     return `陆探一号目录监控 · ${it.watch_dir ? escH(it.watch_dir) : "未配置目录"} · ${iv}`;
   }
   if (kind === "insar") {
-    const m = it.master_id ? "主影像 " + escH(String(it.master_id).slice(0, 24)) + "…" : "主影像自动";
-    return `InSAR 形变 · ${m} · ${it.watch_dir ? "监控 " + escH(it.watch_dir) + " · " : ""}${iv}`;
+    const m = it.master_id ? "已固定主影像" : "主影像自动";
+    return `雷达干涉形变 · ${m} · ${it.watch_dir ? "监控目录已配置 · " : ""}${iv}`;
   }
-  return `${it.source === "sentinel" ? "哨兵-2" : "Landsat"} ·
+  if (kind === "project") {
+    return `项目级全链路 · ${it.project_id ? "已绑定项目" : "未绑定项目"} · ${it.template && it.template.id ? "已选监测模板" : "未选模板"} · ${iv}`;
+  }
+  return `${it.source === "sentinel" ? "哨兵-2 号" : "陆地卫星"} ·
           回看 ${escH(it.days)} 天 · 云量≤${escH(it.max_cloud)}% · ${iv} ·
           ${it.auto_download ? "自动下载" : "仅检索"}${it.auto_indices?.length ? " · 自动计算 " + escH(it.auto_indices.join("+")) : ""}`;
 }
@@ -3538,7 +3541,7 @@ $("#btn-add-sch").addEventListener("click", async () => {
     let bbox;
     try { bbox = getBbox(); }
     catch (e) {
-      st.textContent = "请先在「检索下载」页设置 AOI 空间范围（地图框选或输入坐标）";
+      st.textContent = "请先在「检索下载」页设置监测范围（地图框选或输入坐标）";
       st.classList.add("err");
       return;
     }
@@ -3923,7 +3926,7 @@ loadScenes();
 loadSettings();
 loadSummary();
 
-/* ================= InSAR 形变（陆探一号 LT-1） ================= */
+/* ================= 雷达干涉形变（陆探一号 LT-1） ================= */
 let insarScenes = [];
 let insarPairs = [];
 let insarInit = false;
@@ -4046,7 +4049,7 @@ function renderInsarPairs() {
 
 async function insarImportPath() {
   const path = $("#insar-path").value.trim();
-  if (!path) return insarStatus("请填写本地 ZIP 或解压目录路径", true);
+  if (!path) return insarStatus("请填写本地产品整包或解压目录路径", true);
   insarStatus("导入中…");
   try {
     const r = await apiFetch("/api/insar/import", {
@@ -4068,7 +4071,7 @@ async function uploadInsarFiles(files) {
     const r = await apiFetch("/api/insar/upload/batch", { method: "POST", body: filesToForm(files, "files") });
     const d = await readJson(r);
     if (!r.ok) throw new Error(d.detail || r.statusText);
-    const { msg, hasFail } = summarizeBatch(d, "景 SLC");
+    const { msg, hasFail } = summarizeBatch(d, "景单视复数影像");
     insarStatus(msg, hasFail);
     await loadInsarScenes();
   } catch (e) { insarStatus("上传失败: " + e.message, true); }
@@ -4087,8 +4090,8 @@ $("#insar-folder").addEventListener("change", async (e) => {
   const pkgs = all.filter(DATA_EXT.insar);
   const skipped = all.length - pkgs.length;
   if (!pkgs.length) {
-    insarStatus("文件夹中未发现支持的产品包（.zip/.tar/.tar.gz/.tgz）", true);
-    toast("文件夹中未发现支持的 InSAR 产品包");
+    insarStatus("文件夹中未发现支持的产品整包", true);
+    toast("文件夹中未发现支持的雷达干涉产品整包");
     return;
   }
   toast(`检索到 ${pkgs.length} 个产品包，跳过 ${skipped} 个其他文件`);
@@ -4099,9 +4102,9 @@ async function insarRun() {
   const st = $("#insar-run-status");
   st.classList.remove("err");
   const m = $("#insar-master").value, s = $("#insar-slave").value;
-  if (!m || !s) { st.textContent = "请先导入至少两景 SLC"; st.classList.add("err"); return; }
+  if (!m || !s) { st.textContent = "请先导入至少两景单视复数影像"; st.classList.add("err"); return; }
   if (m === s) { st.textContent = "主从影像不能相同"; st.classList.add("err"); return; }
-  st.textContent = "InSAR 处理中…";
+  st.textContent = "雷达干涉处理中…";
   const body = {
     master: m, slave: s,
     options: {
@@ -4128,7 +4131,7 @@ async function sbasRun() {
   const st = $("#sbas-run-status");
   st.classList.remove("err");
   const ids = [...$$("#sbas-scenes .sbas-pick:checked")].map((el) => el.value);
-  if (ids.length < 3) { st.textContent = "SBAS 至少需要勾选 3 景 SLC"; st.classList.add("err"); return; }
+  if (ids.length < 3) { st.textContent = "小基线集至少需要勾选 3 景单视复数影像"; st.classList.add("err"); return; }
   st.textContent = `SBAS 处理中（${ids.length} 景）…`;
   const numOrNull = (sel) => {
     const el = $(sel); if (!el) return null;
@@ -4265,15 +4268,15 @@ function drawSbasSeries(d, box) {
 }
 
 const SBAS_IMG_CN = {
-  velocity_preview: "平均 LOS 速率（mm/年）",
+  velocity_preview: "平均形变速率（毫米/年）",
   temporal_coherence_preview: "时间相干性",
   cumulative_final_preview: "末期累积形变（mm）",
 };
 
 const INSAR_IMG_CN = {
-  phase_preview: "干涉相位（Goldstein 滤波）",
+  phase_preview: "干涉相位",
   coherence_preview: "相干性",
-  displacement_preview: "LOS 形变（去趋势，mm）",
+  displacement_preview: "形变（去趋势，毫米）",
   amplitude_preview: "主影像幅度",
 };
 
@@ -4376,7 +4379,7 @@ function miningBbox(statusEl) {
       markBboxValidity(true);
       if (statusEl) {
         statusEl.classList.remove("err");
-        statusEl.textContent = "检索页未设置有效 AOI（" + bad + "），已改用上传边界/整景";
+        statusEl.textContent = "检索页未设置有效监测范围（" + bad + "），已改用上传边界/整景";
       }
     } else {
       markBboxValidity(false);
@@ -4621,7 +4624,7 @@ $("#btn-mt-dump").addEventListener("click", async () => {
     const ext = file.name.toLowerCase().split(".").pop();
     let gj;
     if (ext === "zip" || ext === "shp") {
-      if (typeof shp !== "function") throw new Error("shpjs 未加载，无法解析 SHP/ZIP");
+      if (typeof shp !== "function") throw new Error("矢量解析组件未加载，无法解析矢量文件");
       gj = await shp(await file.arrayBuffer());
     } else {
       gj = JSON.parse(await file.text());
@@ -4637,7 +4640,7 @@ $("#btn-mt-dump").addEventListener("click", async () => {
   shpFile.addEventListener("change", async (e) => {
     const f = e.target.files[0];
     if (!f) return;
-    setStatus("正在读取 SHP 要素…");
+    setStatus("正在读取矢量要素…");
     try {
       shpFeatures = await readShp(f);
       const n = shpFeatures.features.length;
@@ -4646,8 +4649,8 @@ $("#btn-mt-dump").addEventListener("click", async () => {
       setStatus(`SHP 读取完成：${n} 个要素，请选择边界并开始匹配`);
     } catch (err) {
       shpFeatures = null;
-      $("#match-shp-info").textContent = "尚未载入 SHP 要素。";
-      setStatus("SHP 读取失败：" + err.message, true);
+      $("#match-shp-info").textContent = "尚未载入矢量要素。";
+      setStatus("矢量文件读取失败：" + err.message, true);
     }
     e.target.value = "";
   });
@@ -4699,7 +4702,7 @@ $("#btn-mt-dump").addEventListener("click", async () => {
   }
 
   $("#btn-match").addEventListener("click", async () => {
-    if (!shpFeatures) { setStatus("请先载入 SHP 要素", true); return; }
+    if (!shpFeatures) { setStatus("请先载入矢量要素", true); return; }
     const btn = $("#btn-match");
     if (btn.dataset.busy) return;
     btn.dataset.busy = "1";
@@ -4916,7 +4919,7 @@ $("#btn-mt-dump").addEventListener("click", async () => {
             Math.min(start.lng, end.lng), Math.min(start.lat, end.lat),
             Math.max(start.lng, end.lng), Math.max(start.lat, end.lat),
           ]);
-          ltStatus("已设置 AOI");
+          ltStatus("已设置监测范围");
         } else {
           ltStatus("已取消框选（鼠标在地图外释放）");
         }
@@ -5179,10 +5182,7 @@ document.querySelectorAll(".dash-quick [data-goto]").forEach((b) =>
 // 默认首屏为数据看板：进入页面即加载一次
 if ($("#tab-dashboard")) initDashboard();
 
-// 参数说明：注入静态参数「?」入口 + 绑定弹层关闭按钮
-injectStaticDocButtons();
-$("#doc-close")?.addEventListener("click", () => closeModal($("#doc-modal")));
-$("#doc-ok")?.addEventListener("click", () => closeModal($("#doc-modal")));
+// 参数说明入口已移除（界面不展示参数信息）
 
 /* ==================== 建筑提取（SAM 出几何 + 光谱出语义 → SHP） ==================== */
 /* 三条设计约束，都是踩过的坑：
@@ -5219,7 +5219,7 @@ function bdInitMap() {
     { attribution: "© ESRI World Imagery", maxZoom: 18 }).addTo(bdMap);
   const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     { attribution: "© OpenStreetMap", maxZoom: 18 });
-  L.control.layers({ "卫星影像 ESRI": sat, "OpenStreetMap": osm }, null,
+  L.control.layers({ "卫星影像": sat, "OpenStreetMap": osm }, null,
     { position: "topright", collapsed: true }).addTo(bdMap);
   bdLayer = L.layerGroup().addTo(bdMap);
   setTimeout(() => { try { bdMap.invalidateSize(); } catch {} }, 80);
@@ -5251,7 +5251,7 @@ function bdSetBbox(b) {
 function bdClearBbox() {
   bdBbox = null;
   if (bdMap && bdRect) { bdMap.removeLayer(bdRect); bdRect = null; }
-  $("#bd-bbox-text").textContent = "未选择范围；请在地图上拖框，或勾选「使用检索页 AOI 矩形」";
+  $("#bd-bbox-text").textContent = "未选择范围；请在地图上拖框，或勾选「使用检索页框选范围（矩形）」";
   $("#btn-bd-clear").disabled = true;
 }
 
@@ -5383,7 +5383,7 @@ async function bdRun() {
   if (bdPolling) return;
   if (!bdSceneId) { bdStatus("请先选择一景", "err"); return; }
   const bbox = bdEffBbox();
-  if (!bbox) { bdStatus("请在地图上框选范围，或勾选「使用检索页 AOI 矩形」", "err"); return; }
+  if (!bbox) { bdStatus("请在地图上框选范围，或勾选「使用检索页框选范围（矩形）」", "err"); return; }
   const btn = $("#btn-bd-run");
   btn.disabled = true;
   bdPolling = true;
@@ -5394,7 +5394,7 @@ async function bdRun() {
       body: JSON.stringify({ scene_id: bdSceneId, bbox, params: bdParams() }),
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.detail || ("提交失败 HTTP " + r.status));
+    if (!r.ok) throw new Error(data.detail || ("提交失败（状态码 " + r.status));
     const tid = data.task_id;
     let lastMsg = "";
     for (;;) {
@@ -5524,7 +5524,7 @@ function bdUpRenderProbe(d) {
     `<option value="${escH(k)}"${k === d.probe.suggest_order ? " selected" : ""}>${escH(label)}</option>`
   ).join("");
   const rows = (d.probe.bands || []).map((b) => {
-    const flag = b.unique_2 ? " · 疑似 alpha" : "";
+    const flag = b.unique_2 ? " · 疑似含透明通道" : "";
     return `第 ${b.index} 波段：${b.min} ~ ${b.max}（均值 ${b.mean}）${flag}`;
   });
   const gsd = d.probe.gsd_m;
@@ -5550,7 +5550,7 @@ async function bdUpUpload(file) {
     fd.append("file", file);
     const r = await apiFetch("/api/buildings/probe-tif", { method: "POST", body: fd });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.detail || ("上传失败 HTTP " + r.status));
+    if (!r.ok) throw new Error(data.detail || ("上传失败（状态码 " + r.status));
     bdUpToken = data.token;
     bdUpRenderProbe(data);
     $("#bd-up-info").textContent = "已上传到临时目录。确认顺序后才会正式拆波段并注册场景。";
@@ -5577,7 +5577,7 @@ async function bdUpImport() {
       }),
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.detail || ("导入失败 HTTP " + r.status));
+    if (!r.ok) throw new Error(d.detail || ("导入失败（状态码 " + r.status));
     const warns = (d.warnings || []).join("；");
     let msg = `导入成功：场景 «${d.scene_id}»（${d.order_label}）`;
     if (warns) msg += "。注意：" + warns;

@@ -50,6 +50,88 @@
     el.innerHTML = head + "<tbody>" + (body || `<tr><td colspan="${cols.length}" class="hint">${escH(emptyText || "暂无数据")}</td></tr>`) + "</tbody>";
   }
 
+  /* ---------- 界面中文标签（后端枚举值 → 中文） ---------- */
+  const LBL = {
+    kind: { mining_right: "矿权范围", monitoring: "监测范围", buffer: "外围缓冲区",
+            eco_restoration: "生态修复责任范围" },
+    zone: { pit: "采坑", dump: "排土场", industrial_square: "工业广场", tailings: "尾矿库",
+            road: "道路", reclaimed: "已复垦", to_reclaim: "待复垦", control: "对照区", custom: "自定义" },
+    cycle: { daily: "每天", "3day": "每 3 天", weekly: "每周", monthly: "每月", quarterly: "每季",
+             yearly: "每年", custom: "自定义间隔", interval: "按小时间隔" },
+    trigger: { manual: "手动发起", schedule: "周期调度", api: "接口调用" },
+    runKind: { project: "项目级全链路", optical: "光学检索与指数" },
+    status: { pending: "待执行", queued: "排队中", running: "运行中", success: "已完成", failed: "失败",
+              partial_success: "部分成功", cancelled: "已取消", paused: "已暂停", skipped: "已跳过",
+              blocked: "已阻塞", missing: "缺测", degraded: "降级使用", not_applicable: "不适用", ok: "可用",
+              draft: "草稿", published: "已发布", frozen: "已冻结", archived: "已归档",
+              confirmed: "已确认", rejected: "已驳回", field_check: "需现场核查" },
+    band: { blue: "蓝波段", green: "绿波段", red: "红光波段", coastal: "海岸波段", nir: "近红外波段",
+            nir2: "红边近红外波段", swir1: "短波红外 1", swir2: "短波红外 2", st: "热红外波段",
+            re: "红边波段", re2: "红边波段 2", re3: "红边波段 3", pan: "全色波段" },
+    tz: { "Asia/Shanghai": "北京时间", "UTC": "世界协调时" },
+    crs: { "EPSG:4326": "经纬度（WGS84）", "EPSG:4490": "2000 国家大地坐标系", "EPSG:3857": "网络墨卡托" },
+    tpl: { veg_restoration: "植被恢复", land_damage: "土地损毁", open_pit: "露天采坑",
+           dump_reclamation: "排土场复垦", tailings_water: "尾矿库水体", eco_quality: "生态质量",
+           thermal_env: "矿区热环境", mine_drought: "矿区干旱", annual_comprehensive: "年度综合" },
+    upgrade: { schema_version: "当前数据版本", target_version: "目标版本",
+               needs_migration: "是否需要迁移", files: "元数据文件", has_backup: "是否已有备份" },
+  };
+
+  function lbl(group, code, fallback) {
+    const g = LBL[group] || {};
+    if (code == null || code === "") return fallback || "—";
+    return Object.prototype.hasOwnProperty.call(g, code) ? g[code] : (fallback || String(code));
+  }
+
+  function projName(id) {
+    if (!id) return "—";
+    const p = (PROJ.list || []).find((x) => x.project_id === id);
+    return p ? (p.name || p.number || id) : id;
+  }
+
+  function tplName(id) {
+    if (!id) return "—";
+    const t = (TPL.items || []).find((x) => x.id === id);
+    if (t && t.name) return t.name;
+    return LBL.tpl[id] || id;
+  }
+
+  function renderKvs(el, pairs) {
+    const box = typeof el === "string" ? q(el) : el;
+    if (!box) return;
+    box.innerHTML = (pairs || []).map(([k, v]) =>
+      `<div class="v2-kv"><b>${escH(k)}</b><span>${escH(fmt(v))}</span></div>`).join("");
+  }
+
+  function statusPill(code, labelText) {
+    const cls = (code === "success" || code === "ok" || code === "confirmed" || code === "published")
+      ? "ok" : ((code === "failed" || code === "blocked" || code === "not_applicable"
+        || code === "cancelled" || code === "rejected") ? "err" : "warn");
+    return pill(labelText || lbl("status", code), cls);
+  }
+
+  function sceneLabel(s) {
+    const src = { landsat: "陆地卫星", sentinel: "哨兵-2 号", gf: "高分" }[s.source] || "影像";
+    return `${s.date || "—"} · ${src} · ${String(s.name || s.scene_id || "").slice(0, 30)}`;
+  }
+
+  let SCENE_CACHE = null;
+
+  async function fillScenePicker(sel, store) {
+    if (!sel) return [];
+    if (!SCENE_CACHE) {
+      const list = await api("/api/scenes");
+      SCENE_CACHE = Array.isArray(list) ? list : (list.items || []);
+    }
+    const arr = SCENE_CACHE.slice();
+    if (store) store.scenes = arr;
+    const cur = Array.from(sel.selectedOptions || []).map((o) => o.value);
+    sel.innerHTML = arr.map((s) =>
+      `<option value="${escH(s.scene_id)}">${escH(sceneLabel(s))}</option>`).join("");
+    Array.from(sel.options).forEach((o) => { if (cur.includes(o.value)) o.selected = true; });
+    return arr;
+  }
+
   function safeJson(text, fallback) {
     const s = String(text || "").trim();
     if (!s) return fallback;
@@ -75,11 +157,11 @@
       { t: "矿名", k: "name" },
       { t: "编号", k: "number" },
       { t: "矿种", k: "mineral" },
-      { t: "坐标系", k: "crs" },
-      { t: "周期", k: "cycle" },
-      { t: "状态", r: (p) => p.project_id === PROJ.activeId
+      { t: "坐标系", r: (p) => lbl("crs", p.crs) },
+      { t: "监测周期", r: (p) => (p.cycle ? lbl("cycle", p.cycle) : "—") },
+      { t: "状态", h: (p) => p.project_id === PROJ.activeId
           ? pill("当前", "ok") : (p.archived ? pill("已归档", "warn") : pill("正常", "")) },
-      { t: "操作", r: (p) => {
+      { t: "操作", h: (p) => {
         const id = escH(p.project_id);
         return `<div class="v2-table-actions">
           <button class="btn small ghost" data-v2-act="p-open" data-id="${id}">查看</button>
@@ -97,16 +179,17 @@
   async function loadProjectDetail(projectId) {
     const d = await api(`/api/projects/${encodeURIComponent(projectId)}/summary`);
     const proj = d.project || {};
-    q("#v2-p-current").textContent = `${proj.name || ""}（${proj.number || ""}）${d.active ? " · 当前项目" : ""}`;
+    q("#v2-p-current").textContent = `${proj.name || ""}${d.active ? " · 当前项目" : ""}`;
     const kvs = [
       ["边界总数", d.boundaries], ["分区总数", d.zones],
       ["近似范围数", d.approximate_count], ["关联场景", d.scenes],
       ["关联任务", d.tasks != null ? d.tasks : "—"],
-      ["边界分类", Object.entries(d.boundary_by_kind || {}).map(([k, v]) => `${k}:${v}`).join(" / ") || "—"],
-      ["分区分类", Object.entries(d.zone_by_type || {}).filter(([, v]) => v).map(([k, v]) => `${k}:${v}`).join(" / ") || "—"],
+      ["边界分类", Object.entries(d.boundary_by_kind || {}).filter(([, v]) => v)
+        .map(([k, v]) => `${lbl("kind", k)} ${v}`).join(" / ") || "—"],
+      ["分区分类", Object.entries(d.zone_by_type || {}).filter(([, v]) => v)
+        .map(([k, v]) => `${lbl("zone", k)} ${v}`).join(" / ") || "—"],
     ];
-    q("#v2-p-summary").innerHTML = kvs.map(([k, v]) =>
-      `<div class="v2-kv"><b>${escH(k)}</b><span>${escH(fmt(v))}</span></div>`).join("");
+    renderKvs(q("#v2-p-summary"), kvs);
 
     const [bd, zn] = await Promise.all([
       api(`/api/projects/${encodeURIComponent(projectId)}/boundaries`),
@@ -114,29 +197,27 @@
     ]);
     const bsel = q("#v2-b-kind");
     const curKind = bsel.value;
-    bsel.innerHTML = (bd.kinds || []).map((k) => `<option value="${escH(k)}">${escH(k)}</option>`).join("");
+    bsel.innerHTML = (bd.kinds || []).map((k) => `<option value="${escH(k)}">${escH(lbl("kind", k))}</option>`).join("");
     if (curKind && (bd.kinds || []).includes(curKind)) bsel.value = curKind;
     const zsel = q("#v2-z-type");
     const curType = zsel.value;
-    zsel.innerHTML = (zn.types || []).map((t) => `<option value="${escH(t)}">${escH(t)}</option>`).join("");
+    zsel.innerHTML = (zn.types || []).map((t) => `<option value="${escH(t)}">${escH(lbl("zone", t))}</option>`).join("");
     if (curType && (zn.types || []).includes(curType)) zsel.value = curType;
 
     table(q("#v2-b-table"), [
-      { t: "类型", k: "kind" }, { t: "名称", k: "name" },
-      { t: "版本", k: "version" },
-      { t: "面积 km²", r: (b) => fmt(b.area_km2) },
-      { t: "近似", r: (b) => b.approximate ? pill("近似", "warn") : "否" },
+      { t: "类型", r: (b) => lbl("kind", b.kind) }, { t: "名称", k: "name" },
+      { t: "版本", r: (b) => `第 ${fmt(b.version)} 版` },
+      { t: "面积（平方千米）", r: (b) => fmt(b.area_km2) },
+      { t: "是否近似", h: (b) => b.approximate ? pill("近似", "warn") : "否" },
       { t: "生效日期", k: "effective_date" },
-      { t: "ID", k: "boundary_id" },
-    ], bd.items || [], "暂无边界，请导入或粘贴 GeoJSON");
+    ], bd.items || [], "暂无边界，请上传边界文件");
 
     table(q("#v2-z-table"), [
-      { t: "类型", k: "type" }, { t: "名称", k: "name" },
-      { t: "版本", k: "version" },
-      { t: "面积 km²", r: (z) => fmt(z.area_km2) },
-      { t: "近似", r: (z) => z.approximate ? pill("近似", "warn") : "否" },
+      { t: "类型", r: (z) => lbl("zone", z.type) }, { t: "名称", k: "name" },
+      { t: "版本", r: (z) => `第 ${fmt(z.version)} 版` },
+      { t: "面积（平方千米）", r: (z) => fmt(z.area_km2) },
+      { t: "是否近似", h: (z) => z.approximate ? pill("近似", "warn") : "否" },
       { t: "生效日期", k: "effective_date" },
-      { t: "分区 ID", k: "zone_id" },
     ], zn.items || [], "暂无分区");
   }
 
@@ -207,7 +288,7 @@
   q("#v2-b-add") && q("#v2-b-add").addEventListener("click", async () => {
     if (!PROJ.current) { setStatus("#v2-b-status", "请先选择项目", true); return; }
     const f = q("#v2-b-file").files && q("#v2-b-file").files[0];
-    if (!f) { setStatus("#v2-b-status", "请选择边界文件（SHP/ZIP/GeoJSON/KML）", true); return; }
+    if (!f) { setStatus("#v2-b-status", "请先选择边界文件", true); return; }
     try {
       const fd = new FormData();
       fd.append("file", f);
@@ -226,7 +307,7 @@
     if (!PROJ.current) { setStatus("#v2-b-status", "请先选择项目", true); return; }
     try {
       const geojson = safeJson(q("#v2-b-geojson").value, null);
-      if (!geojson) throw new Error("请粘贴 GeoJSON");
+      if (!geojson) throw new Error("请粘贴边界数据");
       await api(`/api/projects/${encodeURIComponent(PROJ.current)}/boundaries`, { method: "POST", body: {
         kind: q("#v2-b-kind").value,
         name: q("#v2-b-name").value.trim() || undefined,
@@ -241,7 +322,7 @@
     if (!PROJ.current) { setStatus("#v2-z-status", "请先选择项目", true); return; }
     try {
       const geojson = safeJson(q("#v2-z-geojson").value, null);
-      if (!geojson) throw new Error("请粘贴分区 GeoJSON");
+      if (!geojson) throw new Error("请粘贴分区数据");
       await api(`/api/projects/${encodeURIComponent(PROJ.current)}/zones`, { method: "POST", body: {
         type: q("#v2-z-type").value,
         name: q("#v2-z-name").value.trim() || undefined,
@@ -253,7 +334,7 @@
   });
 
   /* ================= 智能选景（M02） ================= */
-  const SEL = { cfg: null, labels: {}, view: null };
+  const SEL = { cfg: null, labels: {}, view: null, scenes: [] };
 
   async function loadSelection() {
     const d = await api("/api/selection/config");
@@ -286,9 +367,14 @@
   }
 
   function selectionCandidates() {
-    let arr = safeJson(q("#v2-s-cands").value, []);
-    if (!Array.isArray(arr)) throw new Error("候选必须是 JSON 数组");
-    return arr;
+    const sel = q("#v2-s-cands");
+    const ids = sel ? Array.from(sel.selectedOptions || []).map((o) => o.value) : [];
+    if (!ids.length) throw new Error("请先选择候选场景");
+    return ids.map((sid) => {
+      const s0 = (SEL.scenes || []).find((x) => x.scene_id === sid) || { scene_id: sid };
+      return { product_id: sid, cloud: s0.cloud == null ? 0 : s0.cloud,
+               coverage: 100, date: s0.date || "", source: s0.source || "" };
+    });
   }
 
   function renderSelectionRows(rows, rejected) {
@@ -366,7 +452,10 @@
   });
 
   async function initSelection() {
-    try { await loadSelection(); } catch (e) { setStatus("#v2-s-status", e.message, true); }
+    try {
+      await loadSelection();
+      await fillScenePicker(q("#v2-s-cands"), SEL);
+    } catch (e) { setStatus("#v2-s-cand-status", e.message, true); }
   }
 
   /* ================= 监测模板（M04-04） ================= */
@@ -385,12 +474,11 @@
 
   function renderTemplateList() {
     table(q("#v2-t-table"), [
-      { t: "ID", k: "id" }, { t: "名称", k: "name" },
-      { t: "版本", k: "version" },
-      { t: "来源", r: (t) => t.builtin ? pill("内置", "ok") : pill("自定义", "") },
-      { t: "状态", r: (t) => t.deleted ? pill("已删除", "err") : pill(t.state || "draft", "") },
-      { t: "指纹", r: (t) => String(t.spec_hash || "").slice(0, 12) },
-      { t: "操作", r: (t) => {
+      { t: "模板名称", k: "name" },
+      { t: "版本", r: (t) => `第 ${fmt(t.version)} 版` },
+      { t: "来源", h: (t) => t.builtin ? pill("内置", "ok") : pill("自定义", "") },
+      { t: "状态", h: (t) => t.deleted ? pill("已删除", "err") : pill(lbl("status", t.state || "draft"), "") },
+      { t: "操作", h: (t) => {
         const id = escH(t.id);
         return `<div class="v2-table-actions">
           <button class="btn small ghost" data-v2-act="t-open" data-id="${id}">查看</button>
@@ -407,14 +495,13 @@
     TPL.current = tid;
     const d = await api(`/api/templates/${encodeURIComponent(tid)}`);
     TPL.detail = d;
-    q("#v2-t-current").textContent = `${d.name || tid}（${d.id}）· ${d.builtin ? "内置只读" : "自定义"}`;
+    q("#v2-t-current").textContent = `${d.name || ""} · ${d.builtin ? "内置只读" : "自定义"}`;
     const vers = d.versions || [];
     const vsel = q("#v2-t-version");
     const cur = vsel.value;
     vsel.innerHTML = vers.map((v) =>
-      `<option value="${escH(v.version)}">v${escH(v.version)} · ${escH(v.state || "")}${v.deleted ? " · 已删除" : ""}</option>`).join("");
+      `<option value="${escH(v.version)}">第 ${escH(v.version)} 版 · ${escH(lbl("status", v.state || "draft"))}${v.deleted ? " · 已删除" : ""}</option>`).join("");
     if (cur && vers.some((v) => String(v.version) === cur)) vsel.value = cur;
-    q("#v2-t-json").textContent = JSON.stringify(d, null, 2);
   }
 
   async function templatePreview() {
@@ -428,13 +515,12 @@
     (d.optional || []).forEach((r) => rows.push({ ...r, _opt: true }));
     table(q("#v2-t-dep-table"), [
       { t: "指数", k: "index" },
-      { t: "注册入口", k: "entry" },
-      { t: "可选", r: (r) => r._opt ? "是" : "否" },
-      { t: "状态", r: (r) => pill(r.status, r.status === "ok" ? "ok" : (r.status === "degraded" ? "warn" : "err")) },
-      { t: "原因", r: (r) => (r.reason || "") + (r.missing_bands && r.missing_bands.length ? `（缺 ${r.missing_bands.join(",")}）` : "") },
+      { t: "是否补充项", r: (r) => r._opt ? "补充" : "必选" },
+      { t: "可用情况", h: (r) => statusPill(r.status) },
+      { t: "说明", r: (r) => (r.reason || "") + (r.missing_bands && r.missing_bands.length
+          ? `（缺少${r.missing_bands.map((b) => lbl("band", b)).join("、")}）` : "") },
     ], rows, "无依赖条目");
-    setStatus("#v2-t-op-status", `必要波段：${(d.necessary_bands || []).join("、") || "—"}；缺失：${(d.missing_bands || []).join("、") || "无"}`);
-    q("#v2-t-json").textContent = JSON.stringify(d, null, 2);
+    setStatus("#v2-t-op-status", `所需波段：${(d.necessary_bands || []).map((b) => lbl("band", b)).join("、") || "—"}；缺少波段：${(d.missing_bands || []).map((b) => lbl("band", b)).join("、") || "无"}`);
   }
 
   document.addEventListener("click", async (ev) => {
@@ -482,7 +568,6 @@
       setStatus("#v2-t-op-status", d.ok
         ? `选择校验通过${(d.not_applicable || []).length ? "（不适用：" + d.not_applicable.map((x) => x.index).join("、") + "）" : ""}`
         : `选择校验未通过：${d.reason || (d.missing_required || []).join("、")}`, !d.ok);
-      q("#v2-t-json").textContent = JSON.stringify(d, null, 2);
     } catch (e) { setStatus("#v2-t-op-status", e.message, true); }
   });
   q("#v2-t-render") && q("#v2-t-render").addEventListener("click", async () => {
@@ -491,8 +576,7 @@
         version: q("#v2-t-version").value ? Number(q("#v2-t-version").value) : null,
         sensor: q("#v2-t-sensor").value,
       } });
-      setStatus("#v2-t-op-status", `已渲染快照：${d.spec_hash || ""}`);
-      q("#v2-t-json").textContent = JSON.stringify(d, null, 2);
+      setStatus("#v2-t-op-status", "已生成模板快照，可用于流程与周期任务");
     } catch (e) { setStatus("#v2-t-op-status", e.message, true); }
   });
   q("#v2-t-freeze") && q("#v2-t-freeze").addEventListener("click", async () => {
@@ -514,7 +598,7 @@
   q("#v2-t-create") && q("#v2-t-create").addEventListener("click", async () => {
     try {
       const spec = safeJson(q("#v2-t-new-json").value, null);
-      if (!spec) throw new Error("请填写模板 JSON");
+      if (!spec) throw new Error("请先填写模板定义");
       await api("/api/templates", { method: "POST", body: { spec, note: q("#v2-t-new-note").value.trim() } });
       setStatus("#v2-t-new-status", "模板已创建");
       await loadTemplates();
@@ -533,7 +617,7 @@
     BAT.items = d.items || [];
     const queue = d.queue || [];
     q("#v2-bt-queue").textContent = queue.length
-      ? "队列中：" + queue.map((x) => `${x.name || x.batch_id}（${x.status}）`).join(" → ")
+      ? "队列中：" + queue.map((x) => `${x.name || "批处理"}（${lbl("status", x.status)}）`).join(" → ")
       : "当前队列空闲";
     renderBatchList();
     if (BAT.current) await loadBatchRows(BAT.current).catch(() => {});
@@ -541,14 +625,14 @@
 
   function renderBatchList() {
     table(q("#v2-bt-table"), [
-      { t: "批 ID", k: "batch_id" }, { t: "名称", k: "name" },
-      { t: "项目", k: "project_id" },
-      { t: "状态", r: (b) => pill(b.status_label || b.status, b.status === "success" ? "ok" : (b.status === "failed" ? "err" : "warn")) },
+      { t: "名称", k: "name" },
+      { t: "所属项目", r: (b) => projName(b.project_id) },
+      { t: "状态", h: (b) => statusPill(b.status, b.status_label) },
       { t: "进度", r: (b) => {
         const p = b.progress || {};
         return `${p.done ?? p.success ?? 0}/${p.total ?? (b.items || []).length}` + (p.failed ? ` 失败 ${p.failed}` : "");
       } },
-      { t: "操作", r: (b) => {
+      { t: "操作", h: (b) => {
         const id = escH(b.batch_id);
         return `<div class="v2-table-actions">
           <button class="btn small ghost" data-v2-act="b-rows" data-id="${id}">明细</button>
@@ -564,13 +648,12 @@
   async function loadBatchRows(id) {
     BAT.current = id;
     const d = await api(`/api/batch/${encodeURIComponent(id)}/rows`);
-    q("#v2-bt-current").textContent = id;
+    q("#v2-bt-current").textContent = "";
     table(q("#v2-bt-rows"), [
-      { t: "项目", k: "project_id" }, { t: "期间", k: "period" },
-      { t: "场景", k: "scene_id" }, { t: "指数", k: "index" },
-      { t: "入口", k: "entry" },
-      { t: "状态", r: (r) => pill(r.status, r.status === "success" ? "ok" : (r.status === "failed" ? "err" : "warn")) },
-      { t: "错误", k: "error" }, { t: "次数", k: "attempts" },
+      { t: "项目", r: (r) => projName(r.project_id) }, { t: "期间", k: "period" },
+      { t: "场景", r: (r) => String(r.scene_id || "—").slice(0, 26) }, { t: "指数", k: "index" },
+      { t: "状态", h: (r) => statusPill(r.status) },
+      { t: "失败原因", k: "error" }, { t: "执行次数", k: "attempts" },
     ], d.rows || [], "该批暂无子项");
   }
 
@@ -579,13 +662,12 @@
       const periods = q("#v2-bt-periods").value.split(/[,，\s]+/).filter(Boolean);
       const indices = q("#v2-bt-indices").value.split(/[,，\s]+/).filter(Boolean);
       if (!periods.length || !indices.length) throw new Error("期间与指数必填");
-      const scenes = safeJson(q("#v2-bt-scenes").value, null);
       const pid = q("#v2-bt-project").value.trim();
       await api("/api/batch", { method: "POST", body: {
         name: q("#v2-bt-name").value.trim() || "批处理",
         project_id: pid || undefined,
         projects: pid ? [pid] : undefined,
-        periods, indices, scenes_by_period: scenes || undefined,
+        periods, indices,
         run: !!q("#v2-bt-run").checked,
       } });
       setStatus("#v2-bt-status", "批处理已创建并入队");
@@ -609,7 +691,7 @@
         setStatus("#v2-bt-status", `已重置失败项 ${d.requeued_count ?? 0} 个并重新入队`);
       } else if (act === "b-export") {
         const d = await api(`/api/batch/${encodeURIComponent(id)}/export`, { method: "POST", body: {} });
-        setStatus("#v2-bt-status", `已导出：${d.csv || ""} ${d.json || ""}`.trim());
+        setStatus("#v2-bt-status", "已导出统计表与数据文件");
       }
       await loadBatches();
     } catch (e) { setStatus("#v2-bt-status", e.message, true); }
@@ -639,15 +721,15 @@
 
   function renderFlowList() {
     table(q("#v2-f-table"), [
-      { t: "运行 ID", k: "run_id" }, { t: "项目", k: "project_id" },
-      { t: "期间", k: "period" }, { t: "周期", k: "cycle" },
-      { t: "触发", k: "trigger" },
-      { t: "状态", r: (r) => pill(r.status_label || r.status, r.status === "success" ? "ok" : (r.status === "failed" ? "err" : "warn")) },
+      { t: "项目", r: (r) => projName(r.project_id) },
+      { t: "期间", k: "period" }, { t: "周期", r: (r) => lbl("cycle", r.cycle) },
+      { t: "触发方式", r: (r) => lbl("trigger", r.trigger) },
+      { t: "状态", h: (r) => statusPill(r.status, r.status_label) },
       { t: "步骤", r: (r) => {
         const s = r.summary || {};
-        return `${s.total ?? 0} 步 / 完成 ${s.success ?? (s.ok || 0)} / 失败 ${s.failed ?? 0}`;
+        return `共 ${s.total ?? 0} 步 / 完成 ${s.success ?? (s.ok || 0)} / 失败 ${s.failed ?? 0}`;
       } },
-      { t: "操作", r: (r) => {
+      { t: "操作", h: (r) => {
         const id = escH(r.run_id);
         return `<div class="v2-table-actions">
           <button class="btn small ghost" data-v2-act="f-open" data-id="${id}">详情</button>
@@ -662,24 +744,24 @@
   async function openFlow(runId) {
     FLOW.current = runId;
     const d = await api(`/api/flow/runs/${encodeURIComponent(runId)}`);
-    q("#v2-f-current").textContent = `${runId} · ${d.status_label || d.status || ""}`;
+    q("#v2-f-current").textContent = d.status_label || lbl("status", d.status) || "";
     const s = d.summary || {};
+    const tplId = d.template && (d.template.id || d.template);
     const kvs = [
-      ["状态", d.status_label || d.status], ["项目", d.project_id], ["期间", d.period],
-      ["模板", (d.template && (d.template.id || d.template)) || "—"],
-      ["触发方式", d.trigger], ["步骤统计",
-        `共 ${s.total ?? 0} · 完成 ${s.success ?? 0} · 失败 ${s.failed ?? 0} · 跳过 ${s.skipped ?? 0} · 取消 ${s.cancelled ?? 0}`],
-      ["缺测", d.missing ? (d.missing.reason || JSON.stringify(d.missing)) : "无"],
-      ["耗时 s", s.duration_s], ["备注", d.note || d.reason || ""],
+      ["状态", d.status_label || lbl("status", d.status)], ["项目", projName(d.project_id)], ["期间", d.period || "—"],
+      ["监测模板", tplName(tplId)],
+      ["触发方式", lbl("trigger", d.trigger)], ["步骤统计",
+        `共 ${s.total ?? 0} 步 · 完成 ${s.success ?? 0} · 失败 ${s.failed ?? 0} · 跳过 ${s.skipped ?? 0} · 取消 ${s.cancelled ?? 0}`],
+      ["缺测情况", d.missing ? (d.missing.reason || "存在缺测") : "无"],
+      ["耗时（秒）", s.duration_s], ["备注", d.note || d.reason || ""],
     ];
-    q("#v2-f-summary").innerHTML = kvs.map(([k, v]) =>
-      `<div class="v2-kv"><b>${escH(k)}</b><span>${escH(fmt(v))}</span></div>`).join("");
+    renderKvs(q("#v2-f-summary"), kvs);
     table(q("#v2-f-steps"), [
-      { t: "步骤", r: (st) => `${st.step} ${stepTitle(st.step)}` },
-      { t: "状态", r: (st) => pill(st.status, st.status === "success" ? "ok" : (st.status === "failed" ? "err" : "warn")) },
-      { t: "尝试", k: "attempts" },
-      { t: "开始", k: "started_at" }, { t: "结束", k: "finished_at" },
-      { t: "耗时 s", k: "duration_s" },
+      { t: "步骤", r: (st) => stepTitle(st.step) },
+      { t: "状态", h: (st) => statusPill(st.status) },
+      { t: "执行次数", k: "attempts" },
+      { t: "开始时间", k: "started_at" }, { t: "结束时间", k: "finished_at" },
+      { t: "耗时（秒）", k: "duration_s" },
       { t: "失败原因", k: "error" }, { t: "备注", k: "note" },
     ], d.steps || [], "暂无步骤记录");
   }
@@ -694,11 +776,11 @@
         force: !!q("#v2-f-force").checked,
         run: !!q("#v2-f-now").checked,
       };
-      if (!body.project_id || !body.period || !body.template.id) throw new Error("项目、期间、模板 ID 必填");
+      if (!body.project_id || !body.period || !body.template.id) throw new Error("项目、期间、监测模板必填");
       setStatus("#v2-f-status", "正在创建并执行流程…");
       const run = await api("/api/flow/runs", { method: "POST", body });
       FLOW.current = run.run_id;
-      setStatus("#v2-f-status", `流程已创建：${run.run_id}（${run.status_label || run.status}）`);
+      setStatus("#v2-f-status", `流程已创建，当前状态：${run.status_label || lbl("status", run.status)}`);
       await loadFlows();
     } catch (e) { setStatus("#v2-f-status", e.message, true); }
   });
@@ -707,7 +789,7 @@
   q("#v2-f-export") && q("#v2-f-export").addEventListener("click", async () => {
     try {
       const d = await api("/api/flow/export", { method: "POST", body: {} });
-      setStatus("#v2-f-status", `已导出：${d.csv || ""} ${d.json || ""}`.trim());
+      setStatus("#v2-f-status", "运行记录已导出");
     } catch (e) { setStatus("#v2-f-status", e.message, true); }
   });
 
@@ -717,13 +799,53 @@
     renderReportList();
   }
 
+  function reportText(d) {
+    const lines = [];
+    lines.push(`项目：${projName(d.project_id)}`);
+    lines.push(`期间：${d.period || "—"}`);
+    lines.push(`版本：第 ${d.version ?? "—"} 版`);
+    lines.push(`状态：${d.status === "confirmed" ? "已确认" : "待复核"}`);
+    if (d.title) lines.push(`标题：${d.title}`);
+    if (d.confirmed_by) lines.push(`复核人：${d.confirmed_by}`);
+    if (d.confirmed_at) lines.push(`确认时间：${d.confirmed_at}`);
+    if (d.note) lines.push(`备注：${d.note}`);
+    (d.change_log || []).slice(-6).forEach((c, i) => {
+      const what = { created: "生成", confirmed: "确认", superseded: "被取代" }[c.event] || "变更";
+      lines.push(`记录 ${i + 1}（${what}）${c.at || ""} ${c.note || ""}${c.summary ? "；" + c.summary : ""}`);
+    });
+    return lines.join("\n");
+  }
+
+  function diffText(d) {
+    const lines = [];
+    const a = d.a || {}, b = d.b || {};
+    lines.push(`对比：第 ${a.version ?? "?"} 版 → 第 ${b.version ?? "?"} 版（${d.same_period ? "同一期间" : "跨期间"}）`);
+    lines.push(d.summary && typeof d.summary === "string" ? `差异概览：${d.summary}` : "差异概览：无变化");
+    const ic = d.indices || {};
+    Object.entries(ic.changed || {}).forEach(([k, ch]) => {
+      const ms = Object.entries(ch || {}).map(([m, v]) =>
+        `${m}：${v.a} → ${v.b}${v.delta != null ? `（变化 ${v.delta}）` : ""}`).join("；");
+      lines.push(`指数 ${k} 变化：${ms}`);
+    });
+    if ((ic.added || []).length) lines.push(`新增指数：${ic.added.join("、")}`);
+    if ((ic.removed || []).length) lines.push(`移除指数：${ic.removed.join("、")}`);
+    const pt = d.patches || {};
+    lines.push(`图斑变化：新增 ${(pt.added || []).length} 个、减少 ${(pt.removed || []).length} 个、修改 ${(pt.changed || []).length} 个，面积差 ${pt.area_delta_m2 ?? 0} 平方米`);
+    const ar = d.areas || {};
+    Object.entries(ar.changed || {}).forEach(([k, v]) => {
+      lines.push(`面积指标 ${k}：${v.a} → ${v.b}`);
+    });
+    return lines.join("\n");
+  }
+
   function renderReportList() {
     table(q("#v2-r-table"), [
-      { t: "报告 ID", k: "report_id" }, { t: "项目", k: "project_id" },
-      { t: "期间", k: "period" }, { t: "版本", k: "version" },
-      { t: "状态", r: (r) => pill(r.status === "confirmed" ? "已确认" : "待复核", r.status === "confirmed" ? "confirmed" : "warn") },
+      { t: "项目", r: (r) => projName(r.project_id) },
+      { t: "期间", k: "period" }, { t: "版本", r: (r) => `第 ${fmt(r.version)} 版` },
+      { t: "状态", h: (r) => pill(r.status === "confirmed" ? "已确认" : "待复核",
+          r.status === "confirmed" ? "confirmed" : "warn") },
       { t: "标题", k: "title" }, { t: "备注", k: "note" },
-      { t: "操作", r: (r) => {
+      { t: "操作", h: (r) => {
         const id = escH(r.report_id);
         return `<div class="v2-table-actions">
           <button class="btn small ghost" data-v2-act="r-open" data-id="${id}">查看</button>
@@ -731,6 +853,13 @@
         </div>`;
       } },
     ], FLOW.reports, "暂无报告");
+    [q("#v2-r-diff-a"), q("#v2-r-diff-b")].forEach((sel) => {
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = FLOW.reports.map((r) =>
+        `<option value="${escH(r.report_id)}">${escH(`${projName(r.project_id)} · ${r.period} · 第 ${r.version} 版（${r.status === "confirmed" ? "已确认" : "待复核"}）`)}</option>`).join("");
+      if (cur) sel.value = cur;
+    });
   }
 
   q("#v2-r-create") && q("#v2-r-create").addEventListener("click", async () => {
@@ -738,9 +867,8 @@
       const pid = q("#v2-r-project").value.trim();
       const period = q("#v2-r-period").value.trim();
       if (!pid || !period) throw new Error("项目编号与期间必填");
-      const payload = safeJson(q("#v2-r-payload").value, {});
       await api("/api/reports/drafts", { method: "POST", body: {
-        project_id: pid, period, payload, note: q("#v2-r-note").value.trim(),
+        project_id: pid, period, payload: {}, note: q("#v2-r-note").value.trim(),
       } });
       setStatus("#v2-r-status", "已生成待复核版本");
       await loadReports();
@@ -751,9 +879,9 @@
   q("#v2-r-diff") && q("#v2-r-diff").addEventListener("click", async () => {
     try {
       const a = q("#v2-r-diff-a").value.trim(), b = q("#v2-r-diff-b").value.trim();
-      if (!a || !b) throw new Error("请填写两个报告 ID");
+      if (!a || !b) throw new Error("请填写要对比的两个版本编号");
       const d = await api(`/api/reports/diff?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
-      q("#v2-r-diff-out").textContent = JSON.stringify(d, null, 2);
+      q("#v2-r-diff-out").textContent = diffText(d);
       setStatus("#v2-r-status", "已生成版本差异");
     } catch (e) { setStatus("#v2-r-status", e.message, true); }
   });
@@ -770,7 +898,7 @@
       else if (act === "f-cancel") { await api(`/api/flow/runs/${encodeURIComponent(id)}/cancel`, { method: "POST" }); setStatus("#v2-f-status", "已请求取消"); }
       else if (act === "r-open") {
         const d = await api(`/api/reports/${encodeURIComponent(id)}`);
-        q("#v2-r-diff-out").textContent = JSON.stringify(d, null, 2);
+        q("#v2-r-diff-out").textContent = reportText(d);
         return;
       } else if (act === "r-confirm") {
         const reviewer = prompt("复核人（可留空）") || "";
@@ -798,14 +926,18 @@
     const items = await api("/api/schedules");
     SCH.items = Array.isArray(items) ? items : (items.items || []);
     table(q("#v2-sc-table"), [
-      { t: "名称", k: "name" },
-      { t: "类型", k: "kind" },
-      { t: "周期", r: (s) => `${s.cycle || "interval"}${s.cycle === "custom" ? ` (${s.interval_days}天)` : ""}` },
-      { t: "时区", k: "tz" },
+      { t: "任务名称", k: "name" },
+      { t: "任务类型", r: (s) => lbl("runKind", s.kind) },
+      { t: "执行周期", r: (s) => {
+        const c0 = s.cycle || "interval";
+        if (c0 === "custom") return `每 ${s.interval_days ?? "—"} 天`;
+        return lbl("cycle", c0);
+      } },
+      { t: "时区", r: (s) => lbl("tz", s.tz) },
       { t: "下次执行", r: (s) => fmtTs(s.next_run) },
       { t: "上次结果", r: (s) => (s.last_result || "—").slice(0, 80) },
-      { t: "状态", r: (s) => s.paused ? pill("已暂停", "warn") : (s.enabled ? pill("启用", "ok") : pill("停用", "")) },
-      { t: "操作", r: (s) => {
+      { t: "运行状态", h: (s) => s.paused ? pill("已暂停", "warn") : (s.enabled ? pill("启用", "ok") : pill("停用", "")) },
+      { t: "操作", h: (s) => {
         const id = escH(s.id);
         return `<div class="v2-table-actions">
           <button class="btn small ghost" data-v2-act="s-preview" data-id="${id}">预览</button>
@@ -842,7 +974,7 @@
       if (tid) body.template = { id: tid };
       const bbox = splitList(q("#v2-sc-bbox").value).map(Number);
       if (bbox.length === 4 && bbox.every((x) => Number.isFinite(x))) body.bbox = bbox;
-      if (kind === "project" && (!pid || !tid)) throw new Error("项目级调度需填写项目编号与模板 ID");
+      if (kind === "project" && (!pid || !tid)) throw new Error("项目级调度需填写项目编号并选择监测模板");
       await api("/api/schedules", { method: "POST", body });
       setStatus("#v2-sc-status", "周期任务已添加");
       await loadSchedulesV2();
@@ -859,7 +991,9 @@
     try {
       if (act === "s-preview") {
         const d = await api(`/api/schedules/${encodeURIComponent(id)}/preview?n=5`);
-        q("#v2-sc-out").textContent = JSON.stringify(d, null, 2);
+        const lines = (d.next || []).map((x, i) =>
+          `第 ${i + 1} 次：${x.iso || fmtTs(x.ts)}${x.period ? `（期次 ${x.period}）` : ""}`);
+        q("#v2-sc-out").textContent = lines.length ? lines.join("\n") : "暂无后续执行时间";
         setStatus("#v2-sc-status", "已生成未来执行时间预览");
         return;
       }
@@ -875,19 +1009,44 @@
     } catch (e) { setStatus("#v2-sc-status", e.message, true); }
   });
 
+  async function fillTemplateSelects() {
+    try {
+      const d = await api("/api/templates");
+      TPL.items = d.items || [];
+      [q("#v2-f-template"), q("#v2-sc-template")].forEach((sel) => {
+        if (!sel) return;
+        const cur = sel.value;
+        sel.innerHTML = TPL.items.map((t) => `<option value="${escH(t.id)}">${escH(t.name)}</option>`).join("");
+        if (cur && TPL.items.some((t) => t.id === cur)) sel.value = cur;
+      });
+    } catch (e) { /* 模板加载失败时保留空列表 */ }
+  }
+
   async function initFlow() {
-    try { await loadFlows(); await loadReports(); await loadSchedulesV2(); }
-    catch (e) { setStatus("#v2-f-status", e.message, true); }
+    try {
+      if (!PROJ.list.length) await loadProjects().catch(() => {});
+      await fillTemplateSelects();
+      await loadFlows(); await loadReports(); await loadSchedulesV2();
+    } catch (e) { setStatus("#v2-f-status", e.message, true); }
   }
 
   /* ================= 升级维护 ================= */
+  function backupLabel(name) {
+    const m = String(name || "").match(/backup_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})/);
+    return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]}` : String(name || "");
+  }
+
   async function loadUpgrade() {
     const d = await api("/api/upgrade/status");
-    const kvs = Object.entries(d).filter(([k]) => k !== "backups").map(([k, v]) =>
-      `<div class="v2-kv"><b>${escH(k)}</b><span>${escH(fmt(v))}</span></div>`).join("");
-    q("#v2-u-status").innerHTML = kvs + `<div class="v2-kv"><b>备份数</b><span>${(d.backups || []).length}</span></div>`;
+    const kvs = [["当前数据版本", d.schema_version], ["目标版本", d.target_version],
+      ["是否需要迁移", d.needs_migration ? "是" : "否"],
+      ["元数据文件数", Array.isArray(d.files) ? d.files.length : d.files],
+      ["是否已有备份", d.has_backup ? "是" : "否"],
+      ["可用备份包数", (d.backups || []).length]];
+    renderKvs(q("#v2-u-status"), kvs);
     const sel = q("#v2-u-backups");
-    sel.innerHTML = (d.backups || []).map((b) => `<option value="${escH(b)}">${escH(b)}</option>`).join("");
+    sel.innerHTML = (d.backups || []).map((b) =>
+      `<option value="${escH(b)}">${escH(backupLabel(b))}</option>`).join("");
   }
 
   q("#v2-u-refresh") && q("#v2-u-refresh").addEventListener("click", () => loadUpgrade().catch((e) => setStatus("#v2-u-op-status", e.message, true)));
@@ -900,22 +1059,22 @@
     } catch (e) { setStatus("#v2-u-op-status", e.message, true); }
   });
   q("#v2-u-migrate") && q("#v2-u-migrate").addEventListener("click", async () => {
-    if (!confirm("执行数据迁移？将先自动备份当前 data 目录，迁移幂等可重复。")) return;
+    if (!confirm("确认执行数据迁移？迁移前会自动备份当前数据，可重复执行。")) return;
     try {
       setStatus("#v2-u-op-status", "正在迁移…");
       const d = await api("/api/upgrade/migrate", { method: "POST", body: { backup_first: true } });
-      setStatus("#v2-u-op-status", `迁移完成：${JSON.stringify(d).slice(0, 160)}`);
+      setStatus("#v2-u-op-status", "迁移完成，数据版本已更新");
       await loadUpgrade();
     } catch (e) { setStatus("#v2-u-op-status", e.message, true); }
   });
   q("#v2-u-rollback") && q("#v2-u-rollback").addEventListener("click", async () => {
     const b = q("#v2-u-backups").value;
     if (!b) { setStatus("#v2-u-op-status", "没有可用备份", true); return; }
-    if (!confirm(`确认回退到备份 ${b}？当前数据将被备份内容替换。`)) return;
+    if (!confirm(`确认回退到备份（${backupLabel(b)}）？当前数据将被备份内容替换。`)) return;
     try {
       setStatus("#v2-u-op-status", "正在回退…");
       const d = await api("/api/upgrade/rollback", { method: "POST", body: { backup: b } });
-      setStatus("#v2-u-op-status", `回退完成：${JSON.stringify(d).slice(0, 160)}`);
+      setStatus("#v2-u-op-status", "回退完成，数据已恢复至所选备份");
       await loadUpgrade();
     } catch (e) { setStatus("#v2-u-op-status", e.message, true); }
   });
@@ -934,9 +1093,9 @@
   function patchView(rows) {
     return (rows || []).map((p) => ({
       patch_id: p.patch_id,
-      category: p.category || p.rule || p.type || "",
+      category: p.rule_label || "待判定",
       area_m2: p.area_m2 ?? p.area ?? null,
-      review: p.review_label || p.review_status || "",
+      review: p.review_label || lbl("status", p.review_status || "pending"),
       reason: p.review_reason || "",
       history_n: (p.review_history || []).length,
       _raw: p,
@@ -945,10 +1104,15 @@
 
   q("#v2-mz-run") && q("#v2-mz-run").addEventListener("click", async () => {
     try {
-      const specs = safeJson(q("#v2-mz-specs").value, null);
-      if (!specs) throw new Error("请填写 specs JSON");
       const projectId = q("#v2-mz-project").value.trim();
-      if (!projectId) throw new Error("项目编号必填（需要项目下的功能分区）");
+      if (!projectId) throw new Error("请填写项目编号");
+      const sceneIds = Array.from((q("#v2-mz-scenes") || {}).selectedOptions || []).map((o) => o.value);
+      if (!sceneIds.length) throw new Error("请先选择参与统计的场景");
+      const indices = splitList(q("#v2-mz-indices").value);
+      if (!indices.length) throw new Error("请填写至少一个指数");
+      const periodName = (q("#v2-mz-period") || {}).value || "";
+      const specs = sceneIds.map((sid, i) => ({
+        period: periodName.trim() || `第 ${i + 1} 期`, scene_id: sid, indices }));
       setStatus("#v2-mz-status", "计算中…");
       const d = await api("/api/mining/v15/zonal-stats", { method: "POST", body: {
         project_id: projectId, specs, unit: q("#v2-mz-unit").value,
@@ -956,8 +1120,8 @@
         export: !!q("#v2-mz-export").checked,
         formats: q("#v2-mz-export").checked ? ["xlsx", "csv", "shp", "gpkg"] : undefined,
       } });
-      q("#v2-mz-out").textContent = JSON.stringify({ summary: d.summary, files: d.files, report: d.report }, null, 2);
-      setStatus("#v2-mz-status", d.files ? `完成，已导出 ${Object.keys(d.files).length} 个文件` : "计算完成");
+      const n = d.files ? Object.keys(d.files).length : 0;
+      setStatus("#v2-mz-status", n ? `计算完成，已导出 ${n} 个成果文件` : "计算完成");
     } catch (e) { setStatus("#v2-mz-status", e.message, true); }
   });
 
@@ -979,10 +1143,8 @@
         { t: "面积 m²", k: "area_m2" }, { t: "复核状态", k: "review" },
         { t: "复核理由", k: "reason" }, { t: "轨迹", k: "history_n" },
       ], patchView(MIN.patches), "未提取到候选图斑");
-      q("#v2-mp-out").textContent = JSON.stringify({
-        rule_summary: d.rule_summary, disclaimer: d.disclaimer, diagnostics: d.diagnostics,
-      }, null, 2);
-      setStatus("#v2-mp-status", `提取完成：${MIN.patches.length} 个候选图斑（仅线索，不自动判违规）`);
+      q("#v2-mp-out").textContent = d.disclaimer || "";
+      setStatus("#v2-mp-status", `提取完成：共 ${MIN.patches.length} 个候选图斑（仅为线索，不自动判定违规）`);
     } catch (e) { setStatus("#v2-mp-status", e.message, true); }
   });
 
@@ -1010,13 +1172,12 @@
   q("#v2-mp-export") && q("#v2-mp-export").addEventListener("click", async () => {
     try {
       if (!MIN.patches.length) throw new Error("请先提取图斑");
-      if (!MIN.profile) throw new Error("缺少栅格 profile，无法矢量化导出");
-      const d = await api("/api/mining/v15/patches/export", { method: "POST", body: {
+      if (!MIN.profile) throw new Error("缺少图斑对应的栅格范围信息，无法导出矢量");
+      await api("/api/mining/v15/patches/export", { method: "POST", body: {
         patches: MIN.patches, profile: MIN.profile,
         formats: ["gpkg", "shp", "csv"],
       } });
-      q("#v2-mp-out").textContent = JSON.stringify(d, null, 2);
-      setStatus("#v2-mp-status", "图斑已导出");
+      setStatus("#v2-mp-status", "图斑已导出为矢量成果（GPKG / SHP / CSV）");
     } catch (e) { setStatus("#v2-mp-status", e.message, true); }
   });
 
@@ -1042,7 +1203,22 @@
       const body = await reclamationBody();
       const d = await api("/api/mining/v15/reclamation/evaluate", { method: "POST", body });
       MIN.report = d;
-      q("#v2-mr-out").textContent = JSON.stringify(d, null, 2);
+      const inds = d.indicators || {};
+      const rows = Object.keys(inds).map((k) => {
+        const v = inds[k] || {};
+        const computed = v.computed !== false && v.value != null;
+        return {
+          label: v.label || "指标",
+          value: computed ? fmt(v.value) + (v.unit ? ` ${v.unit}` : "") : "无法计算",
+          quality: v.quality_label || "—",
+          reason: v.reason || "",
+        };
+      });
+      table(q("#v2-mr-table"), [
+        { t: "指标", k: "label" }, { t: "数值", k: "value" },
+        { t: "质量", k: "quality" }, { t: "说明", k: "reason" },
+      ], rows, "暂无指标结果");
+      q("#v2-mr-out").textContent = d.disclaimer || "";
       setStatus("#v2-mr-status", "复垦评价完成");
     } catch (e) { setStatus("#v2-mr-status", e.message, true); }
   });
@@ -1050,40 +1226,47 @@
   q("#v2-mr-trend") && q("#v2-mr-trend").addEventListener("click", async () => {
     try {
       if (!MIN.report) throw new Error("请先执行复垦评价");
-      const d = await api("/api/mining/v15/reclamation/trend", { method: "POST", body: {
+      await api("/api/mining/v15/reclamation/trend", { method: "POST", body: {
         report: MIN.report,
       } });
-      q("#v2-mr-out").textContent = JSON.stringify(d, null, 2);
-      setStatus("#v2-mr-status", "趋势数据已生成");
+      setStatus("#v2-mr-status", "趋势数据已生成，可用于年度趋势与等级面积分析");
     } catch (e) { setStatus("#v2-mr-status", e.message, true); }
   });
 
   q("#v2-mt-run") && q("#v2-mt-run").addEventListener("click", async () => {
     try {
       const kind = q("#v2-mt-kind").value;
-      const payload = safeJson(q("#v2-mt-payload").value, {});
+      const payload = {};
       const title = q("#v2-mt-title").value.trim();
       if (title && !payload.title) {
         if (kind === "report") payload.report = { ...(payload.report || {}), title };
         else payload.title = title;
       }
       setStatus("#v2-mt-status", "执行中…");
-      const d = await api(`/api/reporting/${kind}`, { method: "POST", body: payload });
-      q("#v2-mt-out").textContent = JSON.stringify(d, null, 2);
-      setStatus("#v2-mt-status", "完成");
+      await api(`/api/reporting/${kind}`, { method: "POST", body: payload });
+      setStatus("#v2-mt-status", "已完成");
     } catch (e) { setStatus("#v2-mt-status", e.message, true); }
   });
 
   q("#v2-mt-archives") && q("#v2-mt-archives").addEventListener("click", async () => {
     try {
       const d = await api("/api/reporting/archives");
-      q("#v2-mt-out").textContent = JSON.stringify(d, null, 2);
+      const names = (d.items || []).map((x) => (typeof x === "string" ? x : (x.name || x.file || ""))).filter(Boolean);
+      q("#v2-mt-out").textContent = names.length ? "归档包：\n" + names.join("\n") : "暂无归档包";
       setStatus("#v2-mt-status", `共 ${(d.items || []).length} 个归档包`);
     } catch (e) { setStatus("#v2-mt-status", e.message, true); }
   });
 
   async function initMiningV15() {
-    // 初次进入仅加载归档列表，避免无谓计算
+    // 初次进入仅加载场景候选与归档列表，避免无谓计算
+    try {
+      await fillScenePicker(q("#v2-mz-scenes"), null);
+      await fillScenePicker(q("#v2-mp-before"));
+      await fillScenePicker(q("#v2-mp-after"));
+      await fillScenePicker(q("#v2-mr-before"));
+      await fillScenePicker(q("#v2-mr-current"));
+      if (!PROJ.list.length) await loadProjects().catch(() => {});
+    } catch (e) { /* 场景加载失败不影响后续 */ }
     try {
       const d = await api("/api/reporting/archives");
       setStatus("#v2-mt-status", `已有归档 ${(d.items || []).length} 个`);

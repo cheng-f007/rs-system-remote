@@ -1,12 +1,11 @@
-"""参数说明预览回归测试。
+"""参数说明字典回归测试（V2.1：界面不再展示参数说明入口）。
 
-固化本轮"点击 ? 查看参数说明"改造的静态契约：
-1. param-docs.js 在 app.js 之前加载（否则 PARAM_DOCS 未定义）
-2. 字典结构完整（name/meaning/range/default/effect/tip）
-3. 后端元数据里的所有参数 key 都有对应说明（registry 全局/指数 + eco 规则）
-4. 静态控件映射 id 在 index.html 中真实存在
-5. 说明弹层复用 .modal、无内滚、问号按钮 type=button + 事件委托
-6. 不引入 file input 焦点锚定或新滚动容器（守护历史滚动坑）
+字典数据（param-docs.js）仍保留在仓库，规则：
+1. 字典结构完整（name/meaning/range/default/effect/tip）
+2. 后端元数据里的所有参数 key 都有对应说明（registry 全局/指数 + eco 规则）
+3. 静态控件映射 id 在 index.html 中真实存在
+4. 界面不加载 param-docs.js、不渲染说明弹层、docBtn 返回空串
+5. 说明弹层样式（保留实现时）不得引入内滚容器
 """
 import json
 import os
@@ -42,23 +41,17 @@ DOCS = _js_object_const(None, "PARAM_DOCS")
 TARGETS = _js_object_const(None, "STATIC_DOC_TARGETS")
 
 
-def test_param_docs_loaded_before_app():
+def test_param_docs_not_loaded_in_ui():
+    """界面不再加载参数说明脚本（字典数据仍保留在仓库中）"""
     html = _read("index.html")
-    pd = html.index("param-docs.js")
-    ap = html.index("app.js")
-    ec = html.index("eco.js")
-    assert pd < ap < ec, "加载顺序须为 param-docs.js -> app.js -> eco.js"
+    assert "param-docs.js" not in html
 
 
-def test_doc_modal_exists():
+def test_doc_modal_removed():
     html = _read("index.html")
-    assert 'id="doc-modal"' in html
-    assert 'id="doc-title"' in html
-    assert 'id="doc-body"' in html
-    assert 'id="doc-close"' in html
-    assert 'id="doc-ok"' in html
-    assert 'class="modal-card doc-card"' in html
-    assert 'aria-modal="true"' in html
+    for frag in ('id="doc-modal"', 'id="doc-title"', 'id="doc-body"',
+                 'id="doc-close"', 'id="doc-ok"', 'class="modal-card doc-card"'):
+        assert frag not in html, f"参数说明弹层应已移除：{frag}"
 
 
 def test_docs_fields_complete():
@@ -102,24 +95,14 @@ def test_eco_rule_keys_covered():
     assert not missing, f"生态规则缺说明: {missing}"
 
 
-def test_doc_button_and_delegation():
+def test_doc_button_disabled():
+    """参数旁不再出现「?」按钮：docBtn 返回空串，不再注入静态入口"""
     app = _read("app.js")
     assert "function docBtn(" in app
-    assert 'class="doc-btn"' in app
-    assert 'type="button"' in app
-    assert 'e.target.closest(".doc-btn")' in app, "缺少 document 级事件委托"
-    assert "e.preventDefault()" in app, "点击 ? 须 preventDefault 避免触发 label 控件"
-    assert "function openDoc(" in app
-    assert "function injectStaticDocButtons()" in app
-    assert "$(\"#doc-close\")" in app and "$(\"#doc-ok\")" in app
-
-
-def test_dynamic_params_get_doc_button():
-    """指数参数与生态规则渲染时生成问号入口"""
-    app = _read("app.js")
-    eco = _read("eco.js")
-    assert "docBtn(docKey, spec.label)" in app, "paramCtrl 未生成问号"
-    assert "eco." in eco and "docBtn" in eco, "生态规则未生成问号"
+    seg = app[app.index("function docBtn("):app.index("function openDoc(")]
+    assert 'return "";' in seg, "docBtn 应返回空串"
+    assert "injectStaticDocButtons();" not in app, "不应再注入静态参数说明按钮"
+    assert 'class="doc-btn"' not in app, "页面不应再生成参数说明按钮"
 
 
 def test_doc_content_escaped():
