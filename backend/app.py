@@ -3250,6 +3250,98 @@ def api_selection_paginate(body: dict):
                                   int(body.get("page_size", 20)))
 
 
+# ---------------- M03 按需下载与拼接 ----------------
+@app.post("/api/download/plan")
+def api_download_plan(body: dict):
+    """M03-01：下载前清单——必要/已缓存/缺失/需更新 + 体积/剩余空间/通道/分辨率。
+
+    缓存范围不足以覆盖本次请求时标记为「需补齐」，小范围缓存不得误当全景。
+    """
+    indices = body.get("indices") or []
+    if not indices:
+        raise HTTPException(400, "indices 必填")
+    try:
+        return jobs.build_asset_plan(
+            indices, body.get("product") or {}, cached=jobs.cache_all(),
+            version=body.get("version", "L2A"),
+            quality_kind=body.get("quality_kind", "scl"),
+            dest_root=body.get("dest_root"), fmt=body.get("fmt", "bands"))
+    except Exception as e:
+        raise HTTPException(400, f"下载清单生成失败：{e}")
+
+
+@app.get("/api/download/cache")
+def api_download_cache():
+    """M03-03：资产缓存去重索引（来源/产品/处理版本/波段/分辨率/范围/校验）。"""
+    return {"items": jobs.cache_all()}
+
+
+@app.post("/api/download/cache/verify")
+def api_download_cache_verify(body: dict):
+    key = body.get("key")
+    if not key:
+        raise HTTPException(400, "key 必填")
+    return jobs.cache_verify(key)
+
+
+@app.post("/api/download/cache/backfill")
+def api_download_cache_backfill(body: dict):
+    """M03-03：兼容旧场景与不完整场景补齐。"""
+    scene = body.get("scene")
+    if not scene:
+        raise HTTPException(400, "scene 必填")
+    return {"backfilled": jobs.backfill_scene_assets(scene)}
+
+
+@app.post("/api/download/mosaic")
+def api_download_mosaic(body: dict):
+    """M03-05：多景统一网格拼接，重叠区优选，保留来源索引。
+
+    跨日期合成必须显式 allow_cross_date，否则拒绝并写明原因。
+    """
+    grid = dict(body.get("grid") or {})
+    if not grid.get("transform"):
+        raise HTTPException(400, "grid.transform 必填（6 元仿射列表 [a,b,c,d,e,f]）")
+    grid = _profile_from_json(grid)
+    try:
+        out = coverage_mod.mosaic_scenes(
+            body.get("scenes") or [], grid,
+            allow_cross_date=bool(body.get("allow_cross_date")),
+            overlap_policy=body.get("overlap_policy", "best_quality"))
+    except Exception as e:
+        raise HTTPException(400, f"拼接失败：{e}")
+    arr = out.pop("out_array", None)
+    out["shape"] = list(arr.shape) if arr is not None else None
+    nodata = grid.get("nodata", -9999)
+    out["valid_pixels"] = (int((arr != nodata).sum()) if arr is not None else 0)
+    # 跨日期未授权时拒绝合成，必须把原因原样返回，不能静默产出结果
+    out["rejected"] = arr is None
+    return out
+
+
+@app.post("/api/download/zone-quality")
+def api_download_zone_quality(body: dict):
+    """M03-06：下载后按分区复算有效率/云影/完整性。"""
+    try:
+        return coverage_mod.recompute_zone_quality(
+            body.get("raster_path"), body.get("geojson"),
+            kind=body.get("kind", "scl"))
+    except Exception as e:
+        raise HTTPException(400, f"分区质量复算失败：{e}")
+
+
+@app.post("/api/download/fallback")
+def api_download_fallback(body: dict):
+    """M03-04/M09-04：候选替换 → 时间扩展 → 缺测处置（不制造指数值）。"""
+    try:
+        return jobs.choose_fallback(
+            body.get("candidates") or [], body.get("rejected") or {},
+            step_days=int(body.get("step_days", 5)),
+            max_days=int(body.get("max_days", 30)))
+    except Exception as e:
+        raise HTTPException(400, f"备选处置失败：{e}")
+
+
 # ---------------- M06-M08 矿山业务（V1.5） ----------------
 def _zone_rows(body: dict) -> list:
     """把请求里的分区描述统一成 mine_stats 期望的结构。

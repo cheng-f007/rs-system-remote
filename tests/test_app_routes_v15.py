@@ -576,3 +576,92 @@ def test_patch_export_roundtrip_geometry(client, monkeypatch):
         "patches": patches, "profile": prof, "formats": ["csv"]})
     assert r.status_code == 200, r.text
     assert os.path.getsize(r.json()["csv"]) > 0
+
+
+# ======================= M03 按需下载与拼接 =======================
+def test_download_plan_lists_necessary_cached_missing(client):
+    """M03-01：下载前清单四态 + 体积/空间/通道/分辨率。"""
+    r = client.post("/api/download/plan", json={
+        "indices": ["NDVI", "NDMI"],
+        "product": {"source": "sentinel", "product_id": "P1", "name": "S2A_x.SAFE",
+                    "bounds": [116.30, 39.90, 116.32, 39.92], "size_bytes": 1024}})
+    assert r.status_code == 200, r.text
+    plan = r.json()
+    # NDVI(red+nir) + NDMI(nir+swir1) + SCL 去重
+    assert set(plan["necessary"]) == {"red", "nir", "swir1", "scl"}
+    assert plan["missing"] and plan["need_download"]
+    assert plan["channel"] and plan["resolution_m"]["nir"] == 10
+    assert plan["free_bytes"] >= 0 and isinstance(plan["space_ok"], bool)
+    assert plan["estimated_bytes"] == 1024
+
+
+def test_download_plan_requires_indices(client):
+    r = client.post("/api/download/plan", json={"product": {}})
+    assert r.status_code == 400
+
+
+def test_download_cache_endpoints(client):
+    assert client.get("/api/download/cache").status_code == 200
+    assert client.post("/api/download/cache/verify", json={}).status_code == 400
+    assert client.post("/api/download/cache/backfill", json={}).status_code == 400
+
+
+def test_download_zone_quality(client, tmp_path):
+    """M03-06：下载后按分区复算有效率/云影/完整性。"""
+    import rasterio
+    from rasterio.warp import transform_bounds
+    # 栅格必须与矿界真实相交：把 WGS84 矿界转成 UTM 再定栅格原点
+    w, s_, e, n = transform_bounds("EPSG:4326", "EPSG:32649",
+                                   116.30, 39.90, 116.32, 39.92)
+    p = str(tmp_path / "scl.tif")
+    with rasterio.open(p, "w", driver="GTiff", width=200, height=200, count=1,
+                       dtype="uint8", crs="EPSG:32649",
+                       transform=from_origin(w, n, (e - w) / 200, (n - s_) / 200)) as ds:
+        arr = np.full((200, 200), 4, np.uint8)    # 4=植被
+        arr[0:50, 0:50] = 9                       # 9=云影
+        ds.write(arr, 1)
+    r = client.post("/api/download/zone-quality",
+                    json={"raster_path": p, "geojson": _SQUARE, "kind": "scl"})
+    assert r.status_code == 200, r.text
+    q = r.json()
+    assert q["effective_pct"] is not None
+    assert q["cloud_shadow_union_pct"] is not None
+    assert q["band_complete"] is True
+
+
+def test_download_fallback_actions(client):
+    """候选替换 -> 时间扩展 -> 缺测处置（缺测不制造指数值）。"""
+    cands = [{"product_id": "P1", "date": "2023-06-20"},
+             {"product_id": "P2", "date": "2023-06-10"}]
+    r1 = client.post("/api/download/fallback",
+                     json={"candidates": cands, "rejected": {"P1": True}})
+    assert r1.status_code == 200, r1.text
+    assert r1.json()["action"] == "fallback"
+    r2 = client.post("/api/download/fallback",
+                     json={"candidates": cands, "rejected": {"P1": True, "P2": True},
+                           "step_days": 5, "max_days": 10})
+    assert r2.json()["action"] == "expand_window"
+    r3 = client.post("/api/download/fallback",
+                     json={"candidates": cands,
+                           "rejected": {"P1": True, "P2": True, "expanded_days": 10},
+                           "step_days": 5, "max_days": 10})
+    assert r3.json()["action"] == "missing"
+    assert "不制造指数值" in r3.json()["note"]
+
+
+def test_download_mosaic_requires_cross_date_permission(client, tmp_path):
+    """M03-05：跨日期合成必须显式授权。"""
+    a = _write_tif(str(tmp_path / "a.tif"), np.full((20, 20), 0.3, np.float32))
+    b = _write_tif(str(tmp_path / "b.tif"), np.full((20, 20), 0.6, np.float32))
+    tf = from_origin(500000, 4420000, 10, 10)
+    grid = {"transform": [tf.a, tf.b, tf.c, tf.d, tf.e, tf.f], "width": 20,
+            "height": 20, "crs": "EPSG:32649", "nodata": -9999.0}
+    scenes = [{"product_id": "A", "date": "2023-06-01", "path": a, "quality": 90},
+              {"product_id": "B", "date": "2023-07-01", "path": b, "quality": 80}]
+    r = client.post("/api/download/mosaic",
+                    json={"scenes": scenes, "grid": grid})
+    assert r.status_code == 200, r.text
+    # 未授权跨日期 -> 拒绝合成并写明原因，不静默拼接
+    assert r.json()["rejected"] is True
+    assert "allow_cross_date" in r.json()["report"]["reason"]
+    assert r.json()["valid_pixels"] == 0

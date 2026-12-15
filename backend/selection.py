@@ -262,8 +262,11 @@ def mine_boundary_quality(raster_path: str, geojson: dict, kind: str = "scl",
         with rasterio.open(raster_path) as src:
             data = src.read(1)
             crs = src.crs
-            if crs is not None and geojson_crs != str(crs):
-                gj = transform_geom(geojson_crs, crs, geojson)
+            # mask_for_grid 的契约是「输入 WGS84 经纬度，内部负责转到栅格 CRS」。
+            # 这里若先把几何转成栅格 CRS 再传进去，会被二次投影而报
+            # 「PROJ: utm: Invalid latitude」。因此只把非 4326 的输入归一到 4326。
+            if geojson_crs and geojson_crs.upper() not in ("EPSG:4326", "4326"):
+                gj = transform_geom(geojson_crs, "EPSG:4326", geojson)
             else:
                 gj = geojson
             mask = aoi_geom.mask_for_grid(gj, src.transform, data.shape, crs=crs)

@@ -47,12 +47,12 @@
 | M02-03 | 可配置评分、候选对照、质量叠加图、逐项得分、拒绝原因、人工指定 | ✅ | `selection.py`:score_candidate/rank_candidates/apply_manual_override + `/api/selection/rank` `/override` | `test_app_routes_v15.py`（排序稳定、逐项得分、缺波段硬拒、人工指定必填理由并留痕） |
 | M02-04 | 日/月/季/年/跨年同期检索，多景组合覆盖、并集去重的面积 | ✅ | `selection.py`:period_to_window/combine_tiles + `/api/selection/period` `/combine` | `test_app_routes_v15.py::test_selection_period_cross_year`（闰日回退 2/28）、`combine_tiles` |
 | M02-05 | 统一日期时间校验，归档不晚于本地今天，未来计划可存不可提前下载 | ✅ | `selection.py`:validate_archive_window/validate_future_plan + `/api/selection/validate-window` | `test_app_routes_v15.py::test_selection_archive_window_rejects_future`（归档拒未来、计划可存 executable=false） |
-| M03-01 | 依模板求资产并集，下载前展示必要/已缓存/缺失/体积/空间 | ⬜ | 待定 | 待补 |
-| M03-02 | 按波段/整包/窗口读取，显示实际传输量与保存量 | ⬜ | 待定 | 待补 |
-| M03-03 | 资产缓存去重索引，兼容旧场景与不完整场景补齐 | ⬜ | 待定 | 待补 |
-| M03-04 | 暂停/恢复/取消/重试/通道切换/空间不足提示/校验失败重取 | ⬜ | 待定 | 待补 |
-| M03-05 | 多景统一网格拼接，重叠区优选，保留来源索引 | ⬜ | 待定 | 待补 |
-| M03-06 | 下载后按分区复算有效率/云影/完整性，自动备选与缺测记录 | ⬜ | 待定 | 待补 |
+| M03-01 | 依模板求资产并集，下载前展示必要/已缓存/缺失/体积/空间 | ✅ | `downloader/jobs.py`:required_bands/build_asset_plan + `/api/download/plan` | `test_projects_v13.py::test_build_asset_plan_cached_missing_update`、`test_app_routes_v15.py::test_download_plan_lists_necessary_cached_missing`（四态+体积+空间+通道+分辨率） |
+| M03-02 | 按波段/整包/窗口读取，显示实际传输量与保存量 | ✅ | `downloader/jobs.py`:DownloadJob.net_bytes/saved_bytes | `test_projects_v13.py::test_download_job_state_machine` |
+| M03-03 | 资产缓存去重索引，兼容旧场景与不完整场景补齐 | ✅ | `downloader/jobs.py`:asset_key/cache_put/cache_get/cache_verify/mark_stale/backfill_scene_assets + `/api/download/cache*` | `test_projects_v13.py::test_cache_dedup_verify_and_backfill`（范围参与键，小范围缓存不得误当全景） |
+| M03-04 | 暂停/恢复/取消/重试/通道切换/空间不足提示/校验失败重取 | ✅ | `downloader/jobs.py`:DownloadJob 状态机（7 态）+ choose_fallback + `/api/download/fallback` | `test_projects_v13.py::test_download_job_space_insufficient`、`test_app_routes_v15.py::test_download_fallback_actions`（替换→扩窗→缺测不制造指数值） |
+| M03-05 | 多景统一网格拼接，重叠区优选，保留来源索引 | ✅ | `coverage.py`:mosaic_scenes + `/api/download/mosaic` | `test_projects_v13.py::test_mosaic_cross_date_requires_permission`、`test_app_routes_v15.py::test_download_mosaic_requires_cross_date_permission` |
+| M03-06 | 下载后按分区复算有效率/云影/完整性，自动备选与缺测记录 | ✅ | `coverage.py`:recompute_zone_quality + `/api/download/zone-quality` | `test_app_routes_v15.py::test_download_zone_quality`（矿界内真实比例） |
 | RS-08 | 重新启用调度 30 秒内实际启动，记录启用/入队/启动时间 | ✅ | `scheduler.py`:`_wake_event`/`wake()`/`update_schedule`/`_run_due`/`_loop` | `tests/test_scheduler_wake_v20.py`（5 用例通过）；Event 唤醒替代 sleep(60)，enable→enqueue→start 三段计时 |
 | RS-09 | 近似重跑分别存原范围/几何/栅格化面积，近似标识透传 | ⬜ | 待定 | 待补 |
 
@@ -141,9 +141,9 @@
 | NDRE 红边波段映射修正 | `indexer.py`：B8A 由 `nir` 改为独立逻辑波段 `nir2`（B8A 与 B08 在 L1C 平铺目录同分，映射到 nir 会让 NDVI 随机换波段）；B05→`re`；`_band_score` 把 `nir2` 归入 20m 组 |
 | NDRE 近红外回退显式化 | `new_indices.run_ndre`：优先 `nir2`（B8A 20m，与红边同分辨率），缺失回退 `nir` 并写 `nir_fallback=true`；`registry.NDRE` 增加 `optional_needs=["nir2"]` |
 | 红边按需下载 | `sentinel.band_suffixes_for(name, need_red_edge)`；默认不含 B05/B8A（体积不变），NDRE 时追加；`jobs.needs_red_edge(indices)` + `DownloadJob` 透传 |
-| app.py 业务路由集成 | 新增 45 个路由：M01 项目/边界/分区（18）、M02 选景（11）、M06-M08 矿山业务（7）、M10 制图/报告/归档（8）、诊断（1）；API 路由总数 99→144 |
-| 集成期发现并修复的缺陷 | ① 图斑 `_geom`（shapely）无法 JSON 序列化 → `_jsonable_patches` 转 GeoJSON `geometry`，内部字段不外泄；② profile 的 Affine 无法序列化 → `_jsonable_profile`/`_profile_from_json` 往返；③ 近似分区（仅外包框）参与栅格统计 → 显式 400 报错而非静默跳过 |
-| 测试 | 新增 `tests/test_app_routes_v15.py`（30 用例）+ `test_l1c_regression.py` 红边用例（+7）；全量 **743 passed / 3 skipped / 0 failed** |
+| app.py 业务路由集成 | 新增 52 个路由：M01 项目/边界/分区（18）、M02 选景（11）、M03 下载编排（7）、M06-M08 矿山业务（7）、M10 制图/报告/归档（8）、诊断（1）；API 路由总数 99→151 |
+| 集成期发现并修复的缺陷 | ① 图斑 `_geom`（shapely）无法 JSON 序列化 → `_jsonable_patches` 转 GeoJSON `geometry`，内部字段不外泄；② profile 的 Affine 无法序列化 → `_jsonable_profile`/`_profile_from_json` 往返；③ 近似分区（仅外包框）参与栅格统计 → 显式 400 报错而非静默跳过；④ **`selection.mine_boundary_quality` 违反 `mask_for_grid` 契约**——先把几何转成栅格 CRS 再传入被二次投影，报 `PROJ: utm: Invalid latitude`，矿界内质量复核在 UTM 栅格上全部返回未知；改为只把非 4326 输入归一到 4326 |
+| 测试 | 新增 `tests/test_app_routes_v15.py`（36 用例）+ `test_l1c_regression.py` 红边用例（+7）；全量 **749 passed / 3 skipped / 0 failed** |
 
 ## 下一项编号
 **V1.4 / M04-04**（九套内置模板 + 自定义模板复制/编辑/保存/删除、版本化）—— 待启动。
