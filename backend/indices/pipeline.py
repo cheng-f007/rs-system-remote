@@ -19,19 +19,27 @@ from ..config import get_results_root, get_scene
 from . import normalize, preprocess, registry, sixs
 from .geom import bbox_of, mask_for_grid
 from .lst import run_lst
-from .ndvi_fvc import run_evi, run_fvc, run_ndvi, run_savi
+from .ndvi_fvc import run_fvc, run_ndvi, run_savi
+from .new_indices import (run_awei, run_evi2, run_evi_variant, run_ibi_asi,
+                          run_ibi_variant, run_mndwi, run_ndbsi, run_ndmi,
+                          run_ndre, run_ndwi_variant, run_msavi2, run_wet)
 from .rsei import run_rsei
 from .tvdi import run_tvdi
-from .urban import run_ibi, run_ndbi, run_utfvi
+from .urban import run_ndbi, run_utfvi
 from .utils import (align_to_grid, build_cloud_mask, dilate, downsample_rgb,
                     read_band_grid, read_profile, results_base, s2_boa_offset,
                     save_png, stats)
-from .water_soil import run_bsi, run_ndwi
+from .water_soil import run_bsi
 
-RUNNERS = {"NDVI": run_ndvi, "FVC": run_fvc, "SAVI": run_savi, "EVI": run_evi,
-           "NDWI": run_ndwi, "BSI": run_bsi, "LST": run_lst,
-           "TVDI": run_tvdi, "RSEI": run_rsei,
-           "NDBI": run_ndbi, "IBI": run_ibi, "UTFVI": run_utfvi}
+RUNNERS = {"NDVI": run_ndvi, "FVC": run_fvc, "SAVI": run_savi,
+           "EVI": run_evi_variant, "NDWI": run_ndwi_variant, "BSI": run_bsi,
+           "LST": run_lst, "TVDI": run_tvdi, "RSEI": run_rsei,
+           "NDBI": run_ndbi, "IBI": run_ibi_variant, "UTFVI": run_utfvi,
+           # V1.4 六新指数
+           "NDMI": run_ndmi, "MSAVI2": run_msavi2, "NDRE": run_ndre,
+           "AWEI": run_awei, "NDBSI": run_ndbsi, "WET": run_wet,
+           # 公式变体独立入口（同批并算互不覆盖）
+           "EVI2": run_evi2, "MNDWI": run_mndwi, "IBI_ASI": run_ibi_asi}
 
 THERMAL_REQUIRED = {"LST", "TVDI", "UTFVI"}
 
@@ -517,13 +525,23 @@ def _annotate(info: dict, ctx: SceneCtx) -> dict:
     info["preprocess"] = ctx.pp_summary()
     if ctx.max_px:
         info["max_px"] = ctx.max_px
-        # 降采样触发时明确标注估算口径，避免面积/统计被误读为原分辨率
+    # RS-13：用实测输入/输出网格判定是否真的降采样（配置上限不等于实际缩放）
+    prof = ctx.profile or {}
+    sw, sh = prof.get("_src_width"), prof.get("_src_height")
+    ow, oh = prof.get("width"), prof.get("height")
+    if sw and sh and ow and oh and (sw != ow or sh != oh):
+        info["downsampled"] = True
+        info["downsample_from"] = [int(sw), int(sh)]
+        info["downsample_to"] = [int(ow), int(oh)]
+        info["downsample_scale"] = round(float(sw) / float(ow), 4)
         q = info.setdefault("quality", {"level": "ok", "warnings": []})
-        msg = ("本次按最大像元数降采样计算（max_px=%s），面积与统计为重采样估算值"
-               % ctx.max_px)
+        msg = (f"本次实测降采样 {sw}×{sh} → {ow}×{oh}"
+               f"（约 {info['downsample_scale']}×），面积与统计为重采样估算值")
         if msg not in q["warnings"]:
             q["warnings"].append(msg)
             q["level"] = "warn"
+    else:
+        info["downsampled"] = False
     if ctx.clip and ctx.inside is not None:
         px = info.get("pixel_area_km2") or 0
         info["clip"] = {
@@ -610,7 +628,17 @@ def compute_array(scene_id: str, index: str, bbox=None,
     prof = dict(ctx.profile)
     prof["_total_px"] = ctx.total_px
     prof["_cloud_pct"] = ctx.mask_pct
-    prof["_downsampled"] = bool(ctx.max_px and ctx.total_px is None)
+    # RS-13：用实测输入/输出网格判定降采样，而非仅看配置上限。
+    # 配置 max_px 但未真正放大/缩小时不得标记；真实缩放时记录前后尺寸与倍率。
+    sw, sh = prof.get("_src_width"), prof.get("_src_height")
+    ow, oh = prof.get("width"), prof.get("height")
+    if sw and sh and ow and oh and (sw != ow or sh != oh):
+        prof["_downsampled"] = True
+        prof["_downsample_from"] = [int(sw), int(sh)]
+        prof["_downsample_to"] = [int(ow), int(oh)]
+        prof["_downsample_scale"] = round(float(sw) / float(ow), 4)
+    else:
+        prof["_downsampled"] = False
     return info.pop("arr"), prof
 
 

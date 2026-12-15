@@ -2855,12 +2855,22 @@ $("#btn-series").addEventListener("click", async () => {
     const d = await active;
     if (!Array.isArray(d)) throw new Error("服务端返回格式异常");
     const ok = d.filter((x) => x.stats && !x.error);
+    // RS-06：归一化说明一律从执行结果生成，不按请求参数推断。
+    // 后端可能因参考景加载失败/拟合失败回退（item.norm.applied=false 或缺失），
+    // 也可能因 LST 跳过（item.norm_note）——请求了不等于实际执行了。
+    const requestedNorm = norm !== "none";
+    const appliedCount = ok.filter((x) => x.norm && x.norm.applied).length;
+    const skippedCount = ok.filter((x) => x.norm_note).length;
+    let normStatus = "";
+    if (!requestedNorm) normStatus = "";
+    else if (appliedCount > 0) normStatus = ` · 实际归一化 ${appliedCount}/${ok.length} 景`;
+    else if (skippedCount > 0) normStatus = " · 归一化已跳过（LST 不参与反射率归一化）";
+    else normStatus = " · 归一化请求未生效（参考景或拟合失败，按原值统计）";
     st.textContent = `完成：${ok.length} 景有效` + (d.length > ok.length ? `，${d.length - ok.length} 景失败` : "")
-      + (norm !== "none" ? " · 已相对辐射归一化" : "")
-      + (clip ? " · 已按边界裁剪" : "");
+      + normStatus + (clip ? " · 已按边界裁剪" : "");
     const idxName = $("#series-index").value;
     const an = analyzeSeries(ok);
-    const normalized = norm !== "none" && idxName !== "LST";
+    const normalized = appliedCount > 0;
     drawSeriesChart(ok, idxName, normalized, an);
     $("#series-analysis").innerHTML =
       seriesConclusionHtml(an, idxName, ok, normalized)
@@ -4984,13 +4994,20 @@ async function initDashboard() {
     setText("#kpi-history-sub", `下载 ${stats.download || 0} / 处理 ${stats.process || 0}`);
     setText("#kpi-running", String(running));
     setText("#kpi-running-sub", schedList.length ? `定时任务 ${schedList.length}` : "实时队列");
-    const today = new Date().toISOString().slice(0, 10);
-    const todayCount = items.filter((e) => String(e.created_at || "").slice(0, 10) === today).length;
+    // RS-12：今日新增按业务时区（后端 UTC+8），不再用 UTC 日期
+    const todayCount = dash.kpi ? Number(kpi.today_count || 0)
+      : items.filter((e) => String(e.created_at || "").slice(0, 10)
+          === new Date().toISOString().slice(0, 10)).length;
     setText("#kpi-today", String(todayCount));
-    const done = total - Number(stats.failed || 0) - Number(stats.running || 0);
-    const successRate = total > 0 ? Math.max(0, Math.min(100, (done / total) * 100)) : 0;
+    // RS-12：优先使用后端统一口径的看板统计（终态分母 + 业务时区）。
+    // 取消/中断不计成功；旧算法 done/total 会把取消算进分母且时区用 UTC。
+    const dash = hist.dashboard || {};
+    const kpi = dash.kpi || {};
+    const successRate = dash.kpi ? Number(kpi.success_rate || 0)
+      : (total > 0 ? Math.max(0, Math.min(100,
+          ((total - Number(stats.failed || 0) - Number(stats.running || 0)) / total) * 100)) : 0);
     setText("#kpi-success", successRate.toFixed(0) + "%");
-    setText("#kpi-success-sub", `失败 ${stats.failed || 0} · 累计 ${fmtBytes(stats.bytes || 0)}`);
+    setText("#kpi-success-sub", `失败 ${Number(kpi.counts?.failed ?? stats.failed) || 0} · 累计 ${fmtBytes(stats.bytes || 0)}`);
 
     // 磁盘（下载根目录：/api/storage 的 free/total 在顶层，兼容 disk 子对象写法）
     const disk = (storage.disk || storage);

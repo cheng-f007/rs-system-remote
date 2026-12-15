@@ -236,3 +236,116 @@ def dump_change(scene_a: str, scene_b: str, bbox, clip, th: float = 0.03,
                     else "，NDVI 交叉验证不可用（缺波段/失败）")),
         "csv": csv_path,
     }
+
+
+# =====================================================================
+# V1.5 矿山业务扩展门面（M06 / M07 / M08）
+# ---------------------------------------------------------------------
+# 三大业务的实现在独立模块中，app.py / 前端接入时只需调用下列 v15_* 函数：
+#   - v15_zone_statistics / v15_export_zones   （M06 分区统计与导出）
+#   - v15_detect_changes / v15_review_patch / v15_export_patches（M07 变化图斑）
+#   - v15_reclamation / v15_series_state / v15_trend_data        （M08 复垦评价）
+# 这些函数接收「已算好的指数 ndarray + rasterio profile + 分区/地块定义」，
+# 与既有 tailings_series/bare_grade/dump_change 的 scene_id 驱动方式解耦，
+# 便于 app 层用 compute_array 统一取数后再分发，也便于合成栅格独立复算。
+# =====================================================================
+
+from .mine_stats import (  # noqa: E402
+    AREA_UNITS, FIELD_MAP, convert_area, diagnose_zones, export_zone_report,
+    filter_zones, geometry_area_m2, pixel_area_m2, relative_change,
+    coverage_delta_pct_points, rasterize_zone, raster_extent, stable_id,
+    summarize_zones, zonal_stats, array_stats, write_xlsx, read_xlsx,
+)
+from .mine_patches import (  # noqa: E402
+    CLAIM_DISCLAIMER, REVIEW_STATES, detect_changes, apply_review,
+    confirmed_area, export_patches,
+)
+from .mine_reclamation import (  # noqa: E402
+    M08_DISCLAIMER, SEVEN_KEYS, classify_series, compute_indicators,
+    trend_data, validate_parcel,
+)
+
+# 上述符号是对 V1.5 三大业务实现模块的公开再导出（供 app.py / 测试按 mining.* 调用），
+# 显式列入 __all__ 以表明其公共 API 身份（同时满足静态检查的「已使用」判定）。
+__all__ = [
+    "pixel_km2", "tailings_series", "bare_grade", "dump_change",
+    "AREA_UNITS", "FIELD_MAP", "convert_area", "diagnose_zones", "export_zone_report",
+    "filter_zones", "geometry_area_m2", "pixel_area_m2", "relative_change",
+    "coverage_delta_pct_points", "rasterize_zone", "raster_extent", "stable_id",
+    "summarize_zones", "zonal_stats", "array_stats", "write_xlsx", "read_xlsx",
+    "CLAIM_DISCLAIMER", "REVIEW_STATES", "detect_changes", "apply_review",
+    "confirmed_area", "export_patches",
+    "M08_DISCLAIMER", "SEVEN_KEYS", "classify_series", "compute_indicators",
+    "trend_data", "validate_parcel",
+    "build_profile", "V15_INTEGRATION",
+    "v15_zone_statistics", "v15_export_zones", "v15_detect_changes",
+    "v15_review_patch", "v15_export_patches", "v15_reclamation",
+    "v15_series_state", "v15_trend_data",
+]
+
+
+def build_profile(array, profile_like: dict) -> dict:
+    """由任意指数数组 + 来源 profile 构造本模块期望的 profile（统一形状口径）。"""
+    p = dict(profile_like)
+    p["height"], p["width"] = int(array.shape[0]), int(array.shape[1])
+    return p
+
+
+def v15_zone_statistics(arrays, profile, zones, **kwargs) -> dict:
+    """M06 分区统计门面。见 mine_stats.zonal_stats 的参数约定。"""
+    return zonal_stats(arrays, profile, zones, **kwargs)
+
+
+def v15_export_zones(report, zones, profile, out_dir, basename="zone_stats",
+                     formats=("xlsx", "csv", "shp", "gpkg")) -> dict:
+    """M06-04 导出门面。输出目录由调用方（app 层）决定，惯例是 results_root/mining。"""
+    return export_zone_report(report, zones, profile, out_dir, basename, formats)
+
+
+def v15_detect_changes(before, after, profile, **kwargs) -> dict:
+    """M07 六类图斑提取门面。"""
+    return detect_changes(before, after, profile, **kwargs)
+
+
+def v15_review_patch(patches, patch_id, action, **kwargs) -> list[dict]:
+    """M07-04 复核门面（四态：pending/confirmed/rejected/field_check）。"""
+    return apply_review(patches, patch_id, action, **kwargs)
+
+
+def v15_export_patches(patches, profile, out_dir, basename="change_patches",
+                       formats=("gpkg", "shp", "csv")) -> dict:
+    """M07-03 图斑导出门面。"""
+    return export_patches(patches, profile, out_dir, basename, formats)
+
+
+def v15_reclamation(parcel, profile, config=None) -> dict:
+    """M08 复垦评价门面（七项指标）。"""
+    return compute_indicators(parcel, profile, config)
+
+
+def v15_series_state(values, dates=None, **kwargs) -> dict:
+    """M08-04 序列状态门面。"""
+    return classify_series(values, dates, **kwargs)
+
+
+def v15_trend_data(report, parcel=None, **kwargs) -> dict:
+    """M08-03 图表数据门面。"""
+    return trend_data(report, parcel, **kwargs)
+
+
+# 接入点清单：主代理在 app.py 增加路由时按此表映射，避免改到实现模块内部。
+V15_INTEGRATION = {
+    "M06": {"statistics": "mining.v15_zone_statistics",
+            "export": "mining.v15_export_zones",
+            "suggested_routes": ["/api/mining/v15/zonal-stats", "/api/mining/v15/zones/export"]},
+    "M07": {"detect": "mining.v15_detect_changes",
+            "review": "mining.v15_review_patch",
+            "export": "mining.v15_export_patches",
+            "suggested_routes": ["/api/mining/v15/patches/detect", "/api/mining/v15/patches/review",
+                                 "/api/mining/v15/patches/export"]},
+    "M08": {"evaluate": "mining.v15_reclamation",
+            "series_state": "mining.v15_series_state",
+            "trend": "mining.v15_trend_data",
+            "suggested_routes": ["/api/mining/v15/reclamation/evaluate",
+                                 "/api/mining/v15/reclamation/series"]},
+}

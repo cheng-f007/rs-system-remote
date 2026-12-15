@@ -24,6 +24,7 @@ import os
 
 import numpy as np
 
+from .quality import common_valid_area
 from .utils import (align_to_grid, build_cloud_mask, read_band_grid,
                     s2_boa_offset, scale_reflectance)
 
@@ -301,3 +302,110 @@ def fit_pair(scene_a: dict, scene_b: dict, bbox=None, method: str = "pif",
     """一次性配对：以 A 为参考，估计 B 的归一化系数"""
     return fit_against(load_ref(scene_a, bbox, fit_px), scene_b, bbox,
                        method, fit_px)
+
+
+# =====================================================================
+# V1.4 / M05-03 跨传感器归一化：数据级别阻断、热红外跳过、共同有效区
+# =====================================================================
+# LST 是物理量、TVDI/UTFVI 由热红外导出：反射率线性归一化对它们无意义
+REFLECTIVE_NORM_SKIP = frozenset({"LST", "TVDI", "UTFVI", "ST"})
+# 仅用热红外波段的指数（差值无需反射率归一化）
+THERMAL_ONLY = frozenset({"LST", "TVDI", "UTFVI"})
+
+
+def skip_reflective_norm(index: str) -> bool:
+    """热红外类指数跳过反射率归一化（LST 不做增益/偏移拉齐）"""
+    return str(index).upper() in REFLECTIVE_NORM_SKIP
+
+
+def data_level(scene: dict) -> str:
+    """产品级别：优先显式 level，否则沿用 preprocess.detect_level 口径"""
+    lvl = str(scene.get("level") or scene.get("product_level") or "").strip().upper()
+    if lvl:
+        return "L1" if lvl.startswith("L1") else "L2"
+    from .preprocess import detect_level       # 惰性导入：避免模块级循环依赖
+    return detect_level(scene)
+
+
+def check_level_compat(scene_a: dict, scene_b: dict,
+                       allow_mixed: bool = False) -> dict:
+    """TOA(L1) 与 BOA(L2) 未统一时阻断差值；返回可序列化判定。"""
+    la, lb = data_level(scene_a), data_level(scene_b)
+    ok = la == lb or bool(allow_mixed)
+    reason = ("" if ok else
+              f"数据级别不一致：{la}(TOA/BOA) vs {lb}(TOA/BOA)；"
+              "禁止直接相减，请先统一大气校正级别或显式授权")
+    return {"ok": ok, "level_a": la, "level_b": lb, "reason": reason,
+            "allow_mixed": bool(allow_mixed)}
+
+
+def hist_match_line(u: np.ndarray, v: np.ndarray):
+    """分位数直方图匹配（2/50/98 三点定线），PIF 之外的已有方法公开入口。"""
+    return _quantile_line(u, v)
+
+
+def _scene_valid_mask(scene: dict, bbox, fit_px: int):
+    """由 SCL/QA 生成有效掩膜（True=有效）；无掩膜波段时返回全 True。"""
+    bands = _bands(scene)
+    key = "qa" if scene.get("source") == "landsat" else "scl"
+    path = bands.get(key)
+    if not path:
+        return None
+    try:
+        raw, _ = read_band_grid(path, bbox, raw=True, max_px=fit_px)
+        bad = build_cloud_mask(scene.get("source", "sentinel"), raw, "cloud")
+        return ~np.asarray(bad, bool)
+    except Exception:
+        return None
+
+
+def common_validity(scene_a: dict, scene_b: dict, bbox=None,
+                    fit_px: int = FIT_PX, min_coverage_pct: float = 0.0):
+    """跨期共同有效区：两景云掩膜交集，形状不一致时明确阻断而非硬比。"""
+    ma = _scene_valid_mask(scene_a, bbox, fit_px)
+    mb = _scene_valid_mask(scene_b, bbox, fit_px)
+    if ma is None or mb is None:
+        return None       # 缺少掩膜波段：由调用方质量报告记 WARN
+    if ma.shape != mb.shape:
+        return {"block_reason": f"两期掩膜网格不一致 {ma.shape} vs {mb.shape}",
+                "a_valid_pct": round(float(ma.mean()) * 100, 2),
+                "b_valid_pct": round(float(mb.mean()) * 100, 2),
+                "comparable_pct": 0.0, "non_comparable_pct": 100.0}
+    cv = common_valid_area(ma, mb, min_coverage_pct)
+    return cv.summary()
+
+
+def fit_pair_guarded(scene_a: dict, scene_b: dict, bbox=None,
+                     method: str = "pif", fit_px: int = FIT_PX,
+                     index: str | None = None, allow_mixed: bool = False,
+                     min_coverage_pct: float = 0.0) -> dict:
+    """带阻断判定的归一化入口（供 pipeline.diff_pair 接入，M05-03）。
+
+    返回 {"applied", "mode", "blocked", "reason", "skipped_reason",
+          "common_validity", ...fit_pair 字段}；任何失败都给出明确原因，
+    不静默按原值相减。
+    """
+    out = {"mode": str(method or "pif").lower(), "applied": False,
+           "blocked": False, "reason": "", "common_validity": None,
+           "bands": {}, "skipped": [], "note": ""}
+    if index and skip_reflective_norm(index):
+        out.update({"skipped_reason": "thermal",
+                    "reason": (f"{str(index).upper()} 仅依赖热红外/相对热岛，"
+                               "反射率归一化不适用，已跳过"),
+                    "note": "LST/TVDI/UTFVI 跳过反射率归一化"})
+        return out
+    lvl = check_level_compat(scene_a, scene_b, allow_mixed)
+    out["data_level"] = lvl
+    if not lvl["ok"]:
+        out.update({"blocked": True, "reason": lvl["reason"],
+                    "note": "TOA 与 BOA 未统一，禁止差值"})
+        return out
+    cv = common_validity(scene_a, scene_b, bbox, fit_px, min_coverage_pct)
+    out["common_validity"] = cv
+    if cv and cv.get("block_reason"):
+        out.update({"blocked": True, "reason": cv["block_reason"],
+                    "note": "共同有效区不足，跨期差值不可发布"})
+        return out
+    fitted = fit_pair(scene_a, scene_b, bbox, method, fit_px)
+    fitted.update({"blocked": False, "common_validity": cv, "data_level": lvl})
+    return fitted

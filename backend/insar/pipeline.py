@@ -15,6 +15,16 @@ MAX_SIDE_DEFAULT = 2048      # SLC 读入后的最大边长（复均值多视）
 ML_TARGET = 560              # 多视后目标边长（解缠与出图的舒适尺寸）
 COH_MIN_DISP = 0.35          # 形变统计只统计相干性高于此值的像元
 
+# RS-15：每张预览图的物理单位/色环含义，随成果写出并进入 report.json。
+PREVIEW_UNITS = {
+    "phase_preview.png": "缠绕干涉相位 [rad]，HSV 色环一圈 = 2π rad",
+    "unwrapped_preview.png": "解缠相位 [rad]，独立图件；HSV 色环每圈 = 2π rad（非四图拼版子图）",
+    "coherence_preview.png": "相干性 [无量纲 0–1]，灰度",
+    "displacement_preview.png": "LOS 向形变 [mm]，蓝=沉降 红=抬升",
+    "vertical_displacement_preview.png": "垂直向形变 [mm]，d_los/cos(入射角) 几何近似",
+    "amplitude_preview.png": "后向散射幅度 [相对 DN，未做辐射定标]",
+}
+
 
 # ---------------- 相位 HSV 循环配色 ----------------
 def _hsv_phase_rgb(phase: np.ndarray) -> np.ndarray:
@@ -354,6 +364,9 @@ def run_pair(master_id: str, slave_id: str, opts: dict | None = None,
     _save_arr(disp_vert_mm, out_dir, "vertical_displacement_mm.tif", profile)
     save_png(downsample_rgb(_hsv_phase_rgb(filt), 1200),
              os.path.join(out_dir, "phase_preview.png"))
+    # RS-15：解缠相位独立预览（此前只有 GeoTIFF，PNG 只在四图拼版里出现）。
+    save_png(downsample_rgb(_hsv_phase_rgb(unw), 1200),
+             os.path.join(out_dir, "unwrapped_preview.png"))
     save_png(downsample_rgb(_gray_rgb(coh, 0, 1), 1200),
              os.path.join(out_dir, "coherence_preview.png"))
     save_png(downsample_rgb(_diverge_rgb(disp_dt_mm), 1200),
@@ -362,6 +375,8 @@ def run_pair(master_id: str, slave_id: str, opts: dict | None = None,
              os.path.join(out_dir, "vertical_displacement_preview.png"))
     save_png(downsample_rgb(_gray_rgb(np.abs(ml_m) ** 0.25), 1200),
              os.path.join(out_dir, "amplitude_preview.png"))
+    with open(os.path.join(out_dir, "preview_units.json"), "w", encoding="utf-8") as f:
+        json.dump(PREVIEW_UNITS, f, ensure_ascii=False, indent=2)
 
     notes = [
         "符号约定：LOS 形变 = λ/(4π)·φ_解缠（φ = φ_主 − φ_从），"
@@ -373,6 +388,13 @@ def run_pair(master_id: str, slave_id: str, opts: dict | None = None,
         "分量仍可能被部分吸收，解读此类信号请交叉核对未去趋势结果或引入外部轨道/DEM",
         "解缠采用最小二乘法，对残差点平滑过渡；生产级精度建议 SNAPHU 精解缠",
     ]
+    notes.append(
+        "图件口径（RS-15）：四类核心图件一一配对——干涉相位 "
+        "phase_filtered.tif / phase_preview.png [rad]、相干性 coherence.tif / "
+        "coherence_preview.png [无量纲]、解缠相位 phase_unwrapped.tif / "
+        "unwrapped_preview.png [rad，独立图件而非拼版子图]、LOS 形变 "
+        "los_displacement_mm.tif / displacement_preview.png [mm]；"
+        "另保留垂直向形变(mm)与振幅(相对 DN)附加图件，单位与色环详见 preview_units.json。")
     if is_bist:
         notes.append("本对为 LT-1 双星伴飞（BIST）短基线对：空间去相关与地形相位更弱，"
                      "建议优先用于形变判读；本链路仍未扣地形相位，仅做快视级解释")
@@ -426,14 +448,35 @@ def run_pair(master_id: str, slave_id: str, opts: dict | None = None,
         "temporal_baseline": {"days": days, "unit": "day",
                               "master": master_scene.get("date"),
                               "slave": slave_scene.get("date")},
+        "pair_priority": pair_priority(days),
         "outputs": {"dir": out_dir,
                     "phase": "phase_filtered.tif",
                     "unwrapped": "phase_unwrapped.tif",
                     "coherence": "coherence.tif",
                     "displacement": "los_displacement_mm.tif",
                     "vertical_displacement": "vertical_displacement_mm.tif",
-                    "previews": ["phase_preview.png", "coherence_preview.png",
-                                 "displacement_preview.png",
+                    "unwrapped_preview": "unwrapped_preview.png",
+                    "preview_units": "preview_units.json",
+                    "units": dict(PREVIEW_UNITS),
+                    "paired_outputs": [
+                        {"kind": "filtered_phase", "tif": "phase_filtered.tif",
+                         "png": "phase_preview.png", "unit": "rad"},
+                        {"kind": "coherence", "tif": "coherence.tif",
+                         "png": "coherence_preview.png", "unit": "无量纲"},
+                        {"kind": "unwrapped_phase", "tif": "phase_unwrapped.tif",
+                         "png": "unwrapped_preview.png", "unit": "rad"},
+                        {"kind": "los_displacement", "tif": "los_displacement_mm.tif",
+                         "png": "displacement_preview.png", "unit": "mm"},
+                    ],
+                    "extra_outputs": [
+                        {"kind": "vertical_displacement",
+                         "tif": "vertical_displacement_mm.tif",
+                         "png": "vertical_displacement_preview.png", "unit": "mm"},
+                        {"kind": "amplitude", "png": "amplitude_preview.png",
+                         "unit": "相对 DN"},
+                    ],
+                    "previews": ["phase_preview.png", "unwrapped_preview.png",
+                                 "coherence_preview.png", "displacement_preview.png",
                                  "vertical_displacement_preview.png",
                                  "amplitude_preview.png"]},
         "notes": notes,
@@ -481,6 +524,29 @@ def _date_diff(d1, d2) -> int | None:
         return None
 
 
+# ---------------- RS-15 干涉对日期差优先级口径 ----------------
+# 同日(0) > 相邻(1) > 2 天 > 3 天 > 更长基线；rank 越小越优先。
+PAIR_PRIORITY_LABELS = {
+    0: "同日（date diff=0，时间基线最优，几乎无时间失相干）",
+    1: "相邻日期（date diff=1，次优）",
+    2: "间隔 2 天（date diff=2）",
+    3: "间隔 3 天（date diff=3）",
+}
+
+
+def pair_priority(days: int | None) -> dict:
+    """把日期差映射为 tier / 中文标签 / 排序 rank（0/1/2/3 单独标注）。"""
+    if days is None:
+        return {"days": None, "tier": "unknown",
+                "label": "日期缺失，无法判定时间基线优先级", "rank": 999}
+    d = abs(int(days))
+    if d in PAIR_PRIORITY_LABELS:
+        tier = {0: "same_day", 1: "adjacent_day", 2: "short_2d", 3: "short_3d"}[d]
+        return {"days": d, "tier": tier, "label": PAIR_PRIORITY_LABELS[d], "rank": d}
+    return {"days": d, "tier": "long_baseline",
+            "label": f"长基线（date diff={d}）", "rank": d}
+
+
 def list_sar_scenes() -> list:
     """所有 SAR 场景（含元数据与可干涉性标记）"""
     from ..config import load_scenes
@@ -518,10 +584,15 @@ def suggest_pairs(limit: int = 50) -> list:
                 continue
             bist = (a.get("mode") == "BIST" and b.get("mode") == "BIST"
                     and a.get("satellite") != b.get("satellite") and days <= 2)
+            prio = pair_priority(days)
             pairs.append({
                 "master": a, "slave": b, "days": days,
                 "bistatic": bool(bist),
-                "score": (0 if bist else days) + (0 if a.get("beam") == b.get("beam") else 30),
+                # RS-15：先区分同日/相邻/2~3天/长基线，再比波束一致性；BIST 仍置顶。
+                "tier": prio["tier"], "priority_label": prio["label"],
+                "priority_rank": prio["rank"],
+                "score": ((0 if bist else 1) * 1000 + prio["rank"] * 10
+                          + (0 if a.get("beam") == b.get("beam") else 5)),
             })
-    pairs.sort(key=lambda p: p["score"])
+    pairs.sort(key=lambda p: (p["score"], p["days"]))
     return pairs[:limit]

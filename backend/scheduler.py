@@ -28,6 +28,12 @@ logger = logging.getLogger("rs-system.scheduler")
 SCHED_FILE = os.path.join(DATA_DIR, "schedules.json")
 _lock = threading.Lock()
 _started = False
+# RS-08：可中断的调度等待。重新启用任务时 wake() 立即唤醒循环，
+# 避免固定 sleep(60) 导致「30 秒内执行」实际延迟可达 90 秒。
+_wake_event = threading.Event()
+# 启用/触发时间记录（供验收核对 30 秒口径：从 enable 事件起计时）
+_trigger_log: list[dict] = []
+_TRIGGER_LOG_MAX = 500
 
 
 def load_schedules() -> list:
@@ -101,11 +107,38 @@ def update_schedule(sid: str, patch: dict) -> dict | None:
                     if k in patch and patch[k] is not None:
                         it[k] = patch[k]
                 if patch.get("enabled") is True:
-                    # 重新启用后 30 秒内执行一次，便于用户立即看到效果
-                    it["next_run"] = time.time() + 30
+                    # RS-08：重新启用后立即设为可执行并唤醒调度器。
+                    # next_run=now 使其在下一次循环中立即到期；wake() 打断 sleep(60)，
+                    # 保证从 enable 事件起 30 秒内实际启动（而非最坏 90 秒）。
+                    now = time.time()
+                    it["next_run"] = now
+                    it["enable_requested_at"] = now
+                    _record_trigger("enable", sid, it.get("name"), now)
+                    save_schedules(items)
+                    wake()   # 必须唤醒，否则仍要等最多 60 秒轮询
+                    return it
                 save_schedules(items)
                 return it
     return None
+
+
+def _record_trigger(event: str, sid: str, name: str | None, ts: float) -> None:
+    """记录启用/入队/启动时间，供 30 秒口径验收核对（内存环形缓冲）。"""
+    _trigger_log.append({"event": event, "sid": sid, "name": name, "ts": ts,
+                         "iso": datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M:%S.%f")})
+    if len(_trigger_log) > _TRIGGER_LOG_MAX:
+        del _trigger_log[:len(_trigger_log) - _TRIGGER_LOG_MAX]
+
+
+def trigger_log() -> list[dict]:
+    """返回触发时间记录副本（测试/验收用）。"""
+    with _lock:
+        return [dict(x) for x in _trigger_log]
+
+
+def wake() -> None:
+    """唤醒调度循环立即检查到期任务（RS-08）。"""
+    _wake_event.set()
 
 
 def delete_schedule(sid: str) -> bool:
@@ -372,6 +405,8 @@ def resume_chains() -> None:
 
 def _run_due(item: dict) -> None:
     """执行单个到期任务并回写状态（跑在 tasks 有界线程池中，不阻塞调度循环）"""
+    # RS-08：记录实际启动时间，与 enable/enqueue 三段对照，验证 30 秒口径
+    _record_trigger("start", item.get("id"), item.get("name"), time.time())
     summary = ""
     try:
         summary = _run_schedule(item)
@@ -408,10 +443,15 @@ def _loop():
                             it["next_run"] = now + guard * 3600
                     save_schedules(items)
                 for item in due:
+                    # RS-08：记录入队时间（enable → enqueue → start 三段可核对）
+                    enqueue_ts = time.time()
+                    _record_trigger("enqueue", item.get("id"), item.get("name"), enqueue_ts)
                     submit(_run_due, item)
         except Exception:
             logger.exception("调度循环异常")
-        time.sleep(60)
+        # RS-08：Event.wait 可被 wake() 立即打断；无唤醒时退化为 60 秒轮询
+        _wake_event.wait(60)
+        _wake_event.clear()
 
 
 def start():

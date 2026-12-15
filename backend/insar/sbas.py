@@ -338,10 +338,13 @@ def run_sbas(scene_ids: list, opts: dict | None = None, update=None) -> dict:
         coh = _mask_invalid(coh, valid)
         phases.append(unw)
         weights.append(np.nan_to_num(coh, nan=0.0))
+        prio = pipeline.pair_priority(p["days"])
         pair_meta.append({
             "a": p["a"], "b": p["b"],
             "master_date": a.get("date"), "slave_date": b.get("date"),
             "days": p["days"], "bperp": p["bperp"],
+            "tier": prio["tier"], "priority_label": prio["label"],
+            "priority_rank": prio["rank"],
             "coh_mean": round(float(np.nanmean(coh)), 3),
             "residual_px": round(float(ph["resid"]), 3),
         })
@@ -450,6 +453,10 @@ def run_sbas(scene_ids: list, opts: dict | None = None, update=None) -> dict:
             "pairs": pair_meta,
             "removed": removed,
             "closure_rms_threshold": closure_thr,
+            # RS-15：同日(diff=0)在候选推荐中优先级最高；SBAS 网络排除 diff=0，
+            # 因为同日期两景在设计矩阵中列相同、零时间基线不能提供独立形变约束。
+            "priority_rule": "推荐序列：同日(0) > 相邻(1) > 2 天 > 3 天 > 长基线；"
+                             "SBAS 网络建模排除 diff=0（无独立时间基线约束）",
         },
         "dates": [s.get("date") for s in scenes],
         "reference_date_index": ref_idx,

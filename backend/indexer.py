@@ -12,6 +12,12 @@ PATTERNS = [
     (re.compile(r"_B02(?:_10m)?\.jp2$", re.I), "blue"),
     (re.compile(r"_B03(?:_10m)?\.jp2$", re.I), "green"),
     (re.compile(r"_B04(?:_10m)?\.jp2$", re.I), "red"),
+    # NDRE 红边：B05(20m) -> 逻辑波段 re；B8A 窄近红外(20m) -> 逻辑波段 nir2。
+    # B8A 绝不能占用逻辑波段 nir：L1C 平铺目录下 B8A 与 B08 同为无后缀，
+    # _band_score 同样给 2 分，胜者由 os.walk 顺序决定，会让 NDVI 等指数
+    # 在不同运行间随机换波段。nir2 独立命名，NDRE 优先取用、缺失再回退 nir。
+    (re.compile(r"_B05(?:_20m)?\.jp2$", re.I), "re"),
+    (re.compile(r"_B8A(?:_20m)?\.jp2$", re.I), "nir2"),
     (re.compile(r"_B08(?:_10m)?\.jp2$", re.I), "nir"),
     (re.compile(r"_B11(?:_20m)?\.jp2$", re.I), "swir1"),
     (re.compile(r"_B12(?:_20m)?\.jp2$", re.I), "swir2"),
@@ -20,6 +26,9 @@ PATTERNS = [
     (re.compile(r"_B02(?:_10m)?\.tiff?$", re.I), "blue"),
     (re.compile(r"_B03(?:_10m)?\.tiff?$", re.I), "green"),
     (re.compile(r"_B04(?:_10m)?\.tiff?$", re.I), "red"),
+    # NDRE 红边 B05 / B8A（GeoTIFF 转换后同名，置于 B08 前避免 B8A 被 B08 规则吃掉）
+    (re.compile(r"_B05(?:_20m)?\.tiff?$", re.I), "re"),
+    (re.compile(r"_B8A(?:_20m)?\.tiff?$", re.I), "nir2"),
     (re.compile(r"_B08(?:_10m)?\.tiff?$", re.I), "nir"),
     (re.compile(r"_B11(?:_20m)?\.tiff?$", re.I), "swir1"),
     (re.compile(r"_B12(?:_20m)?\.tiff?$", re.I), "swir2"),
@@ -59,11 +68,13 @@ PATTERNS = [
 
 # 用 (?<![A-Za-z0-9]) / (?![A-Za-z0-9]) 代替 \b：下划线属于 \w，
 # 会导致 `T032249_B04.jp2` 中 B04 前的 \b 不成立而漏匹配（L1C 场景即此因失败）。
-GENERIC_RE = re.compile(r".*(?<![A-Za-z0-9])(B0?2|B0?3|B0?4|B0?8|B11|B12|blue|green|red|nir|NIR|swir1|swir2|st|thermal)(?![A-Za-z0-9]).*\.(tif|tiff|jp2)$", re.I)
+GENERIC_RE = re.compile(r".*(?<![A-Za-z0-9])(B05|B8A|B0?2|B0?3|B0?4|B0?8|B11|B12|blue|green|red|nir|NIR|swir1|swir2|st|thermal)(?![A-Za-z0-9]).*\.(tif|tiff|jp2)$", re.I)
 GENERIC_MAP = {
     "b02": "blue", "b2": "blue", "blue": "blue",
     "b03": "green", "b3": "green", "green": "green",
     "b04": "red", "b4": "red", "red": "red",
+    "b05": "re",                      # S2 红边（NDRE）；Landsat B5=nir 由专用规则先行匹配
+    "b8a": "nir2",                    # S2 窄近红外独立逻辑波段，禁止占用 nir
     "b08": "nir", "b8": "nir", "nir": "nir",
     "b11": "swir1", "swir1": "swir1",
     "b12": "swir2", "swir2": "swir2",
@@ -104,8 +115,8 @@ def _band_score(band: str, path: str) -> int:
         if "_r60m" in p or "_60m." in fn or "r20m" in p:
             return 1
         return 2  # L1C 根目录平铺（无后缀）
-    # 期望 20m 的波段
-    if band in ("swir1", "swir2", "scl"):
+    # 期望 20m 的波段（含红边 re=B05、窄近红外 nir2=B8A）
+    if band in ("swir1", "swir2", "scl", "re", "nir2"):
         if "/r20m/" in p or "_20m." in fn:
             return 3
         if "r60m" in p or "_60m." in fn:

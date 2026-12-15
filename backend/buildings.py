@@ -29,6 +29,7 @@ SHP 保留源影像坐标系（保证能在 ArcGIS/QGIS 里和原图套合），
 """
 from __future__ import annotations
 
+import importlib
 import json
 import math
 import os
@@ -167,6 +168,95 @@ def _spectral_layers(ctx) -> tuple[np.ndarray, np.ndarray]:
     return ndvi.astype(np.float32), bright.astype(np.float32)
 
 
+# ===================== RS-10 SAM 依赖诊断 =====================
+# 权重文件名与 samgeo 的 checkpoint_dir 约定一致；vit_b 是默认且唯一随仓库验收的模型。
+SAM_WEIGHTS = {
+    "vit_b": "sam_vit_b_01ec64.pth",
+    "vit_l": "sam_vit_l_0b3195.pth",
+    "vit_h": "sam_vit_h_4b8939.pth",
+}
+_SAM_INSTALL_HINT = ('请执行：pip install "segment-geospatial[samgeo]"，'
+                     '安装完成后重启后端服务。')
+
+
+def _looks_like_dll_error(exc: BaseException) -> bool:
+    """Windows 上 DLL 失败既可能是 OSError 也可能是 ImportError，按文案兜底。"""
+    msg = str(exc).lower()
+    return ("dll load failed" in msg or "winerror 126" in msg
+            or "winerror 127" in msg or "winerror 193" in msg
+            or "cannot open shared object file" in msg)
+
+
+def _classify_sam_exception(exc: BaseException, stage: str = "依赖导入") -> tuple[str, str]:
+    """把异常分为 dll_load_failed / not_installed / runtime_error 并给可操作文案。"""
+    if _looks_like_dll_error(exc) or isinstance(exc, OSError):
+        return "dll_load_failed", (
+            "SAM 依赖的动态库加载失败（Windows 常见：缺 Visual C++ 2015-2022 运行库、"
+            "torch/CUDA 版本不匹配、PATH 未配置）。请安装 VC++ 运行库并核对 torch 与 "
+            "CUDA 版本后重启后端服务；其余遥感指数/ML 分析不受影响。")
+    if isinstance(exc, (ModuleNotFoundError, ImportError)):
+        missing = getattr(exc, "name", None) or ""
+        tail = f"（缺失模块：{missing}）" if missing else ""
+        return "not_installed", (
+            f"未安装 segment-geospatial（samgeo）或其依赖{tail}。{_SAM_INSTALL_HINT}"
+            "其余遥感指数/ML 分析不受影响。")
+    return "runtime_error", (
+        f"SAM {stage}发生运行时错误：{exc}。请检查输入影像、内存/显存占用，"
+        "或降低 points_per_side 后重试。")
+
+
+def diagnose_sam(model_type: str = "vit_b", *, importer=None, exists=None,
+                 probe=None) -> dict:
+    """SAM 可用性自检（纯函数式，importer/exists/probe 可注入 mock）。
+
+    - importer(name) 导入依赖，默认 importlib.import_module；
+    - exists(path) 判断权重是否存在，默认 os.path.isfile；
+    - probe() 可选的最小加载/推理自检，异常按 runtime_error/dll 分类。
+    本函数绝不执行 pip install 或下载权重。
+
+    返回 {available, reason, kind, detail}；kind ∈ ok/not_installed/
+    dll_load_failed/weight_missing/runtime_error。
+    """
+    importer = importer or (lambda name: importlib.import_module(name))
+    exists = exists or os.path.isfile
+    weight_name = SAM_WEIGHTS.get(str(model_type), SAM_WEIGHTS["vit_b"])
+    weight_path = os.path.join(MODEL_DIR, weight_name)
+    detail = {"model_type": model_type, "weight_path": weight_path, "stage": "import"}
+    try:
+        module = importer("samgeo")
+    except Exception as e:
+        kind, reason = _classify_sam_exception(e)
+        detail["exception"] = f"{type(e).__name__}: {e}"
+        return {"available": False, "reason": reason, "kind": kind, "detail": detail}
+    if module is None:
+        kind, reason = _classify_sam_exception(ModuleNotFoundError("samgeo"))
+        detail["exception"] = "importer 返回 None"
+        return {"available": False, "reason": reason, "kind": kind, "detail": detail}
+
+    detail["stage"] = "weight"
+    if not exists(weight_path):
+        reason = (
+            f"SAM 模型权重缺失：{weight_path}（{weight_name}，约 375MB）。"
+            "请将权重文件放到仓库根目录 models/ 下（该目录已在 .gitignore 中排除），"
+            "确认文件名完全一致后重启后端服务；其余分析模块不受影响。")
+        return {"available": False, "reason": reason, "kind": "weight_missing",
+                "detail": detail}
+
+    if probe is not None:
+        detail["stage"] = "probe"
+        try:
+            probe()
+        except Exception as e:
+            kind, reason = _classify_sam_exception(e, stage="模型加载/推理")
+            detail["exception"] = f"{type(e).__name__}: {e}"
+            return {"available": False, "reason": reason, "kind": kind, "detail": detail}
+
+    detail["stage"] = "ok"
+    return {"available": True,
+            "reason": f"SAM 依赖与权重就绪（model_type={model_type}）",
+            "kind": "ok", "detail": detail}
+
+
 # ===================== SAM 引擎 =====================
 def _sam_engine(model_type: str = "vit_b", points_per_side: int = 16, device: str = "cpu"):
     """SAM 自动掩膜生成器单例。
@@ -177,27 +267,34 @@ def _sam_engine(model_type: str = "vit_b", points_per_side: int = 16, device: st
     key = (model_type, int(points_per_side), device)
     if key in _SAM_CACHE:
         return _SAM_CACHE[key]
+    # RS-10：依赖/权重失败统一走 diagnose_sam，四类原因给不同可操作文案。
+    diag = diagnose_sam(model_type)
+    if not diag["available"]:
+        raise RuntimeError(diag["reason"])
     try:
         from samgeo import SamGeo
-    except Exception as e:  # pragma: no cover - 环境缺失时的兜底提示
-        raise RuntimeError(
-            "未安装 segment-geospatial，无法使用 SAM 建筑提取。"
-            "请执行：pip install \"segment-geospatial[samgeo]\"") from e
+    except Exception as e:  # pragma: no cover - 诊断通过后的竞态/运行期失败
+        _, reason = _classify_sam_exception(e)
+        raise RuntimeError(reason) from e
     os.makedirs(MODEL_DIR, exist_ok=True)
-    eng = SamGeo(
-        model_type=model_type,
-        automatic=True,
-        device=device,
-        checkpoint_dir=MODEL_DIR,
-        sam_kwargs={
-            "points_per_side": int(points_per_side),
-            "points_per_batch": 64,
-            "pred_iou_thresh": 0.86,
-            "stability_score_thresh": 0.90,
-            "crop_n_layers": 0,
-            "min_mask_region_area": 0,
-        },
-    )
+    try:
+        eng = SamGeo(
+            model_type=model_type,
+            automatic=True,
+            device=device,
+            checkpoint_dir=MODEL_DIR,
+            sam_kwargs={
+                "points_per_side": int(points_per_side),
+                "points_per_batch": 64,
+                "pred_iou_thresh": 0.86,
+                "stability_score_thresh": 0.90,
+                "crop_n_layers": 0,
+                "min_mask_region_area": 0,
+            },
+        )
+    except Exception as e:
+        _, reason = _classify_sam_exception(e, stage="模型加载")
+        raise RuntimeError(reason) from e
     _SAM_CACHE[key] = eng
     return eng
 
@@ -339,9 +436,12 @@ def _write_vector(items: list, crs, out_dir: str, stem: str = "buildings") -> di
     try:
         import geopandas as gpd
     except Exception as e:  # pragma: no cover
+        # RS-10：统一报错入口，顺带告知 SAM 侧真实状态，避免只报 geopandas 误导。
+        diag = diagnose_sam()
+        extra = "" if diag["available"] else f" 另：{diag['reason']}"
         raise RuntimeError(
-            "未安装 geopandas，无法写出 Shapefile。请执行："
-            "pip install \"segment-geospatial[samgeo]\"") from e
+            '未安装 geopandas，无法写出 Shapefile。请执行：'
+            'pip install "segment-geospatial[samgeo]"，安装后重启后端服务。' + extra) from e
 
     rows, gj = [], []
     tr4326 = None

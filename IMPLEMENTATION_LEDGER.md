@@ -1,0 +1,153 @@
+# RS-System 全功能开发进度台账
+
+| 项目 | 内容 |
+|---|---|
+| 依据 | 《WorkBuddy-矿山环境监测全功能开发任务书》RS-DEV-002 1.0 + 《RS-SRS-001 V1.1 评审稿》 |
+| 工作分支 | `feature/mine-monitoring-v12` |
+| 回退快照 | `903faf4648ad468516616215f9cfb69ceff06a7a`（分支创建点，`.git/snapshot-before-v12`）；文件副本 `.snapshot-v12/` |
+| 起始状态 | main 与远端一致，工作区干净，472 passed / 3 skipped |
+| 台账规则 | 每项填写"实现位置 / 变更版本 / 测试编号 / 实测结果 / 证据 / 状态"；状态取值：未开始 / 进行中 / 完成 / 受阻 / 跳过 |
+
+## 状态符号
+- ✅ 完成（有实现 + 测试 + 证据）
+- 🔄 进行中
+- ⛔ 受阻（写明原因与复测步骤）
+- ⬜ 未开始
+
+---
+
+## V1.2 批次 — 成果隔离、环境、历史与状态修正
+
+| 编号 | 任务摘要 | 状态 | 实现位置 | 测试/证据 |
+|---|---|---|---|---|
+| RS-01 | 重算按运行编号隔离写入，先临时目录后发布，历史绑定不可变清单 | ✅ | `history.py`:new_run_id/run_layout/begin_run/commit_run/abort_run/build_artifact_manifest/freeze_result_dir | `test_ledger_v12_rs01_isolation.py`（7 用例） |
+| RS-02 | 基础依赖含投影库；基础版/含模型版各一条安装测试；启动前验证导入 | ⬜ | 待定 | 待补 |
+| RS-03 | 批处理部分失败状态与计数、失败明细、按失败子项重试 | ✅ | `tasks.py`:batch_summary/failure_rows/retry_subitems；`history.py`:_digest_process/failures_csv | `test_ledger_v12_rs03_partial.py`（8 用例） |
+| RS-04 | 差值统计三态（可用/无有效像元/失败），零变化不得误报为失败 | ✅ | `history.py`:diff_stat_state | `test_ledger_v12_rs04_diffstate.py`（8 用例） |
+| RS-05 | 跨期输入校验前后端一致，同景/缺景拒绝，返回缺失列表 | ⬜ | 待定 | 待补 |
+| RS-06 | LST 归一化说明统一由执行结果生成，记录请求/实际方法与跳过原因 | ✅ | `frontend/app.js` 时序页：appliedCount/skippedCount 从 `norm.applied`/`norm_note` 推导 | `tests/test_rs06_norm_note_source.py`（3 用例）；状态区分已应用/已跳过/未生效三态 |
+| RS-07 | 历史产物清单完整分页、总字节、任务固化目录、超 400 条归档提示 | ✅ | `history.py`:build_artifact_manifest/paginate/manifest_page/archive_stats；`add(result_dir=)` | `test_ledger_v12_rs07_manifest.py`（7 用例） |
+| RS-16 | 数据库连接显式关闭、事务提交回滚、高频写入耗时记录 | ✅ | `task_store.py`:_managed/upsert_many/write_stats | `test_ledger_v12_rs16_dbsession.py`（6 用例） |
+| RS-17 | 首次启动不误报历史损坏；有效/损坏/缺失三类区分；测试改为可配置夹具 | ✅ | `history.py`:classify_load/_load_with_status/last_load_status | `test_ledger_v12_rs17_loadstates.py`（6 用例） |
+| M01-基础 | 项目与边界持久化基础（完整功能在 V1.3） | ⬜ | 待定 | 待补 |
+
+**V1.2 阶段验证**：旧成果可恢复、基础环境可启动、异常重算不影响历史。
+
+## V1.3 批次 — 项目管理、智能选景、按需下载与拼接
+
+| 编号 | 任务摘要 | 状态 | 实现位置 | 测试/证据 |
+|---|---|---|---|---|
+| M01-01 | 项目列表/创建/编辑/复制/归档/恢复/搜索/切换，编号冲突提示 | ✅ | `projects.py` + `app.py` `/api/projects*`（12 路由） | `test_app_routes_v15.py`（CRUD/冲突/搜索/复制/归档恢复） |
+| M01-02 | 四类边界（矿权/监测/缓冲/修复责任），SHP/ZIP/GeoJSON/KML 导入与绘制编辑 | ✅ | `projects.py`:add_boundary/parse_boundary_file + `/api/projects/{id}/boundaries[/import]` | `test_app_routes_v15.py`（四类校验、非法类型拒绝、测地面积） |
+| M01-03 | 分区类型与稳定区号、生效日期、版本；旧任务加载旧版 | ✅ | `projects.py`:add_zone/update_zone_boundary/get_zone_version/list_zone_versions + `/api/zones/*` | `test_app_routes_v15.py::test_zone_versioning_keeps_history`（v1 停用保留、?version=1 可取） |
+| M01-04 | 临时 AOI 保留，明确保存才持久化；删除/归档列明影响 | ✅ | `projects.py`:project_impact/delete_project + `/api/projects/{id}/impact` | `test_app_routes_v15.py::test_project_impact_before_delete`（删项目保留边界版本） |
+| M01-05 | 项目首页聚合待下载/进度/缺测/待复核/最近成果/历史批次 | ✅ | `projects.py`:project_summary + `/api/projects/{id}/summary` | `test_app_routes_v15.py::test_project_summary_aggregates` |
+| M02-01 | 检索保留 + 项目多边形/传感器/季相筛选、分页、重复合并 | ✅ | `selection.py`:dedup_products/paginate + `coverage.py` + `/api/selection/paginate` | `test_selection_v13.py` + `test_app_routes_v15.py` |
+| M02-02 | 两步质量判定：元数据初筛 + 真实矿界内质量波段复核 | ✅ | `selection.py`:prescreen/mine_boundary_quality + `/api/selection/prescreen` `/quality` | `test_app_routes_v15.py::test_selection_prescreen_reports_reasons`（逐条拒绝原因） |
+| M02-03 | 可配置评分、候选对照、质量叠加图、逐项得分、拒绝原因、人工指定 | ✅ | `selection.py`:score_candidate/rank_candidates/apply_manual_override + `/api/selection/rank` `/override` | `test_app_routes_v15.py`（排序稳定、逐项得分、缺波段硬拒、人工指定必填理由并留痕） |
+| M02-04 | 日/月/季/年/跨年同期检索，多景组合覆盖、并集去重的面积 | ✅ | `selection.py`:period_to_window/combine_tiles + `/api/selection/period` `/combine` | `test_app_routes_v15.py::test_selection_period_cross_year`（闰日回退 2/28）、`combine_tiles` |
+| M02-05 | 统一日期时间校验，归档不晚于本地今天，未来计划可存不可提前下载 | ✅ | `selection.py`:validate_archive_window/validate_future_plan + `/api/selection/validate-window` | `test_app_routes_v15.py::test_selection_archive_window_rejects_future`（归档拒未来、计划可存 executable=false） |
+| M03-01 | 依模板求资产并集，下载前展示必要/已缓存/缺失/体积/空间 | ⬜ | 待定 | 待补 |
+| M03-02 | 按波段/整包/窗口读取，显示实际传输量与保存量 | ⬜ | 待定 | 待补 |
+| M03-03 | 资产缓存去重索引，兼容旧场景与不完整场景补齐 | ⬜ | 待定 | 待补 |
+| M03-04 | 暂停/恢复/取消/重试/通道切换/空间不足提示/校验失败重取 | ⬜ | 待定 | 待补 |
+| M03-05 | 多景统一网格拼接，重叠区优选，保留来源索引 | ⬜ | 待定 | 待补 |
+| M03-06 | 下载后按分区复算有效率/云影/完整性，自动备选与缺测记录 | ⬜ | 待定 | 待补 |
+| RS-08 | 重新启用调度 30 秒内实际启动，记录启用/入队/启动时间 | ✅ | `scheduler.py`:`_wake_event`/`wake()`/`update_schedule`/`_run_due`/`_loop` | `tests/test_scheduler_wake_v20.py`（5 用例通过）；Event 唤醒替代 sleep(60)，enable→enqueue→start 三段计时 |
+| RS-09 | 近似重跑分别存原范围/几何/栅格化面积，近似标识透传 | ⬜ | 待定 | 待补 |
+
+**V1.3 阶段验证**：跨两景覆盖矿区、重复执行不重复下载。
+
+## V1.4 批次 — 六个新指数、九套模板、批处理、统一网格、跨期基准
+
+| 编号 | 任务摘要 | 状态 | 实现位置 | 测试/证据 |
+|---|---|---|---|---|
+| M04-01 | 新增 NDMI/MSAVI2/NDRE/AWEI/NDBSI/WET 六个入口，注册表 ≥18 | ✅ | indices/new_indices.py、registry.py、pipeline.py 头部 | test_new_indices_v14.py（30 用例） |
+| M04-02 | 同批同入口不同公式独立文件/图例/汇总/缓存/历史 | ✅ | indices/new_indices.py、registry.py、pipeline.py 头部 | test_new_indices_v14.py（30 用例） |
+| M04-03 | 新增指标全面接入波段规划/预览/直方图/分级/统计/差值/时序/分区/报告/下载/重跑 | ✅ | indices/new_indices.py、registry.py、pipeline.py 头部 | test_new_indices_v14.py（30 用例） |
+| M04-04 | 九套内置模板 + 自定义模板复制/编辑/保存/删除、版本化 | ⬜ | 待定 | 待补 |
+| M04-05 | 批处理按期间/场景/指数/公式记录状态，多项目排队与失败子项重试 | ⬜ | 待定 | 待补 |
+| M05-01 | 项目标准网格与统一对齐模块，错位/不同 CRS 配准或阻断 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
+| M05-02 | 连续/分类分别重采样，记录原始与输出分辨率方法 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
+| M05-03 | 跨传感器 PIF/直方图匹配、共同有效区、TOA/BOA 阻止差值 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
+| M05-04 | FVC 项目统一端元、基准期估计、历史端元锁定与版本 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
+| M05-05 | RSEI 单期/联合归一化/固定基准三模式，四分量导出与冻结 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
+| M05-06 | 时序差值同一参数快照；共同有效区/有效率/缺测/间隔显示 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
+| M05-07 | 每次分析输出质量报告，阻断/警告/可用三态 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
+| RS-13 | 降采样状态由输入输出网格计算，写入失败阻止发布 | ✅ | indices/utils.py:read_profile 内嵌原始网格；pipeline.py:_annotate/compute_array 实测判定 | test_rs13_downsample_state_v14.py（3 用例） |
+| RS-14 | EVI2 两波段不被三波段校验拦截，前后端共用规则 | ✅ | indices/new_indices.py、registry.py、pipeline.py 头部 | test_new_indices_v14.py（30 用例） |
+
+**V1.4 阶段验证**：同一参数快照可重复计算，错误口径被阻止。
+
+## V1.5 批次 — 分区统计、变化图斑、复垦评价与复核
+
+| 编号 | 任务摘要 | 状态 | 实现位置 | 测试/证据 |
+|---|---|---|---|---|
+| M06-01 | 按项目/分区/期间/指数/公式批量统计全套统计量 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M06-02 | 几何/栅格/有效/无效/共同有效面积与有效率，三种单位，禁经纬度当米 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M06-03 | 独立统计与互斥汇总，重叠/越界/空区诊断，并集去重 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M06-04 | XLSX/CSV/SHP/GeoPackage 导出，中文长字段与 SHP 短字段映射 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M07-01 | 六类候选规则，可配置阈值/最小面积/连续期数/邻域/分区 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M07-02 | 共同有效区差值、多指标判定、噪声过滤、连通域、矢量化与几何修复 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M07-03 | 图斑稳定编号与完整属性、前后对照、证据图、CRS | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M07-04 | 待复核/确认/驳回/需现场核查四态，修改轨迹，不自动判违规 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M08-01 | 复垦地块档案、三期间与对照区配置、时间顺序校验 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M08-02 | 七项复垦指标，含公式/期次/单位/分母/质量标签 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M08-03 | 地块与年度趋势、等级面积堆叠、变化分级图与统计表 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+| M08-04 | 恢复后再退化与持续改善识别，四类序列状态 | ✅ | backend/mine_{stats,patches,reclamation}.py + mining.py 门面 | test_mine_business_v15.py（21 用例） |
+
+**V1.5 阶段验证**：地图、图斑、统计和复核记录互相对应。
+
+## V1.6 批次 — 制图、报告、归档与 GIS 成果
+
+| 编号 | 任务摘要 | 状态 | 实现位置 | 测试/证据 |
+|---|---|---|---|---|
+| M10-01 | A3/A4 横纵模板、完整地图要素、四种纸张 300 DPI PNG/PDF | ✅ | `reporting.py`:render_thematic_map/render_map_templates | `test_reporting_v16.py`（四模板尺寸、300DPI、中文0缺字） |
+| M10-02 | 单期/对照/差值/分级/复垦/图斑专题图，多期统一断点色带 | ✅ | `reporting.py`:render_thematic_map(kind 六类)/`_norm_rgba` | `test_reporting_v16.py`（NoData≠真实0、shared_scale 同色） |
+| M10-03 | GeoTIFF/SHP/GPKG/CSV/Excel/Pro 图层/QGIS 样式导出 | ✅ | `reporting.py`:export_geotiff/export_vector/export_table/export_gis_bundle；`symbology.py` | `test_reporting_v16.py`（SHP/GPKG中文、xlsx、样式校验） |
+| M10-04 | 可编辑 Word 与 PDF 报告，数字与 Excel/栅格一致，不编造缺测结论 | ✅ | `reporting.py`:write_monitoring_report + `_improvement_or_neutral` | `test_reporting_v16.py`（11章节、缺测期剔除诱导结论） |
+| M10-05 | 11 类目录归档、整批打包、完整性验证、历史下载、文件名规范 | ✅ | `reporting.py`:build_archive_name/archive_batch/verify_archive/list_archives | `test_reporting_v16.py`（去重命名、凭据剔除、篡改检出） |
+| RS-15 | InSAR 独立解缠预览、单位标注、配对口径与排序 | ✅ | `insar/pipeline.py`:PREVIEW_UNITS/pair_priority/suggest_pairs/run_pair | `tests/test_diagnostics_v20.py`（0/1/2/3 天优先级、同日先于相邻、配对产物带单位） |
+
+**V1.6 阶段验证**：在交付软件中实际打开成果，核对内容与版式。
+
+## V2.0 批次 — 周期调度、全链路联调、整改与验收
+
+| 编号 | 任务摘要 | 状态 | 实现位置 | 测试/证据 |
+|---|---|---|---|---|
+| M09-01 | 项目级月/季/年/自定义周期，业务时区、月底闰年、暂停恢复补跑 | ⬜ | 待定 | 待补 |
+| M09-02 | 按项目快照串联全链路，修正只取最新景与参数为空 | ⬜ | 待定 | 待补 |
+| M09-03 | 每步输入输出/耗时/状态/失败原因/重试，断点恢复与幂等 | ⬜ | 待定 | 待补 |
+| M09-04 | 候选替换/时间扩展/缺测处置/并发内存磁盘预算 | ⬜ | 待定 | 待补 |
+| M09-05 | 待复核版与确认版报告，两版关联与变更日志，禁止覆盖确认成果 | ⬜ | 待定 | 待补 |
+| RS-10 | 模型不可用原因细分（未安装/动态库/权重缺失/推理异常）与最小自检 | ✅ | `eco/ml.py`:_classify_lgb_error/diagnose_lightgbm；`buildings.py`:_classify_sam_exception/diagnose_sam | `tests/test_diagnostics_v20.py`（21 用例，四类原因 + 探测异常归类） |
+| RS-11 | 空间/随机验证分列，激活条件与真实版本号修正，版本唯一后缀 | ✅ | `eco/ml.py`:plan_validation/_new_version_id/VALIDATION_LABELS/ptr_active_matches | `tests/test_diagnostics_v20.py`（样本/类别不足降级、严格模式拒退化、版本唯一后缀、两次训练激活一致） |
+| RS-12 | 看板成功率分母与业务时区日统计准确 | ✅ | `dashboard_stats.py`:`business_day`/`compute_summary`/`dashboard_payload` | `tests/test_dashboard_stats_v20.py`（7 用例）；终态分母、取消/中断不计成功、UTC+8 边界 00:30/07:59/08:00 |
+
+**V2.0 阶段验证**：新建项目与旧版升级两条路径均完成验收。
+
+## E2E 验收场景
+
+| 编号 | 场景 | 状态 | 证据 |
+|---|---|---|---|
+| E2E-01～13 | 见任务书第 14 章，逐项登记通过/未通过/受阻/未执行/不适用 | ⬜ | 待补 |
+
+---
+
+## 本轮集成记录（2026-12-15）
+
+| 项 | 内容 |
+|---|---|
+| NDRE 红边波段映射修正 | `indexer.py`：B8A 由 `nir` 改为独立逻辑波段 `nir2`（B8A 与 B08 在 L1C 平铺目录同分，映射到 nir 会让 NDVI 随机换波段）；B05→`re`；`_band_score` 把 `nir2` 归入 20m 组 |
+| NDRE 近红外回退显式化 | `new_indices.run_ndre`：优先 `nir2`（B8A 20m，与红边同分辨率），缺失回退 `nir` 并写 `nir_fallback=true`；`registry.NDRE` 增加 `optional_needs=["nir2"]` |
+| 红边按需下载 | `sentinel.band_suffixes_for(name, need_red_edge)`；默认不含 B05/B8A（体积不变），NDRE 时追加；`jobs.needs_red_edge(indices)` + `DownloadJob` 透传 |
+| app.py 业务路由集成 | 新增 45 个路由：M01 项目/边界/分区（18）、M02 选景（11）、M06-M08 矿山业务（7）、M10 制图/报告/归档（8）、诊断（1）；API 路由总数 99→144 |
+| 集成期发现并修复的缺陷 | ① 图斑 `_geom`（shapely）无法 JSON 序列化 → `_jsonable_patches` 转 GeoJSON `geometry`，内部字段不外泄；② profile 的 Affine 无法序列化 → `_jsonable_profile`/`_profile_from_json` 往返；③ 近似分区（仅外包框）参与栅格统计 → 显式 400 报错而非静默跳过 |
+| 测试 | 新增 `tests/test_app_routes_v15.py`（30 用例）+ `test_l1c_regression.py` 红边用例（+7）；全量 **743 passed / 3 skipped / 0 failed** |
+
+## 下一项编号
+**V1.4 / M04-04**（九套内置模板 + 自定义模板复制/编辑/保存/删除、版本化）—— 待启动。
+**V1.4 / M04-05**（批处理按期间/场景/指数/公式记录状态，多项目排队与失败子项重试）—— 紧随其后。
+
+## 批次完成记录
+（每批次完成后在此追加：完成时间、实测统计、遗留问题、下一批次）

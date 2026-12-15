@@ -1,7 +1,10 @@
 """RSEI 遥感生态指数：绿度/湿度/干度/热度 四分量主成分合成"""
+from dataclasses import dataclass
+
 import numpy as np
 
 from .common import emit
+from .quality import stable_signature
 from .utils import ndvi_arr, normalize01, normalized_diff, _safe_div
 
 # 缨帽变换湿度分量系数（B, G, R, NIR, SWIR1, SWIR2），按传感器自适应：
@@ -305,6 +308,14 @@ def run_rsei(ctx, save: bool = True) -> dict:
         "score_norm_range": [round(pc_lo, 4), round(pc_hi, 4)],
         "sample_px": int(sample_n),
         "water_th": water_th,
+        # V1.4/M05-05：固化归一化中心与尺度（固定基准模型据此复算历史值）
+        "norm_center": {k: round(float(v), 6) for k, v in
+                        zip(names, (mu if weight_method == "pca" else
+                                    np.full(len(names), 0.5)))},
+        "norm_scale": {k: round(float(v), 6) for k, v in
+                       zip(names, (sd if weight_method == "pca" else
+                                   np.ones(len(names))))},
+        "pc1_direction_ok": (bool(typical) if weight_method == "pca" else None),
     }
     if weight_method == "pca":
         # 保留原有字段名，历史结果与前端解读不受影响
@@ -328,3 +339,333 @@ def run_rsei(ctx, save: bool = True) -> dict:
 def comp_range_of(score: np.ndarray, valid: np.ndarray) -> tuple:
     v = score[valid]
     return float(np.percentile(v, 0.5)), float(np.percentile(v, 99.5))
+
+
+# =====================================================================
+# V1.4 / M05-05 RSEI 三模式：单期独立 / 多期联合 / 固定基准模型
+# =====================================================================
+COMPONENT_LABELS = {"greenness": "绿度", "wetness": "湿度",
+                    "dryness": "干度", "heat": "热度"}
+NEGATIVE_COMPONENTS = ("dryness", "heat")
+
+
+def rsei_components(ctx, p: dict | None = None) -> dict:
+    """导出绿度/湿度/干度/可用热度四个分量（水体与无效区为 NaN）。
+
+    四个分量都必须从同一 ctx 的同一组反射率算出，禁止跨期/跨分辨率混用。
+    """
+    p = p if p is not None else ctx.p("RSEI")
+    names = ["greenness", "wetness", "dryness"]
+    comps = [ndvi_arr(ctx.refl("red"), ctx.refl("nir")), _wetness(ctx), _ndbsi(ctx)]
+    labels = [COMPONENT_LABELS[n] for n in names]
+    heat = None
+    allow_no_heat = bool(p.get("allow_no_heat", True))
+    if "st" in ctx.paths:
+        try:
+            heat = np.asarray(ctx.st(), dtype=np.float32)
+            if not np.isfinite(heat).any():
+                heat = None
+        except Exception:
+            heat = None
+        if heat is None and not allow_no_heat:
+            raise RuntimeError("热度波段无有效像元且未允许三分量模式")
+    elif not allow_no_heat:
+        raise RuntimeError("RSEI 需要地表温度波段（ST_B10），或使用三分量模式")
+    if heat is not None:
+        names.append("heat")
+        comps.append(heat)
+        labels.append(COMPONENT_LABELS["heat"])
+    valid = np.ones(comps[0].shape, bool)
+    for c in comps:
+        valid &= np.isfinite(c)
+    water_th = float(p.get("water_th", 0.1))
+    if p.get("water_mask") and "swir1" in ctx.paths:
+        mndwi = normalized_diff(ctx.refl("green"), ctx.refl("swir1"))
+        valid &= ~(np.isfinite(mndwi) & (mndwi > water_th))
+    cleaned = [np.where(valid, c, np.nan).astype(np.float32) for c in comps]
+    return {"names": names, "labels": labels,
+            "components": dict(zip(names, cleaned)), "valid": valid,
+            "water_th": water_th, "water_mask": bool(p.get("water_mask", False))}
+
+
+@dataclass(frozen=True)
+class RseiModel:
+    """冻结的基准模型：区间/中心/尺度/载荷方向/权重/输出映射全部固化"""
+
+    mode: str                       # per_scene / fixed / joint
+    version: str
+    component_names: list
+    comp_ranges: dict               # {分量: [lo, hi]}
+    center: dict                    # PCA 标准化中心（非 PCA 为 0.5）
+    scale: dict                     # PCA 标准化尺度（非 PCA 为 1）
+    loadings: dict                  # PC1 载荷（固定方向）
+    weights: dict
+    weight_method: str
+    score_formula: str              # pca_standardized / weighted_benefit
+    score_range: list
+    water_th: float
+    water_mask: bool
+    output_mapping: dict
+    pc1_direction_ok: bool | None = None
+
+    def to_dict(self) -> dict:
+        return {"mode": self.mode, "version": self.version,
+                "component_names": list(self.component_names),
+                "comp_ranges": {k: list(v) for k, v in self.comp_ranges.items()},
+                "center": dict(self.center), "scale": dict(self.scale),
+                "loadings": dict(self.loadings), "weights": dict(self.weights),
+                "weight_method": self.weight_method,
+                "score_formula": self.score_formula,
+                "score_range": list(self.score_range),
+                "water_th": self.water_th, "water_mask": self.water_mask,
+                "output_mapping": dict(self.output_mapping),
+                "pc1_direction_ok": self.pc1_direction_ok}
+
+    def same_as(self, other: "RseiModel") -> bool:
+        return self.version == other.version
+
+
+def _model_signature(payload: dict) -> str:
+    return "rsei-" + stable_signature(payload)
+
+
+def pc1_direction_review(loadings: dict, names: list) -> tuple:
+    """PC1 方向不可靠时提示人工复核（返回 (可靠, 提示)）"""
+    vec = np.asarray([float(loadings.get(n, 0.0)) for n in names], float)
+    ok = _pc1_typical(vec, list(names))
+    note = "" if ok else ("PC1 载荷方向不符合典型生态梯度（绿/湿为正、干/热为负），"
+                          "建议复核云掩膜、传感器与范围后重算")
+    return bool(ok), note
+
+
+def check_component_compatibility(model_or_names, other) -> dict:
+    """三分量与四分量结果禁止混比（M05-05 验收）"""
+
+    def _names(x):
+        if hasattr(x, "component_names"):
+            return list(x.component_names)
+        if isinstance(x, dict):
+            r = x.get("extra") or x
+            ranges = r.get("component_norm_range")
+            if ranges:
+                return list(ranges.keys())
+            if x.get("names"):
+                return list(x["names"])
+            if r.get("loadings"):
+                return list(r["loadings"].keys())
+        return list(x or [])
+
+    a, b = _names(model_or_names), _names(other)
+    if not a or not b:
+        return {"ok": False, "reason": "无法确定 RSEI 分量构成，禁止比较"}
+    if set(a) != set(b):
+        return {"ok": False,
+                "reason": (f"RSEI 分量不一致：{a} vs {b}；"
+                           "三分量(RSEI-3)与四分量结果禁止混比或相减")}
+    return {"ok": True, "reason": ""}
+
+
+def build_rsei_model(ctx, run_info: dict, mode: str = "fixed") -> RseiModel:
+    """从基准期 run_rsei 结果冻结模型（run_info 支持 save=True/False 两种返回）"""
+    meta = run_info.get("extra") or run_info
+    ranges = dict(meta.get("component_norm_range") or {})
+    names = list(ranges.keys()) or list((meta.get("loadings") or
+                                         meta.get("weights") or {}).keys())
+    if not names:
+        raise RuntimeError("基准结果缺少分量归一化区间，无法冻结 RSEI 模型")
+    wm = str(meta.get("weight_method", "pca") or "pca").lower()
+    loadings = dict(meta.get("loadings") or meta.get("weights") or {})
+    weights = dict(meta.get("weights") or {})
+    if not weights:
+        weights = {n: 1.0 / len(names) for n in names}
+    center = dict(meta.get("norm_center") or {n: 0.5 for n in names})
+    scale = dict(meta.get("norm_scale") or {n: 1.0 for n in names})
+    score_range = list(meta.get("score_norm_range") or [0.0, 1.0])
+    if len(score_range) != 2 or float(score_range[1]) <= float(score_range[0]):
+        raise RuntimeError(f"RSEI 得分区间非法：{score_range}")
+    p = ctx.p("RSEI")
+    good, _note = pc1_direction_review(loadings, names)
+    payload = {"mode": str(mode), "names": names, "ranges": ranges,
+               "center": center, "scale": scale, "loadings": loadings,
+               "weights": weights, "weight_method": wm,
+               "score_range": score_range, "water_th": meta.get("water_th", 0.1)}
+    return RseiModel(
+        mode=str(mode), version=_model_signature(payload),
+        component_names=names, comp_ranges=ranges, center=center, scale=scale,
+        loadings=loadings, weights=weights, weight_method=wm,
+        score_formula=("pca_standardized" if wm == "pca" else "weighted_benefit"),
+        score_range=[float(v) for v in score_range],
+        water_th=float(meta.get("water_th", 0.1)),
+        water_mask=bool(p.get("water_mask", False)),
+        output_mapping={"range": [0, 1], "nodata": "nan",
+                        "direction": "higher_is_better", "components": names},
+        pc1_direction_ok=(good if wm == "pca" else None))
+
+
+def rsei_from_model(ctx, model: RseiModel, save: bool = True) -> dict:
+    """用冻结模型复算 RSEI：追加新期不会改变历史期数值。"""
+    chk = check_component_compatibility(model,
+                                        {"names": model.component_names})
+    if not chk["ok"]:
+        raise RuntimeError(chk["reason"])
+    cs = rsei_components(ctx)
+    have = check_component_compatibility(model, {"names": cs["names"]})
+    if not have["ok"]:
+        raise RuntimeError(have["reason"] + "（本期分量与冻结模型不一致）")
+    norm = []
+    for n in model.component_names:
+        lo, hi = [float(v) for v in model.comp_ranges[n]]
+        if hi <= lo:
+            raise RuntimeError(f"RSEI 模型分量 {n} 区间非法 [{lo}, {hi}]")
+        c = np.asarray(cs["components"][n], dtype=np.float32)
+        norm.append(np.clip((c - lo) / (hi - lo), 0.0, 1.0))
+    shape = norm[0].shape
+    score = np.zeros(shape, np.float64)
+    valid = np.ones(shape, bool)
+    for nc in norm:
+        valid &= np.isfinite(nc)
+    if model.score_formula == "pca_standardized":
+        for n, nc in zip(model.component_names, norm):
+            s = max(abs(float(model.scale.get(n, 1.0))), 1e-9)
+            score[valid] += ((nc[valid] - float(model.center.get(n, 0.0))) / s
+                             * float(model.loadings.get(n, 0.0)))
+    else:
+        for n, nc in zip(model.component_names, norm):
+            benefit = (1.0 - nc) if n in NEGATIVE_COMPONENTS else nc
+            score[valid] += benefit[valid] * float(model.weights.get(n, 0.0))
+    lo, hi = model.score_range
+    out = np.full(shape, np.nan, np.float32)
+    out[valid] = np.clip((score[valid] - lo) / (hi - lo), 0.0, 1.0).astype(np.float32)
+    extra = {
+        "weight_method": model.weight_method, "weights": dict(model.weights),
+        "norm_mode": model.mode, "model_version": model.version,
+        "model_frozen": True, "component_norm_range": dict(model.comp_ranges),
+        "score_norm_range": list(model.score_range),
+        "components": [COMPONENT_LABELS.get(n, n) for n in model.component_names],
+        "output_mapping": dict(model.output_mapping),
+        "water_th": model.water_th,
+        "note": "固定基准模型复算：区间/中心/尺度/载荷/权重/映射已冻结，跨期同值同义",
+    }
+    if model.weight_method == "pca":
+        extra["loadings"] = dict(model.loadings)
+        extra["pca_variance_pct"] = None
+    if model.pc1_direction_ok is False:
+        extra.setdefault("notes", []).append(
+            "PC1 载荷方向不可靠，建议人工复核后重新生成基准模型")
+    return emit(ctx, "RSEI", out, extra=extra, save=save)
+
+
+def run_rsei_joint(ctxs: list, p: dict | None = None, save: bool = False) -> dict:
+    """多期联合归一化：所有期共用一组区间/载荷/映射，重拟合生成新版本。
+
+    返回 {"model": RseiModel, "results": [每期 emit 结果], "ranges": {...}}。
+    """
+    ctxs = list(ctxs)
+    if len(ctxs) < 2:
+        raise RuntimeError("多期联合 RSEI 至少需要两期")
+    p = p if p is not None else ctxs[0].p("RSEI")
+    css = [rsei_components(c, p) for c in ctxs]
+    names = css[0]["names"]
+    for cs in css[1:]:
+        if not check_component_compatibility({"names": names}, {"names": cs["names"]})["ok"]:
+            raise RuntimeError("多期 RSEI 分量构成不一致，禁止联合拟合")
+    ranges = {}
+    pooled = {}
+    for n in names:
+        vals = [np.asarray(cs["components"][n], float).ravel() for cs in css]
+        vals = [v[np.isfinite(v)] for v in vals]
+        v = np.concatenate(vals) if vals else np.array([])
+        if v.size < 100:
+            raise RuntimeError(f"联合归一化分量 {n} 有效像元不足")
+        lo, hi = np.percentile(v, [0.5, 99.5])
+        if hi <= lo:
+            raise RuntimeError(f"联合归一化分量 {n} 无动态范围")
+        ranges[n] = [round(float(lo), 4), round(float(hi), 4)]
+        pooled[n] = v
+    wm = str(p.get("weight_method", "pca") or "pca").lower()
+    sample_n = min(min(v.size for v in pooled.values()), 1_000_000)
+    rng = np.random.default_rng(0)
+    idx = rng.choice(min(v.size for v in pooled.values()), size=sample_n,
+                     replace=False)
+    Xs = np.stack([((pooled[n][idx] - ranges[n][0]) /
+                    (ranges[n][1] - ranges[n][0])) for n in names], axis=1)
+    if wm == "pca":
+        vec, _ratio, mu, sd = _pc1_from_sample(Xs, p.get("standardize", "corr"))
+        key = 0 if abs(vec[0]) > 0.05 else 1
+        if vec[key] < 0:
+            vec = -vec
+        loadings = {n: round(float(v), 4) for n, v in zip(names, vec)}
+        weights = dict(loadings)
+        center = {n: round(float(v), 6) for n, v in zip(names, mu)}
+        scale = {n: round(float(v), 6) for n, v in zip(names, sd)}
+        formula = "pca_standardized"
+    elif wm == "entropy":
+        w = _entropy_weights(Xs)
+        loadings = {n: round(float(v), 4) for n, v in zip(names, w)}
+        weights = dict(loadings)
+        center = {n: 0.5 for n in names}
+        scale = {n: 1.0 for n in names}
+        formula = "weighted_benefit"
+    elif wm == "critic":
+        w = _critic_weights(Xs)
+        loadings = {n: round(float(v), 4) for n, v in zip(names, w)}
+        weights = dict(loadings)
+        center = {n: 0.5 for n in names}
+        scale = {n: 1.0 for n in names}
+        formula = "weighted_benefit"
+    else:
+        loadings = {n: round(1.0 / len(names), 4) for n in names}
+        weights = dict(loadings)
+        center = {n: 0.5 for n in names}
+        scale = {n: 1.0 for n in names}
+        formula = "weighted_benefit"
+    payload = {"mode": "joint", "names": names, "ranges": ranges,
+               "center": center, "scale": scale, "loadings": loadings,
+               "weights": weights, "weight_method": wm,
+               "water_th": float(p.get("water_th", 0.1))}
+    good, _note = pc1_direction_review(loadings, names)
+    probe = RseiModel(
+        mode="joint", version=_model_signature(payload), component_names=names,
+        comp_ranges=ranges, center=center, scale=scale, loadings=loadings,
+        weights=weights, weight_method=wm, score_formula=formula,
+        score_range=[0.0, 1.0], water_th=float(p.get("water_th", 0.1)),
+        water_mask=bool(p.get("water_mask", False)),
+        output_mapping={"range": [0, 1], "nodata": "nan",
+                        "direction": "higher_is_better", "components": names},
+        pc1_direction_ok=(good if wm == "pca" else None))
+    # 联合得分区间：所有期同模型的得分合并定标（0.5/99.5）
+    all_scores = []
+    for cs in css:
+        sc = np.zeros(cs["valid"].shape, np.float64)
+        ok = np.ones(sc.shape, bool)
+        for n, nc0 in zip(names, [cs["components"][k] for k in names]):
+            nc = np.asarray(nc0, float)
+            ok &= np.isfinite(nc)
+        for n, nc0 in zip(names, [cs["components"][k] for k in names]):
+            nc = np.asarray(nc0, float)
+            z = np.clip((nc - ranges[n][0]) / (ranges[n][1] - ranges[n][0]), 0, 1)
+            if formula == "pca_standardized":
+                s = max(abs(float(scale[n])), 1e-9)
+                sc[ok] += ((z[ok] - float(center[n])) / s) * float(loadings[n])
+            else:
+                benefit = (1.0 - z) if n in NEGATIVE_COMPONENTS else z
+                sc[ok] += benefit[ok] * float(weights[n])
+        all_scores.append(sc[ok])
+    joined = np.concatenate(all_scores) if all_scores else np.array([])
+    slo, shi = (float(np.percentile(joined, 0.5)),
+                float(np.percentile(joined, 99.5))) if joined.size else (0.0, 1.0)
+    if shi <= slo:
+        shi = slo + 1.0
+    payload["score_range"] = [round(slo, 4), round(shi, 4)]
+    model = RseiModel(
+        mode="joint", version=_model_signature(payload), component_names=names,
+        comp_ranges=ranges, center=center, scale=scale, loadings=loadings,
+        weights=weights, weight_method=wm, score_formula=formula,
+        score_range=[round(slo, 4), round(shi, 4)],
+        water_th=float(p.get("water_th", 0.1)),
+        water_mask=bool(p.get("water_mask", False)),
+        output_mapping=dict(probe.output_mapping),
+        pc1_direction_ok=probe.pc1_direction_ok)
+    results = [rsei_from_model(c, model, save=save) for c in ctxs]
+    return {"model": model, "results": results,
+            "ranges": dict(ranges), "score_range": list(model.score_range)}

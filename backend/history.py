@@ -7,8 +7,11 @@
     读取时再与运行时任务对账（进度、状态、服务重启导致的断档）。
   · 存储 data/history.json，时间倒序，最多保留 CAP 条。
 """
+import csv
+import hashlib
 import json
 import os
+import shutil
 import threading
 import time
 import uuid
@@ -22,32 +25,91 @@ _lock = threading.RLock()
 
 KIND_LABEL = {"download": "下载", "process": "指数处理"}
 STATUS_LABEL = {"running": "进行中", "done": "已完成", "failed": "失败",
-                "cancelled": "已取消", "interrupted": "已中断"}
+                "cancelled": "已取消", "interrupted": "已中断",
+                "partial_success": "部分成功"}
 SOURCE_LABEL = {"sentinel": "哨兵-2", "landsat": "Landsat 8/9"}
 MASK_LABEL = {"none": "关闭", "cloud": "常规", "strict": "严格"}
 
+# RS-17 历史文件加载状态：首次运行 / 正常 / 格式损坏 / 实际读写错误
+LOAD_FIRST_RUN = "first_run"
+LOAD_OK = "ok"
+LOAD_CORRUPT = "corrupt"
+LOAD_READ_ERROR = "read_error"
+_last_load_status = LOAD_FIRST_RUN
+
 
 # ---------------- 存储 ----------------
-def _load() -> list:
+def _log(level: str, msg: str, *args) -> None:
     try:
-        with open(_PATH, "r", encoding="utf-8") as f:
+        import logging
+        getattr(logging.getLogger("rs-system.history"), level)(msg, *args)
+    except Exception:
+        pass
+
+
+def classify_load(path: str | None = None) -> str:
+    """RS-17：只读分类历史文件状态，不修改任何文件。
+
+    返回 ``first_run``（文件不存在）/ ``ok`` / ``corrupt``（JSON/结构损坏）/
+    ``read_error``（权限等实际 I/O 错误）。供测试与诊断区分三类行为。
+    """
+    path = path or _PATH
+    if not os.path.exists(path):
+        return LOAD_FIRST_RUN
+    try:
+        with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
-        return data if isinstance(data, list) else []
-    except Exception as e:
-        # 损坏时先把原文件改名保留，避免下次 _save 静默覆盖导致历史永久丢失。
-        if os.path.exists(_PATH):
-            bad = _PATH + ".corrupt-" + time.strftime("%Y%m%d%H%M%S")
-            try:
-                os.replace(_PATH, bad)
-            except OSError:
-                pass
+        if not isinstance(data, list):
+            return LOAD_CORRUPT
+    except (json.JSONDecodeError, ValueError, UnicodeDecodeError):
+        return LOAD_CORRUPT
+    except OSError:
+        return LOAD_READ_ERROR
+    except Exception:
+        return LOAD_READ_ERROR
+    return LOAD_OK
+
+
+def _load_with_status(path: str | None = None) -> tuple[list, str]:
+    """加载历史，返回 (条目, 状态)。只有「格式损坏」才备份重建；读写错误不改名，
+    避免把有权限问题的原始文件移走造成二次损失。"""
+    global _last_load_status
+    path = path or _PATH
+    status = classify_load(path)
+    if status == LOAD_FIRST_RUN:
+        _last_load_status = status
+        return [], status   # 首次运行：零损坏误报，直接空列表
+    if status == LOAD_OK:
+        _last_load_status = status
         try:
-            import logging
-            logging.getLogger("rs-system.history").error(
-                "历史文件损坏，已备份后重建（原文件保留）：%s；错误：%s", _PATH, e)
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return (data if isinstance(data, list) else []), status
         except Exception:
-            pass
-        return []
+            status = LOAD_READ_ERROR  # 分类与读取之间被改动/锁定的极端情况
+    if status == LOAD_CORRUPT:
+        # 损坏：备份原文件后重建，避免下次 _save 静默覆盖导致历史永久丢失。
+        try:
+            bad = path + ".corrupt-" + time.strftime("%Y%m%d%H%M%S")
+            os.replace(path, bad)
+            _log("error", "历史文件格式损坏，已备份后重建（原文件保留）：%s -> %s",
+                 path, bad)
+        except OSError as e:
+            _log("error", "历史文件格式损坏且备份失败：%s；错误：%s", path, e)
+    else:  # READ_ERROR
+        _log("error", "历史文件读取错误（原文件未改动）：%s；错误：%s", path, status)
+    _last_load_status = status
+    return [], status
+
+
+def _load() -> list:
+    items, _ = _load_with_status()
+    return items
+
+
+def last_load_status() -> str:
+    """最近一次加载的状态（RS-17：首次运行 vs 损坏 vs 读错误）。"""
+    return _last_load_status
 
 
 def _save(items: list) -> None:
@@ -83,6 +145,311 @@ def _dir_size(path: str, max_files: int = 4000) -> int:
     except OSError:
         pass
     return total
+
+
+# ---------------- RS-01 运行隔离写入 ----------------
+STAGE_TAG = "__stage__"
+RUNS_TAG = "__runs__"
+_run_id_lock = threading.Lock()
+_run_id_counter = [0]
+
+
+def new_run_id() -> str:
+    """生成全局唯一运行编号（秒时间戳 + 单调计数 + 随机后缀），同秒两批不重名。"""
+    with _run_id_lock:
+        _run_id_counter[0] += 1
+        seq = _run_id_counter[0]
+    return f"{time.strftime('%Y%m%d%H%M%S')}-{seq:04d}-{uuid.uuid4().hex[:6]}"
+
+
+def isolation_key(index: str, params: dict | None = None) -> str:
+    """RS-01/RS-17：公式变体隔离键。
+
+    用 registry.output_name 把「默认公式」与「非默认公式」映射到不同输出入口名，
+    避免同批 EVI/EVI2、NDWI/NDWI_NIR、IBI/IBI_ASI 共用目录互相覆盖。
+    registry 懒加载且失败回落基础名，保证 history 模块可独立导入（无循环依赖）。
+    params 为空时返回基础名，与旧调用零回归。
+    """
+    if not params:
+        return index
+    try:
+        from .indices import registry
+        return registry.output_name(index, params) or index
+    except Exception:
+        return index
+
+
+def run_layout(root: str, scene_id: str, index: str, run_id: str,
+               params: dict | None = None) -> dict:
+    """给出一次运行的三个目录：临时构建 / 当前发布 / 旧版归档。
+
+    params 非空时按公式变体隔离键命名，避免同批不同公式互相覆盖。
+    """
+    key = isolation_key(index, params)
+    scene_root = os.path.join(root, scene_id)
+    return {
+        "run_id": run_id,
+        "isolation_key": key,
+        "scene_root": scene_root,
+        "stage_dir": os.path.join(scene_root, f"{STAGE_TAG}_{key}_{run_id}"),
+        "final_dir": os.path.join(scene_root, key),
+        "archive_dir": os.path.join(scene_root, RUNS_TAG, key, run_id),
+    }
+
+
+def begin_run(root: str, scene_id: str, index: str, run_id: str | None = None,
+              params: dict | None = None) -> dict:
+    """开始一次运行：仅创建本次临时目录，不触碰已发布的旧目录。
+
+    params 可选：传入指数算法参数后按公式变体隔离键建目录（RS-01）。
+    """
+    run_id = run_id or new_run_id()
+    layout = run_layout(root, scene_id, index, run_id, params=params)
+    os.makedirs(layout["stage_dir"], exist_ok=True)
+    return layout
+
+
+def _default_validate(stage_dir: str) -> None:
+    if not os.path.isdir(stage_dir):
+        raise RuntimeError(f"临时目录不存在：{stage_dir}")
+    if not any(os.path.isfile(os.path.join(r, f))
+               for r, _, fs in os.walk(stage_dir) for f in fs):
+        raise RuntimeError("临时目录无产物，拒绝发布")
+
+
+def abort_run(layout: dict) -> None:
+    """失败只清理本次临时目录，旧目录保持不动。"""
+    stage = (layout or {}).get("stage_dir")
+    if stage and os.path.isdir(stage):
+        shutil.rmtree(stage, ignore_errors=True)
+
+
+def commit_run(layout: dict, validator=None) -> dict:
+    """校验临时目录 → 原子归档旧目录 → 原子发布新目录。
+
+    成功返回含 manifest 的发布信息；任何失败都只清理本次临时目录并抛出异常，
+    旧目录只读兼容（被移动到 ``__runs__/<index>/<run_id>`` 仍可按清单取回）。
+    """
+    stage = layout["stage_dir"]
+    final = layout["final_dir"]
+    archive = layout["archive_dir"]
+    try:
+        (validator or _default_validate)(stage)
+        archived = None
+        if os.path.isdir(final):
+            os.makedirs(os.path.dirname(archive), exist_ok=True)
+            if os.path.exists(archive):
+                shutil.rmtree(archive, ignore_errors=True)
+            os.replace(final, archive)   # 旧目录原子归档，仍可通过清单下载
+            archived = archive
+        os.makedirs(os.path.dirname(final), exist_ok=True)
+        os.replace(stage, final)         # 原子发布：新结果瞬时生效
+    except Exception:
+        abort_run(layout)
+        raise
+    return {
+        "run_id": layout["run_id"],
+        "final_dir": final,
+        "archived_dir": archived,
+        "manifest": build_artifact_manifest([final], with_hash=True),
+    }
+
+
+def _file_sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def archive_hint(count: int, threshold: int = 400) -> str | None:
+    """RS-07：产物超过阈值时给归档提示，系统不自动删除。"""
+    if int(count or 0) > threshold:
+        return (f"产物 {count} 条超过 {threshold} 条，建议归档旧批次"
+                "（系统不会自动删除）")
+    return None
+
+
+def build_artifact_manifest(paths, with_hash: bool = False) -> dict:
+    """RS-01/RS-07：完整产物清单（不截断）+ 总字节数。"""
+    entries, total = [], 0
+    for p in (paths or []):
+        if os.path.isfile(p):
+            pairs = [(p, os.path.basename(p))]
+        elif os.path.isdir(p):
+            pairs = [(os.path.join(r, n), os.path.relpath(os.path.join(r, n), p))
+                     for r, _, ns in os.walk(p) for n in ns]
+        else:
+            continue
+        for fp, rel in pairs:
+            try:
+                size = os.path.getsize(fp)
+            except OSError:
+                size = 0
+            item = {"path": fp, "rel": str(rel).replace("\\", "/"), "size": size}
+            if with_hash:
+                try:
+                    item["sha256"] = _file_sha256(fp)
+                except OSError:
+                    item["sha256"] = ""
+            entries.append(item)
+            total += size
+    count = len(entries)
+    return {"files": entries, "count": count, "total_bytes": total,
+            "archive_hint": archive_hint(count)}
+
+
+def manifest_digest(manifest: dict | None) -> str:
+    """不可变清单摘要：用于历史绑定，产物一旦变化摘要即改变。"""
+    h = hashlib.sha256()
+    for f in sorted((manifest or {}).get("files") or [],
+                    key=lambda x: str(x.get("path") or "")):
+        h.update("|".join([str(f.get("rel") or ""), str(f.get("size") or 0),
+                           str(f.get("sha256") or "")]).encode("utf-8"))
+    return h.hexdigest()
+
+
+def freeze_result_dir(path: str | None) -> str | None:
+    """建任务时固化实际结果目录（绝对 realpath），后续改默认路径不影响历史下载。"""
+    if not path:
+        return None
+    return os.path.realpath(os.path.abspath(str(path)))
+
+
+def run_summary_csv_name(run_id: str, stamp: str | None = None) -> str:
+    """RS-01：汇总 CSV 带运行编号，同秒两批不重名。"""
+    stamp = stamp or time.strftime("%Y%m%d_%H%M%S")
+    return f"summary_{stamp}_{run_id}.csv"
+
+
+def paginate(items, page: int = 1, page_size: int = 50) -> dict:
+    """RS-07：通用分页——按需取回，不一次性堆给前端。"""
+    items = list(items or [])
+    try:
+        page = max(1, int(page))
+    except (TypeError, ValueError):
+        page = 1
+    try:
+        page_size = max(1, min(int(page_size), 500))
+    except (TypeError, ValueError):
+        page_size = 50
+    total = len(items)
+    pages = (total + page_size - 1) // page_size
+    start = (page - 1) * page_size
+    return {
+        "items": items[start:start + page_size],
+        "page": page, "page_size": page_size, "total": total, "pages": pages,
+        "has_next": page < pages, "has_prev": page > 1,
+    }
+
+
+def manifest_page(entry_id: str, page: int = 1, page_size: int = 50) -> dict | None:
+    """按历史条目分页取回产物清单（完整清单存于条目 manifest 中）。"""
+    e = get(entry_id)
+    if not e:
+        return None
+    manifest = e.get("manifest") or {}
+    result = paginate(manifest.get("files") or [], page, page_size)
+    result["count"] = manifest.get("count", 0)
+    result["total_bytes"] = manifest.get("total_bytes", 0)
+    result["archive_hint"] = manifest.get("archive_hint")
+    return result
+
+
+def bind_manifest(entry_id: str, manifest: dict | None,
+                  result_dir: str | None = None) -> bool:
+    """把不可变产物清单（及固化目录）绑定到历史记录（RS-01/RS-07）。"""
+    with _lock:
+        items = _load()
+        for e in items:
+            if e.get("id") == entry_id:
+                e["manifest"] = manifest or {"files": [], "count": 0,
+                                             "total_bytes": 0, "archive_hint": None}
+                e["manifest_digest"] = manifest_digest(manifest)
+                if result_dir is not None:
+                    e["result_dir"] = freeze_result_dir(result_dir)
+                _save(items)
+                return True
+    return False
+
+
+def archive_stats() -> dict:
+    """历史条目规模与归档提示（不自动删除任何记录）。"""
+    with _lock:
+        items = _load()
+    n = len(items)
+    return {"total": n, "cap": CAP, "archive_hint": archive_hint(n, CAP)}
+
+
+# ---------------- RS-04 差值统计三态 ----------------
+DIFF_AVAILABLE = "available"
+DIFF_NO_VALID = "no_valid_pixels"
+DIFF_FAILED = "computation_failed"
+DIFF_STATE_LABEL = {DIFF_AVAILABLE: "可用", DIFF_NO_VALID: "无有效像元",
+                    DIFF_FAILED: "计算失败"}
+LOWER_IS_BETTER = frozenset({"LST", "TVDI", "BSI"})
+
+
+def diff_stat_state(arr, th: float = 0.02, index: str = "", pxkm2: float = 0.0,
+                    nv_full: int | None = None, lower_is_better: bool | None = None,
+                    sample_max: int = 2_000_000) -> dict:
+    """RS-04：差值统计三态（可被 app.py 直接接入 API 的 ``change`` 字段）。
+
+    状态：``available``（可用）/ ``no_valid_pixels``（无有效像元）/ ``computation_failed``。
+    · 真零变化（全部有限且为 0）→ available 且 stable_pct=100.0；
+    · 全空值/NaN/Inf → no_valid_pixels，数值置 None 并给 reason，无方向性结论；
+    · 计算异常 → computation_failed，同样置 None + reason。
+    ``directional`` 仅在实际存在变好/变差时为真，避免对不可用结果下方向性结论。
+    """
+    lower = ((str(index).upper() in LOWER_IS_BETTER)
+             if lower_is_better is None else bool(lower_is_better))
+    out = {
+        "state": DIFF_FAILED, "state_label": DIFF_STATE_LABEL[DIFF_FAILED],
+        "reason": None, "threshold": th,
+        "polarity": "lower_is_better" if lower else "higher_is_better",
+        "valid_pct": 0.0, "improved_pct": None, "degraded_pct": None,
+        "stable_pct": None, "improved_km2": None, "degraded_km2": None,
+        "directional": False,
+    }
+    try:
+        import numpy as np
+        a = np.asarray(arr)
+        n = int(a.size)
+        if n > sample_max:
+            step = max(1, int((n / sample_max) ** 0.5) + 1)
+            sample = a[::step, ::step] if a.ndim >= 2 else a[::step]
+        else:
+            sample = a
+        vm = np.isfinite(sample)
+        nv = int(vm.sum())
+        if nv == 0:
+            out["state"] = DIFF_NO_VALID
+            out["state_label"] = DIFF_STATE_LABEL[DIFF_NO_VALID]
+            out["reason"] = "无有效像元（全为空值或 NoData）"
+            return out
+        vals = sample[vm]
+        imp_mask = (vals < -th) if lower else (vals > th)
+        deg_mask = (vals > th) if lower else (vals < -th)
+        imp_pct = round(float(imp_mask.mean()) * 100, 1)
+        deg_pct = round(float(deg_mask.mean()) * 100, 1)
+        full = int(nv_full) if nv_full is not None else nv
+        out.update({
+            "state": DIFF_AVAILABLE,
+            "state_label": DIFF_STATE_LABEL[DIFF_AVAILABLE],
+            "valid_pct": round(float(vm.mean()) * 100, 1),
+            "improved_pct": imp_pct, "degraded_pct": deg_pct,
+            "stable_pct": round(100.0 - imp_pct - deg_pct, 1),
+            "improved_km2": round(full * pxkm2 * imp_pct / 100.0, 2),
+            "degraded_km2": round(full * pxkm2 * deg_pct / 100.0, 2),
+            "directional": bool(imp_pct or deg_pct),
+        })
+        return out
+    except Exception as e:
+        out["state"] = DIFF_FAILED
+        out["state_label"] = DIFF_STATE_LABEL[DIFF_FAILED]
+        out["reason"] = f"计算失败：{type(e).__name__}: {e}"
+        return out
 
 
 # ---------------- 摘要文案 ----------------
@@ -153,41 +520,66 @@ def _digest_download(result, params: dict):
 
 
 def _digest_process(result, params: dict):
-    """处理结果 → (摘要, 产物)"""
+    """处理结果 → (摘要, 产物)
+
+    RS-03/RS-07：摘要带成功/失败/跳过计数与批处理状态；失败明细完整保留；
+    产物清单（含总字节）完整不截断，展示用 artifacts 仍限量避免拖拽历史列表。
+    """
     rows = result if isinstance(result, list) else []
-    ok = [r for r in rows if isinstance(r, dict) and r.get("tif")]
-    errs = [r for r in rows if isinstance(r, dict) and r.get("error")]
+    batch = task_registry.batch_summary(rows)
+    ok = batch["success"]
     dirs, seen = [], set()
-    total = 0
-    artifacts = []
     for r in ok:
         d = r.get("out_dir")
         if d and d not in seen:
             seen.add(d)
             dirs.append(d)
+    artifacts = []
     for r in ok[:40]:
         p = r["tif"]
         try:
             size = os.path.getsize(p)
         except OSError:
             size = 0
-        total += size
         artifacts.append({"label": f"{r.get('index')} · {_short(r.get('scene_id') or '', 22)}",
                           "path": p, "kind": "file", "size": size})
     for d in dirs[:4]:
         artifacts.append({"label": f"结果目录 · {_short(os.path.basename(d), 20)}",
                           "path": d, "kind": "dir", "size": 0})
+    # 完整清单：所有成功产物 + 目录，不截断；总字节以清单为准
+    manifest = build_artifact_manifest([r["tif"] for r in ok if r.get("tif")] + dirs)
     summary = {
-        "count": len(ok),
-        "failed": len(errs),
+        "count": batch["success_count"],
+        "failed": batch["failed_count"],
+        "skipped": batch["skipped_count"],
+        "total": batch["total"],
+        "batch_status": batch["status"],
+        "status": batch["status"],
         "indices": sorted({r.get("index") for r in ok if r.get("index")}),
         "scenes": sorted({r.get("scene_id") for r in ok if r.get("scene_id")}),
         "out_dirs": dirs,
-        "size": total,
-        "errors": [{"index": e.get("index"), "scene_id": e.get("scene_id"),
-                    "error": _short(e.get("error") or "", 160)} for e in errs[:6]],
+        "size": manifest["total_bytes"],
+        "artifact_count": manifest["count"],
+        "manifest": manifest,
+        "archive_hint": manifest.get("archive_hint"),
+        "errors": task_registry.failure_rows(batch),
     }
     return summary, artifacts
+
+
+def failures_csv(entry_id: str) -> str | None:
+    """RS-03：导出某条历史的失败明细为 CSV（含 BOM，兼容 Excel）。"""
+    e = get(entry_id)
+    if not e:
+        return None
+    rows = (e.get("result") or {}).get("errors") or []
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["index", "scene_id", "error"])
+    for r in rows:
+        w.writerow([r.get("index") or "", r.get("scene_id") or "", r.get("error") or ""])
+    return "\ufeff" + buf.getvalue()
 
 
 def _digest(kind: str, result, params: dict):
@@ -199,8 +591,12 @@ def _digest(kind: str, result, params: dict):
 
 
 # ---------------- 写入 ----------------
-def add(kind: str, params: dict, task_id: str | None = None, **meta) -> str:
-    """新增一条记录（状态 running），返回记录 id"""
+def add(kind: str, params: dict, task_id: str | None = None,
+        result_dir: str | None = None, **meta) -> str:
+    """新增一条记录（状态 running），返回记录 id。
+
+    result_dir 在建任务时固化（RS-07），后续改默认结果根目录不影响历史下载。
+    """
     params = params or {}
     entry = {
         "id": _new_id(),
@@ -219,6 +615,10 @@ def add(kind: str, params: dict, task_id: str | None = None, **meta) -> str:
         "message": "已排队",
         "result": None,
         "artifacts": [],
+        "manifest": {"files": [], "count": 0, "total_bytes": 0,
+                     "archive_hint": None},
+        "manifest_digest": None,
+        "result_dir": freeze_result_dir(result_dir),
         "error": None,
     }
     entry.update(meta or {})
@@ -251,6 +651,12 @@ def _apply_task(entry: dict, task: dict) -> None:
                                      entry.get("params") or {})
         entry["result"] = summary
         entry["artifacts"] = artifacts
+        if summary and summary.get("manifest"):
+            entry["manifest"] = summary["manifest"]
+            entry["manifest_digest"] = manifest_digest(summary["manifest"])
+        # RS-03：部分成功在历史层单独标记，便于筛选/看板识别
+        if summary and summary.get("batch_status") == "partial_success":
+            entry["status"] = "partial_success"
         if summary and summary.get("scene_id"):
             entry["scene_ids"] = [summary["scene_id"]]
         elif summary and summary.get("scenes"):
@@ -365,13 +771,15 @@ def stats() -> dict:
     with _lock:
         items = _load()
     out = {"total": len(items), "download": 0, "process": 0,
-           "running": 0, "failed": 0, "bytes": 0}
+           "running": 0, "failed": 0, "partial_success": 0, "bytes": 0}
     for e in items:
         out["download" if e.get("kind") == "download" else "process"] += 1
         if e.get("status") == "running":
             out["running"] += 1
         if e.get("status") == "failed":
             out["failed"] += 1
+        if e.get("status") == "partial_success":
+            out["partial_success"] += 1
         r = e.get("result") or {}
         try:
             out["bytes"] += int(r.get("size") or 0)

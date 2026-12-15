@@ -32,13 +32,24 @@ BAND_SUFFIXES_L2A = ("B02_10m.jp2", "B03_10m.jp2", "B04_10m.jp2", "B08_10m.jp2",
 # L1C：波段无分辨率后缀且平铺在 IMG_DATA，无 SCL（云掩膜在 QI_DATA）
 BAND_SUFFIXES_L1C = ("B02.jp2", "B03.jp2", "B04.jp2", "B08.jp2",
                      "B11.jp2", "B12.jp2")
+# 红边波段仅 NDRE 需要，默认不下载（每景增加约 2 个 20m 波段体积）。
+# 逻辑波段映射见 indexer：B05 -> re，B8A -> nir2。
+RED_EDGE_SUFFIXES_L2A = ("B05_20m.jp2", "B8A_20m.jp2")
+RED_EDGE_SUFFIXES_L1C = ("B05.jp2", "B8A.jp2")
 # 兼容旧代码引用
 BAND_SUFFIXES = BAND_SUFFIXES_L2A
 
 
-def band_suffixes_for(name: str) -> tuple:
-    """按产品名级别选择波段后缀集：L1C 无后缀，L2A 带 _10m/_20m。"""
-    return BAND_SUFFIXES_L1C if "_MSIL1C_" in (name or "").upper() else BAND_SUFFIXES_L2A
+def band_suffixes_for(name: str, need_red_edge: bool = False) -> tuple:
+    """按产品名级别选择波段后缀集：L1C 无后缀，L2A 带 _10m/_20m。
+
+    need_red_edge=True 时追加 B05/B8A（NDRE 所需），否则保持原有体积不变。
+    """
+    l1c = "_MSIL1C_" in (name or "").upper()
+    base = BAND_SUFFIXES_L1C if l1c else BAND_SUFFIXES_L2A
+    if not need_red_edge:
+        return base
+    return base + (RED_EDGE_SUFFIXES_L1C if l1c else RED_EDGE_SUFFIXES_L2A)
 
 
 # 令牌缓存：CDSE access_token 有效期内复用，避免每次检索/下载都重复登录
@@ -191,11 +202,11 @@ def _ls(headers, uri) -> list:
     return r.json().get("result", [])
 
 
-def _collect_band_files(headers, product_id) -> list:
+def _collect_band_files(headers, product_id, need_red_edge: bool = False) -> list:
     """遍历节点树，返回 [(文件名, 下载URL, 大小)]"""
     files = []
     prod = _ls(headers, f"{DOWNLOAD_HOST}/Products({product_id})/Nodes")[0]
-    suffixes = band_suffixes_for(prod.get("Name", ""))
+    suffixes = band_suffixes_for(prod.get("Name", ""), need_red_edge)
     children_uri = prod["Nodes"]["uri"]           # 产品根目录
     granule_uri = None
     for n in _ls(headers, children_uri):
@@ -387,10 +398,11 @@ def _safe_product_id(product_id: str) -> str:
 
 
 def download(product_id: str, update, fmt: str = "bands",
-             dest_root: str | None = None) -> dict:
+             dest_root: str | None = None, need_red_edge: bool = False) -> dict:
     """下载产品并注册场景。
 
-    fmt: bands（默认）/ tif / full；dest_root: 保存根目录（默认取系统设置）
+    fmt: bands（默认）/ tif / full；dest_root: 保存根目录（默认取系统设置）；
+    need_red_edge: 是否追加 B05/B8A 红边波段（NDRE 需要）。
     """
     product_id = _safe_product_id(product_id)
     fmt = (fmt or "bands").lower()
@@ -418,7 +430,7 @@ def download(product_id: str, update, fmt: str = "bands",
     out_dir = os.path.join(root, name)
     os.makedirs(out_dir, exist_ok=True)
     update(0.05, "解析产品内波段文件…")
-    files = _collect_band_files(headers, product_id)
+    files = _collect_band_files(headers, product_id, need_red_edge)
     if not files:
         raise RuntimeError("未在产品中找到所需波段文件（B02/03/04/08_10m, B11/12_20m）")
     total_size = sum(s for _, _, s in files)

@@ -404,10 +404,216 @@ SPECS = {
         "needs": ["st"], "thermal": True,
         "ramp": "temp", "range": [-0.1, 0.2], "classes": "UTFVI",
     },
+    # ---------------- V1.4 新增六指数（M04-01） ----------------
+    "NDMI": {
+        "reference": "Hardisky et al. 1983 / Gao 1996（NIR-SWIR1 水分式）",
+        "category": "water",
+        "label": "NDMI 归一化水分指数", "group": "水体/裸土",
+        "formula": "(NIR - SWIR1) / (NIR + SWIR1)",
+        "desc": "反映植被/地表含水量，SWIR1 对水分敏感。与 NDWI(G-NIR)/MNDWI(G-SWIR1)"
+                "分开命名：NDMI 用 NIR-SWIR1，表征水分而非直接提水体。",
+        "needs": ["nir", "swir1"], "thermal": False,
+        "ramp": "veg", "range": [-1, 1],
+    },
+    "MSAVI2": {
+        "reference": "Qi et al. 1994, doi:10.1016/0034-4257(94)90113-9",
+        "category": "vegetation",
+        "label": "MSAVI2 改进型土壤调节植被指数", "group": "植被",
+        "formula": "[2N+1 - sqrt((2N+1)^2 - 8(N-R))] / 2",
+        "desc": "无需人工设定 L 的土壤调节指数，适合矿区稀疏植被。根号内 < -1e-6 "
+                "判为无效；[-1e-6,0) 按浮点舍入钳 0（容差写入结果 extra）。",
+        "needs": ["red", "nir"], "thermal": False,
+        "ramp": "veg", "range": [-0.2, 1],
+    },
+    "NDRE": {
+        "reference": "Barnes et al. 2000（红边归一化差）",
+        "category": "vegetation",
+        "label": "NDRE 归一化红边指数", "group": "植被",
+        "formula": "(N - RE) / (N + RE)",
+        "desc": "红边对叶绿素敏感，高覆盖区比 NDVI 不易饱和。哨兵-2 推荐 N=B8A(20m)、"
+                "RE=B05(20m)；无 B8A 时回退宽近红外 B8 并在结果中显式标注。"
+                "实际所用波段与分辨率写入结果 extra。",
+        # needs 只列必需波段：nir2（B8A）为可选增强，缺失时回退 nir，
+        # 因此不纳入缺波段校验，避免仅含 B08+B05 的场景被误判为缺波段。
+        "needs": ["nir", "re"], "thermal": False,
+        "optional_needs": ["nir2"],
+        "ramp": "veg", "range": [-1, 1],
+    },
+    "AWEI": {
+        "reference": "Feyisa et al. 2014, doi:10.1016/j.rse.2014.02.014",
+        "category": "water",
+        "label": "AWEI 自动水体提取指数", "group": "水体/裸土",
+        "formula": "阴影型 AWEIsh = B + 2.5G - 1.5(N+S1) - 0.25S2；"
+                   "非阴影型 AWEInsh = 4(G-S1) - (0.25N + 2.75S2)",
+        "desc": "自动水体提取，两种口径由参数模板显式指定。线性组合不裁切到 [-1,1]，"
+                "以保留阴影/非阴影区分度。",
+        "needs": ["blue", "green", "nir", "swir1", "swir2"], "thermal": False,
+        "ramp": "water", "range": [-2, 2],
+        "params": {
+            "formula": {"type": "select", "default": "shadow", "label": "计算式",
+                        "options": {"shadow": "阴影型 AWEIsh（B+2.5G-1.5(N+S1)-0.25S2）",
+                                    "non_shadow": "非阴影型 AWEInsh（4(G-S1)-(0.25N+2.75S2)）"}},
+        },
+    },
+    "NDBSI": {
+        "reference": "徐涵秋 2013 / Zha et al. 2003，(SI+IBI)/2",
+        "category": "composite",
+        "label": "NDBSI 归一化裸土建筑指数", "group": "综合生态",
+        "formula": "(SI + IBI) / 2；SI=(S1+R-N-B)/(S1+R+N+B)；"
+                   "IBI 采用 Xu 2008 比值式（与 RSEI 内部口径一致）",
+        "desc": "RSEI 干度分量的独立入口，便于单独制图与统计。IBI 逐像元与 RSEI "
+                "内部实现一致（Xu 2008 比值式，非归一化差近似）。",
+        "needs": ["blue", "green", "red", "nir", "swir1"], "thermal": False,
+        "ramp": "dry", "range": [-1, 2],
+    },
+    "WET": {
+        "reference": "Baig et al. 2014 (Landsat OLI) / Shi & Xu 2019 (S2 MSI)",
+        "category": "composite",
+        "label": "WET 缨帽湿度分量", "group": "综合生态",
+        "formula": "[B, G, R, N, S1, S2] · TC_WETNESS[传感器]",
+        "desc": "复用 RSEI 的 TC_WETNESS 系数按 B/G/R/N/S1/S2 顺序点积。"
+                "未知传感器直接报错，禁止静默套用其他传感器系数。",
+        "needs": ["blue", "green", "red", "nir", "swir1", "swir2"], "thermal": False,
+        "ramp": "water", "range": [-1, 1],
+    },
+    # ---------------- 公式变体独立入口（M04-02） ----------------
+    "EVI2": {
+        "reference": "Jiang et al. 2008, doi:10.1016/j.rse.2008.06.006",
+        "category": "vegetation",
+        "label": "EVI2 两波段增强型植被指数", "group": "植被",
+        "formula": "2.5 × (NIR - RED) / (NIR + 2.4×RED + 1.0)",
+        "desc": "EVI 的两波段公式变体，免蓝波段。独立文件/图例/统计，不覆盖 EVI。",
+        "needs": ["red", "nir"], "thermal": False,
+        "ramp": "veg", "range": [-0.2, 0.9],
+        "variant_of": "EVI", "formula_id": "evi2",
+    },
+    "MNDWI": {
+        "reference": "Xu 2006, doi:10.1080/01431160600589179",
+        "category": "water",
+        "label": "MNDWI 改进归一化水体指数", "group": "水体/裸土",
+        "formula": "(GREEN - SWIR1) / (GREEN + SWIR1)",
+        "desc": "NDWI 的 SWIR1 公式变体，抑制建筑/裸土噪声。独立文件/统计，不覆盖 NDWI。",
+        "needs": ["green", "swir1"], "thermal": False,
+        "ramp": "water", "range": [-0.8, 0.8],
+        "variant_of": "NDWI", "formula_id": "mndwi",
+    },
+    "IBI_ASI": {
+        "reference": "Xu 2008 / ASI v1 归一化式",
+        "category": "urban",
+        "label": "IBI-ASIv1 建筑用地指数（归一化式）", "group": "城市与热环境",
+        "formula": "(NDBI-(SAVI+MNDWI)/2)/(NDBI+(SAVI+MNDWI)/2)",
+        "desc": "IBI 的 ASI-v1 公式变体，独立文件/统计。分母趋零像元置 NoData 并告警，"
+                "仅适合水体占比低的纯城市建成区。",
+        "needs": ["green", "red", "nir", "swir1"], "thermal": False,
+        "ramp": "dry", "range": [0, 2],
+        "variant_of": "IBI", "formula_id": "asi_v1",
+    },
 }
 
 ORDER = ["NDVI", "FVC", "SAVI", "EVI", "NDWI", "BSI",
-         "LST", "TVDI", "RSEI", "NDBI", "IBI", "UTFVI"]
+         "LST", "TVDI", "RSEI", "NDBI", "IBI", "UTFVI",
+         "NDMI", "MSAVI2", "NDRE", "AWEI", "NDBSI", "WET",
+         "EVI2", "MNDWI", "IBI_ASI"]
+
+# ---------------- 公式变体元数据（M04-02 / RS-14） ----------------
+# 每个变体映射到独立输出入口名：同批计算两种公式时文件/图例/统计互不覆盖。
+# 默认公式映射到基础入口名，保证旧调用零回归。
+FORMULA_VARIANTS = {
+    "EVI": {"evi": {"entry": "EVI", "label": "EVI 三波段标准式"},
+            "evi2": {"entry": "EVI2", "label": "EVI2 两波段免蓝",
+                     "needs": ["red", "nir"]}},
+    "NDWI": {"mndwi": {"entry": "NDWI", "label": "MNDWI（NDWI 默认式）",
+                       "needs": ["green", "swir1"]},
+             "ndwi": {"entry": "NDWI_NIR", "label": "NDWI（McFeeters G-NIR）",
+                      "needs": ["green", "nir"]}},
+    "IBI": {"xu2008": {"entry": "IBI", "label": "IBI Xu2008 比值式"},
+            "asi_v1": {"entry": "IBI_ASI", "label": "IBI ASI-v1 归一化式"}},
+    "AWEI": {"shadow": {"entry": "AWEI", "label": "AWEIsh 阴影型"},
+             "non_shadow": {"entry": "AWEI_NSH", "label": "AWEInsh 非阴影型",
+                            "needs": ["green", "nir", "swir1", "swir2"]}},
+}
+
+# 业务名称检索别名：前端/接口可按任一别名检索到对应入口（EVI2/MNDWI 等）
+ALIASES = {
+    "EVI2": "EVI2", "MNDWI": "MNDWI", "IBI_ASI": "IBI_ASI",
+    "IBI_ASIv1": "IBI_ASI", "IBI_ASI_V1": "IBI_ASI",
+    "NDWI_NIR": "NDWI_NIR", "NDWI_McFeeters": "NDWI_NIR", "NDWI_G_NIR": "NDWI_NIR",
+    "AWEIsh": "AWEI", "AWEI_sh": "AWEI", "AWEI_shadow": "AWEI",
+    "AWEInsh": "AWEI_NSH", "AWEI_nsh": "AWEI_NSH", "AWEI_non_shadow": "AWEI_NSH",
+    "MSAVI": "MSAVI2", "MSAVI-2": "MSAVI2",
+    "TCW": "WET", "TC_WETNESS": "WET", "WETNESS": "WET",
+    "NDBSI": "NDBSI", "NDMI": "NDMI", "NDRE": "NDRE", "AWEI": "AWEI",
+}
+
+
+def search_entry(name: str) -> str | None:
+    """把业务名称/别名解析为规范入口名；未知返回 None。"""
+    if not name:
+        return None
+    key = str(name).strip()
+    if key in SPECS:
+        return key
+    return ALIASES.get(key)
+
+
+def _variant(index: str, params: dict | None = None):
+    """返回 (formula_key, variant_meta, output_entry)；无变体返回 (None, None, index)。"""
+    variants = FORMULA_VARIANTS.get(index)
+    if not variants:
+        return None, None, index
+    # 兼容两种调用约定：ctx.p() 返回的「参数本体」与接口层的 {index: 参数本体}
+    if (params and len(params) == 1 and index in params
+            and isinstance(params[index], dict)):
+        params = params[index]
+    p = clean_params(index, params)
+    fk = p.get("formula")
+    meta = variants.get(fk)
+    if meta is None:
+        fk = default_params(index).get("formula")
+        meta = variants.get(fk)
+    if meta is None:
+        return None, None, index
+    return fk, meta, meta.get("entry", index)
+
+
+def output_name(index: str, params: dict | None = None) -> str:
+    """按所选公式返回输出入口名（用于文件/缓存/历史隔离）。
+
+    默认公式返回基础入口名（旧调用零回归）；非默认公式返回独立变体入口名。
+    """
+    return _variant(index, params)[2]
+
+
+def needs_for(index: str, params: dict | None = None) -> list:
+    """按所选公式返回真正需要的波段（RS-14：EVI2 免蓝波段）。
+
+    前端波段规划与后端 check_scene 应共用本规则，避免两波段场景被误判缺蓝。
+    """
+    _, meta, name = _variant(index, params)
+    if meta and meta.get("needs"):
+        return list(meta["needs"])
+    spec = SPECS.get(name) or SPECS.get(index, {})
+    return list(spec.get("needs", []))
+
+
+def ensure_variant_spec(index: str, params: dict | None = None) -> str:
+    """为运行时公式变体补齐 SPEC（如 NDWI 选原始 G-NIR 式），返回入口名。
+
+    显式变体入口（EVI2/MNDWI/IBI_ASI）已注册，此处仅对未预注册的口径动态补表，
+    保证 emit 能按变体名取到色带/范围，且 needs 与公式一致。
+    """
+    fk, meta, name = _variant(index, params)
+    if name in SPECS or meta is None:
+        return name
+    spec = dict(SPECS[index])
+    spec["label"] = f"{name}（{index} {meta.get('label', fk)} 公式变体）"
+    spec["variant_of"] = index
+    spec["formula_id"] = fk
+    spec["needs"] = list(meta.get("needs") or spec.get("needs", []))
+    # 变体入口已锁定公式，不再暴露 formula 参数（避免与基础入口参数文档重复）
+    spec["params"] = {}
+    SPECS[name] = spec
+    return name
 
 
 def default_params(index: str) -> dict:
@@ -485,6 +691,14 @@ def clean_global(opts: dict | None) -> dict:
 
 def specs_payload() -> dict:
     """供 /api/indices 返回（去掉内部字段）"""
+    needs_by_formula = {}
+    for idx, variants in FORMULA_VARIANTS.items():
+        base = SPECS.get(idx, {}).get("needs", [])
+        needs_by_formula[idx] = {
+            fk: list(meta.get("needs", base)) for fk, meta in variants.items()
+        }
     return {"order": ORDER, "specs": SPECS, "global": GLOBAL_PARAMS,
             "class_colors": CLASS_COLORS, "class_schemes": CLASS_SCHEMES,
-            "ramps": ramp_payload()}
+            "ramps": ramp_payload(),
+            "aliases": ALIASES, "formula_variants": FORMULA_VARIANTS,
+            "needs_by_formula": needs_by_formula}

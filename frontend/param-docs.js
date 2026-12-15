@@ -406,6 +406,14 @@ const PARAM_DOCS = {
     effect: "阈值越低判为水体越多，可能把湿裸地误判为水。",
     tip: "浑浊煤泥水/尾矿库建议 0.1–0.2 更严格，减少湿裸地误判。"
   },
+  "idx.AWEI.formula": {
+    name: "计算式（AWEI）",
+    meaning: "AWEI 自动水体提取指数的两种口径，由模板显式指定。阴影型 AWEIsh=B+2.5G-1.5(N+S1)-0.25S2；非阴影型 AWEInsh=4(G-S1)-(0.25N+2.75S2)。",
+    range: "shadow（阴影型，默认）/ non_shadow（非阴影型）",
+    default: "shadow",
+    effect: "两种都是线性组合，不裁切到 [-1,1]（裁切会破坏阴影/非阴影的区分度）。阴影型对山体阴影区更稳健；非阴影型对建成区水体更敏感。",
+    tip: "矿区山地阴影多选 shadow；平坦城市/尾矿库积水可选 non_shadow 并与阴影型并列判读。"
+  },
   "idx.LST.unit": {
     name: "温度单位（LST）",
     meaning: "地表温度输出单位。",

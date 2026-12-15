@@ -34,3 +34,6 @@ tools/ui_bd_import.py
 
 # SAM 模型权重（375MB~2.4GB，体积过大不入库；首次运行自动下载）
 models/
+
+# V1.2 回退快照（不入库，git 自身可回退）
+.snapshot-v12/

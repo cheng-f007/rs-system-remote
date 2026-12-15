@@ -65,14 +65,52 @@ def test_match_gf_priority():
 
 
 @pytest.mark.parametrize("fn", [
-    "T49QCC_20210502T032249_B8A_20m.jp2",  # B8A 窄近红不应判为 nir
-    "T49QCC_20210502T032249_B05_20m.jp2",  # B05 不识别
     "T49QCC_20210502T032249_B06_20m.jp2",
+    "T49QCC_20210502T032249_B07_20m.jp2",
     "T49QCC_20210502T032249_B09_60m.jp2",
+    "T49QCC_20210502T032249_B10_60m.jp2",
 ])
 def test_not_overmatch(fn):
     """非目标波段不得误匹配"""
     assert _match(fn) is None
+
+
+@pytest.mark.parametrize("fn,band", [
+    ("T49QCC_20210502T032249_B05_20m.jp2", "re"),      # 红边（NDRE）
+    ("T49QCC_20210502T032249_B8A_20m.jp2", "nir2"),    # 窄近红外独立逻辑波段
+    ("T49SCC_20261103T032911_B05_20m.jp2", "re"),
+    ("T49SCC_20261103T032911_B8A_20m.jp2", "nir2"),
+])
+def test_red_edge_bands(fn, band):
+    """B05/B8A 现在有意识别（NDRE），但 B8A 绝不能占用逻辑波段 nir。
+
+    B8A 与 B08 在 L1C 平铺目录下同为无后缀、_band_score 同为 2 分，
+    若映射到 nir，胜者由 os.walk 顺序决定，NDVI 会随机换波段。
+    """
+    assert _match(fn) == band
+    assert _match(fn) != "nir"
+
+
+def test_b8a_never_takes_over_nir(tmp_path):
+    """同时存在 B08 与 B8A 时，逻辑波段 nir 必须锁定 B08。"""
+    import numpy as np
+    import rasterio
+    from rasterio.transform import from_origin
+
+    imgdir = tmp_path / "IMG_DATA"
+    imgdir.mkdir()
+    tf = from_origin(500000, 4200000, 10, 10)
+    # 故意让 B8A 先于 B08 写入，验证遍历顺序不影响结果
+    for b in ("B8A", "B08", "B05"):
+        p = imgdir / f"T49QCC_20210502T032249_{b}.jp2"
+        with rasterio.open(p, "w", driver="GTiff", width=16, height=16,
+                           count=1, dtype="uint16", transform=tf,
+                           crs="EPSG:32649") as ds:
+            ds.write(np.full((16, 16), 2000, np.uint16), 1)
+    bands = scan_bands(str(tmp_path))
+    assert bands["nir"].endswith("B08.jp2")
+    assert bands["nir2"].endswith("B8A.jp2")
+    assert bands["re"].endswith("B05.jp2")
 
 
 # ---------- 下载后缀选择 ----------
@@ -83,6 +121,22 @@ def test_band_suffixes_by_level():
     assert band_suffixes_for(l2a) == BAND_SUFFIXES_L2A
     assert "SCL_20m.jp2" not in BAND_SUFFIXES_L1C  # L1C 无 SCL
     assert "SCL_20m.jp2" in BAND_SUFFIXES_L2A
+
+
+def test_band_suffixes_red_edge_on_demand():
+    """红边波段默认不下载，仅 need_red_edge=True 时追加（控制下载体积）。"""
+    l1c = "S2B_MSIL1C_20210502T032249_N0509_R018_T49QCC.SAFE"
+    l2a = "S2B_MSIL2A_20220228T102849_N0400_R108_T31UGR.SAFE"
+    # 默认：不含红边，体积与旧行为一致
+    assert not any(s.startswith(("B05", "B8A")) for s in band_suffixes_for(l2a))
+    assert not any(s.startswith(("B05", "B8A")) for s in band_suffixes_for(l1c))
+    # NDRE：追加 B05/B8A
+    s2 = band_suffixes_for(l2a, need_red_edge=True)
+    assert "B05_20m.jp2" in s2 and "B8A_20m.jp2" in s2
+    assert set(BAND_SUFFIXES_L2A) <= set(s2)
+    s1 = band_suffixes_for(l1c, need_red_edge=True)
+    assert "B05.jp2" in s1 and "B8A.jp2" in s1
+    assert set(BAND_SUFFIXES_L1C) <= set(s1)
 
 
 # ---------- BOA 偏移 ----------

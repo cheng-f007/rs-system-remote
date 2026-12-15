@@ -10,17 +10,22 @@
 
 依赖：lightgbm + numpy + scipy(可选)；不引 sklearn。
 """
+import importlib
 import json
 import os
+import uuid
 from datetime import datetime
 
 import numpy as np
 
+# RS-10：保留导入期异常对象，status() 才能区分「未安装」与「动态库加载失败」。
+_LGB_IMPORT_ERROR: Exception | None = None
 try:
     import lightgbm as lgb
     LGB_AVAILABLE = True
     LGB_VERSION = getattr(lgb, "__version__", "unknown")
-except Exception:
+except Exception as e:
+    _LGB_IMPORT_ERROR = e
     lgb = None
     LGB_AVAILABLE = False
     LGB_VERSION = None
@@ -59,24 +64,89 @@ class MLError(RuntimeError):
     """ML 模块错误（缺依赖 / 无样本 / 无模型）"""
 
 
+# ---------------- RS-10 依赖诊断（纯函数式，可注入 importer 模拟失败） ----------------
+def _looks_like_dll_error(exc: BaseException) -> bool:
+    """Windows 上 DLL 加载失败既可能是 OSError 也可能是 ImportError，按文案兜底。"""
+    msg = str(exc).lower()
+    return ("dll load failed" in msg or "winerror 126" in msg
+            or "winerror 127" in msg or "winerror 193" in msg
+            or "cannot open shared object file" in msg)
+
+
+def _classify_lgb_error(exc: BaseException) -> tuple[str, str]:
+    if _looks_like_dll_error(exc) or isinstance(exc, OSError):
+        return "dll_load_failed", (
+            "LightGBM 动态库加载失败（Windows 常见：缺 Visual C++ 运行库、"
+            "CPU 指令集/系统版本不兼容）。请安装 VC++ 2015-2022 运行库，"
+            "必要时重装匹配本机的 lightgbm 轮子，并重启后端服务。"
+            "二至四期决策树分析不受影响，仅五期 ML 分类不可用。")
+    if isinstance(exc, (ModuleNotFoundError, ImportError)):
+        missing = getattr(exc, "name", None) or ""
+        tail = f"（缺失模块：{missing}）" if missing else ""
+        return "not_installed", (
+            f"lightgbm 未安装或依赖缺失{tail}：请在部署环境执行 pip install lightgbm，"
+            "安装完成后需重启后端服务才能生效（依赖在启动时加载）。"
+            "requirements.txt 已包含该依赖；二至四期决策树分析不受影响，仅五期 ML 分类不可用。")
+    return "runtime_error", (
+        f"LightGBM 初始化时发生运行时错误：{exc}。请检查运行环境与版本兼容性后重启后端。")
+
+
+def _default_lgb_importer():
+    """默认 importer：复用启动期导入结果；否则重新 importlib 试探。"""
+    if LGB_AVAILABLE and lgb is not None:
+        return lgb
+    if _LGB_IMPORT_ERROR is not None:
+        raise _LGB_IMPORT_ERROR
+    return importlib.import_module("lightgbm")
+
+
+def diagnose_lightgbm(*, importer=None) -> dict:
+    """LightGBM 依赖诊断。importer 可注入 mock，不触发 pip / 下载。
+
+    返回 {available, kind, reason, detail}；kind ∈ ok/not_installed/
+    dll_load_failed/runtime_error。
+    """
+    importer = importer or _default_lgb_importer
+    try:
+        mod = importer()
+    except Exception as e:
+        kind, reason = _classify_lgb_error(e)
+        return {"available": False, "kind": kind, "reason": reason,
+                "detail": f"{type(e).__name__}: {e}"}
+    if mod is None:
+        kind, reason = _classify_lgb_error(ModuleNotFoundError("lightgbm"))
+        return {"available": False, "kind": kind, "reason": reason,
+                "detail": "importer 返回 None"}
+    version = getattr(mod, "__version__", "unknown")
+    return {"available": True, "kind": "ok",
+            "reason": f"LightGBM 依赖就绪（version={version}）",
+            "detail": f"version={version}"}
+
+
 def _require_lgb():
-    if not LGB_AVAILABLE:
-        raise MLError("lightgbm 未安装，无法使用机器学习分类（pip install lightgbm）")
+    if not LGB_AVAILABLE or lgb is None:
+        raise MLError(diagnose_lightgbm()["reason"])
 
 
 def status() -> dict:
-    """依赖状态 + 当前激活模型（供前端 /api/eco/ml/status，HTTP 200 降级）"""
+    """依赖状态 + 当前激活模型（供前端 /api/eco/ml/status，HTTP 200 降级）。
+
+    RS-10：kind 细分 lightgbm 未安装 / 动态库加载失败；
+    RS-11：显式回传活动模型的 validation_method / validation_label。
+    """
+    diag = diagnose_lightgbm()
     active = active_model()
+    active_meta = active.get("meta") if active else None
     return {
-        "available": LGB_AVAILABLE,
+        "available": diag["available"],
+        "kind": diag["kind"],
         "lightgbm_version": LGB_VERSION,
-        "reason": None if LGB_AVAILABLE else (
-            "lightgbm 未安装：请在部署环境执行 pip install lightgbm，"
-            "安装完成后需重启后端服务才能生效（依赖在启动时加载）。"
-            "requirements.txt 已包含该依赖；二至四期决策树分析不受影响，仅五期 ML 分类不可用。"
-        ),
+        "reason": diag["reason"],
+        "detail": diag["detail"],
         "active_model": active.get("version") if active else None,
-        "active_meta": active.get("meta") if active else None,
+        "active_meta": active_meta,
+        "validation_method": (active_meta or {}).get("validation_method"),
+        "validation_label": (active_meta or {}).get("validation_label"),
         "model_count": len(list_models()),
         "feature_order": list(FEATURE_ORDER),
         "classes": ECO_CLASSES,
@@ -141,7 +211,103 @@ def set_active(version: str) -> dict:
 
 
 def _new_version_id() -> str:
-    return "eco_v" + datetime.now().strftime("%Y%m%d_%H%M%S")
+    """RS-11：秒级时间戳 + 4 位唯一后缀，避免连续两次训练同秒重名。"""
+    base = "eco_v" + datetime.now().strftime("%Y%m%d_%H%M%S")
+    for _ in range(100):
+        version = f"{base}_{uuid.uuid4().hex[:4]}"
+        if not os.path.exists(os.path.join(MODELS_DIR, version)):
+            return version
+    return f"{base}_{uuid.uuid4().hex}"   # 极端碰撞兜底
+
+
+# ---------------- RS-11 验证口径 ----------------
+VALIDATION_LABELS = {
+    "spatial-holdout": "空间分块留出验证（真实坐标 64px 块，防空间自相关泄漏）",
+    "stratified-random": "分层随机验证（按类别分层随机划分，存在空间自相关泄漏风险）",
+}
+MIN_SAMPLES_FOR_SPATIAL = 500
+MIN_CLASSES_FOR_SPATIAL = 3
+MIN_VAL_PIXELS = 20
+
+
+def plan_validation(y: np.ndarray, rows: np.ndarray, cols: np.ndarray, *,
+                    val_frac: float = 0.2, strict_mode: bool = False,
+                    min_samples: int = MIN_SAMPLES_FOR_SPATIAL,
+                    min_classes: int = MIN_CLASSES_FOR_SPATIAL) -> tuple:
+    """划分训练/验证索引并返回显式验证口径。
+
+    返回 (tr, va, info)；info 固定含 validation_method、validation_label、
+    degraded、degradation_reason、sample_advice、split_method。
+    strict_mode=True 时样本不足 / 空间块类别不全直接抛 MLError 提示补样，
+    不做静默降级（RS-11 验收点）。
+    """
+    y = np.asarray(y)
+    rows, cols = np.asarray(rows), np.asarray(cols)
+    n = int(y.size)
+    classes_present = np.unique(y)
+    rng = np.random.default_rng(42)
+
+    def _stratified():
+        tr_list, va_list = [], []
+        for c in classes_present:
+            idx = np.flatnonzero(y == c)
+            rng.shuffle(idx)
+            nv = max(1, int(len(idx) * val_frac))
+            va_list.append(idx[:nv])
+            tr_list.append(idx[nv:])
+        return np.concatenate(tr_list), np.concatenate(va_list)
+
+    reasons = []
+    if n < min_samples:
+        reasons.append(f"有效样本 {n} < {min_samples}")
+    if len(classes_present) < min_classes:
+        reasons.append(f"类别数 {len(classes_present)} < {min_classes}")
+    advice = ("建议补充样本至 ≥%d 像元且覆盖 ≥%d 类后重训，以启用空间分块留出验证"
+              % (min_samples, min_classes))
+
+    if reasons:
+        why = "；".join(reasons)
+        if strict_mode:
+            raise MLError(f"严格验收模式：样本不满足空间分块验证要求（{why}）。{advice}")
+        tr, va = _stratified()
+        method = "stratified-random"
+        split_method = f"stratified-random (样本不足降级：{why})"
+    else:
+        tr, va, _ = acc.spatial_holdout(rows, cols, val_frac=val_frac,
+                                        block_size=64, seed=42)
+        tr, va = np.asarray(tr), np.asarray(va)
+        method = "spatial-holdout"
+        split_method = "spatial-holdout (真实坐标 64px 块)"
+        if va.size < MIN_VAL_PIXELS or len(np.unique(y[va])) < len(classes_present):
+            why = (f"空间块验证集仅 {va.size} 像元 / {len(np.unique(y[va]))} 类，"
+                   f"全样本 {len(classes_present)} 类")
+            if strict_mode:
+                raise MLError(
+                    f"严格验收模式：{why}，空间分块验证不可用。"
+                    "建议补样、缩小 block_size 或提高 val_frac 后重训，勿改为随机划分。")
+            tr, va = _stratified()
+            method = "stratified-random"
+            split_method = f"stratified-random (空间块类别不全降级：{why})"
+
+    degraded = method != "spatial-holdout"
+    degrade_reason = None
+    if degraded:
+        degrade_reason = (reasons[0] if reasons
+                          else split_method.split("：", 1)[-1].rstrip(")"))
+    info = {
+        "validation_method": method,
+        "validation_label": VALIDATION_LABELS[method],
+        "validation_degraded": degraded,
+        "validation_degradation_reason": degrade_reason,
+        "validation_sample_advice": advice if degraded else None,
+        "strict_mode": bool(strict_mode),
+        "n_samples": n,
+        "n_classes": int(len(classes_present)),
+        "n_train": int(tr.size),
+        "n_val": int(va.size),
+        "split_method": split_method,
+    }
+    return tr, va, info
 
 
 # ---------------- 训练 ----------------
@@ -149,11 +315,12 @@ def train(scene_ids: list[str], *, source: str = "tree", label_path: str | None 
           params: dict | None = None, num_boost_round: int = DEFAULT_ROUNDS,
           min_conf: float = 0.7, max_per_class: int = 20000,
           target_size: tuple | None = None, val_frac: float = 0.2,
-          update=None) -> dict:
+          strict_mode: bool = False, update=None) -> dict:
     """异步训练（update(p,msg) 回调进度）。
 
     多景训练：逐景抽样本 → 拼特征矩阵 → 空间分块 holdout → LightGBM → 精度评价 → 落盘。
     target_size: 推理栅格尺寸 (H,W)，用于从本地标签定位；None 时取首景尺寸。
+    strict_mode: 严格验收模式，样本不足时提示补样而非静默降级（RS-11）。
     """
     _require_lgb()
     if not scene_ids:
@@ -207,45 +374,13 @@ def train(scene_ids: list[str], *, source: str = "tree", label_path: str | None 
     rows_all, cols_all = rows_all[any_finite], cols_all[any_finite]
     if X.shape[0] < 50:
         raise MLError(f"有效样本仅 {X.shape[0]} (<50)，无法训练")
-    update(0.42, f"样本 {X.shape[0]} 像元 / {X.shape[1]} 特征，空间分块划分…")
-
-    # 3) 验证集划分：优先空间分块 holdout（防空间自相关泄漏）；
-    #    但小样本/少类别时空间块可能不包含某类，导致验证集类别缺失、OA 失真，
-    #    此时退化为"按类别分层随机划分"，保证 train/val 各类都有代表。
     n = X.shape[0]
-    classes_present = np.unique(y)
-    rng = np.random.default_rng(42)
-    use_stratified = (n < 500 or len(classes_present) < 3)
-    if use_stratified:
-        tr_list, va_list = [], []
-        for c in classes_present:
-            idx = np.flatnonzero(y == c)
-            rng.shuffle(idx)
-            nv = max(1, int(len(idx) * val_frac))
-            va_list.append(idx[:nv])
-            tr_list.append(idx[nv:])
-        va = np.concatenate(va_list)
-        tr = np.concatenate(tr_list)
-        split_method = "stratified-random (小样本/少类别退化)"
-    else:
-        # 按真实像元坐标做空间块划分（复用 accuracy.spatial_holdout），
-        # 原实现按样本序号分块，样本按类别拼接导致块近乎纯类 → 空间泄漏、精度虚高。
-        tr, va, _ = acc.spatial_holdout(rows_all, cols_all, val_frac=val_frac,
-                                        block_size=64, seed=42)
-        tr, va = np.asarray(tr), np.asarray(va)
-        split_method = "spatial-holdout (真实坐标 64px 块)"
-        if va.size < 20 or len(np.unique(y[va])) < len(classes_present):
-            # 空间块验证集类别不全 → 退化分层（保留显式标注，避免误判精度）
-            tr_list, va_list = [], []
-            for c in classes_present:
-                idx = np.flatnonzero(y == c)
-                rng.shuffle(idx)
-                nv = max(1, int(len(idx) * val_frac))
-                va_list.append(idx[:nv])
-                tr_list.append(idx[nv:])
-            va = np.concatenate(va_list)
-            tr = np.concatenate(tr_list)
-            split_method = "stratified-random (空间块类别不全退化)"
+    update(0.42, f"样本 {n} 像元 / {X.shape[1]} 特征，验证划分中…")
+
+    # 3) 验证集划分（RS-11）：空间分块与分层随机分开标注，严格模式不静默降级
+    tr, va, val_info = plan_validation(
+        y, rows_all, cols_all, val_frac=val_frac, strict_mode=strict_mode)
+    update(0.45, f"{val_info['validation_label']}：train={val_info['n_train']} / val={val_info['n_val']}")
 
     # 4) 训练
     p = dict(DEFAULT_PARAMS)
@@ -270,12 +405,18 @@ def train(scene_ids: list[str], *, source: str = "tree", label_path: str | None 
     _ensure_models_dir()
     os.makedirs(d, exist_ok=True)
     booster.save_model(os.path.join(d, "model.txt"))
+    # 激活条件：仅当前无有效活动模型时自动激活首版；后续版本需显式 activate。
+    # 注意 meta.json 尚未写出，active_model() 此刻读不到本版本，直接用 prior/version 判定。
+    prior = active_model()
+    activated = False
+    if not prior:
+        set_active(version)
+        activated = True
+    active_version = version if activated else (prior["version"] if prior else None)
     meta = {
         "version": version, "created": datetime.now().isoformat(timespec="seconds"),
         "source": source, "label_path": label_path,
         "scene_ids": list(scene_ids), "n_samples": int(n),
-        "n_train": int(tr.size), "n_val": int(va.size),
-        "split_method": split_method,
         "per_class": {str(k): v for k, v in smp_class_counts(y).items()},
         "feature_order": list(FEATURE_ORDER), "params": p,
         "num_boost_round": int(num_boost_round),
@@ -283,15 +424,24 @@ def train(scene_ids: list[str], *, source: str = "tree", label_path: str | None 
         "accuracy": report, "area_adjusted": area_est,
         "sensor": meta_first.get("sensor"),
         "method": "lgbm", "rules_version": "ml-v1",
-        "boundary_note": "伪标签训练，精度为验证集内精度；跨传感器/跨期需同模型同特征",
+        **val_info,
+        "activated": activated, "active_version": active_version,
+        "boundary_note": (f"伪标签训练，精度为{val_info['validation_label']}内精度，"
+                          "非独立实地验证；跨传感器/跨期需同模型同特征"),
     }
     with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
-    if not active_model():
-        set_active(version)
-    update(0.98, "模型已保存并激活" if not ptr_active_matches(version) else "模型已保存")
+    if activated:
+        update(0.98, f"模型 {version} 已保存并激活（当前活动版本 {active_version}）")
+    else:
+        update(0.98, f"模型 {version} 已保存（活动版本仍为 {active_version}，"
+                     f"如需切换请激活 {version}）")
     return {"version": version, "meta": meta, "accuracy": report,
-            "note": "伪标签训练；验证集精度仅作参考，非独立实地验证"}
+            "validation_method": val_info["validation_method"],
+            "validation_label": val_info["validation_label"],
+            "active_version": active_version, "activated": activated,
+            "note": (f"伪标签训练；{val_info['validation_label']}内精度仅作参考，"
+                     "非独立实地验证")}
 
 
 def smp_class_counts(y: np.ndarray) -> dict:
@@ -368,6 +518,8 @@ def predict(scene_id: str, version: str | None = None, bbox=None,
             "codes_tif": os.path.join(out_dir, "codes.tif"),
             "conf_tif": os.path.join(out_dir, "conf.tif"),
             "meta": os.path.join(out_dir, "meta.json"),
+            "model_version": version,
+            "active_version": (active_model() or {}).get("version"),
             "classes": stats["classes"], "stats": stats,
             "note": "LightGBM 伪标签模型推理，独立于决策树结果"}
 
@@ -415,6 +567,18 @@ def compare(scene_id: str, version: str | None = None) -> dict:
     ml_path = os.path.join(ml_dir, "codes.tif")
     if not os.path.isfile(ml_path):
         raise MLError("该场景尚无 ML 分类结果，请先执行 ML 预测")
+    # RS-11：对比必须显式声明所用 ML 模型版本，并与请求版本核对，防止版本错配。
+    ml_model_version = None
+    meta_path = os.path.join(ml_dir, "meta.json")
+    if os.path.isfile(meta_path):
+        try:
+            with open(meta_path, "r", encoding="utf-8") as f:
+                ml_model_version = json.load(f).get("model_version")
+        except Exception:
+            ml_model_version = None
+    if version and ml_model_version and version != ml_model_version:
+        raise MLError(f"指定版本 {version} 与该场景 ML 预测所用版本 "
+                      f"{ml_model_version} 不一致，请先用该版本重新预测再对比")
     with rio.open(ml_path) as ds:
         if (ds.height, ds.width) != (prof["height"], prof["width"]):
             raise MLError("ML 与决策树栅格尺寸不一致，无法对比")
@@ -437,5 +601,7 @@ def compare(scene_id: str, version: str | None = None) -> dict:
                           "delta_km2": round((nm - nt) * px, 4)})
     return {"scene_id": scene_id, "reference": "决策树 ECO.tif",
             "comparison": "ML ECO_ML/codes.tif", "agree_pixels": int(valid.sum()),
+            "ml_model_version": ml_model_version,
+            "active_version": (active_model() or {}).get("version"),
             "accuracy": report, "area": area_rows,
             "note": "以决策树为参考计算一致性，非绝对精度；两者均为像素级分类"}

@@ -280,3 +280,105 @@ def get_task(task_id: str) -> dict | None:
 def list_tasks() -> list:
     with _lock:
         return [dict(t) for t in _tasks.values()]
+
+
+# ---------------- RS-03 批处理部分失败 ----------------
+# 状态语义：全流程成功=done，成败混合=partial_success，全部失败=failed，取消=cancelled
+BATCH_STATUS_LABEL = {
+    "done": "全部成功",
+    "partial_success": "部分成功",
+    "failed": "全部失败",
+    "cancelled": "已取消",
+    "skipped": "全部跳过",
+}
+
+
+def subitem_key(item: dict) -> tuple:
+    """批处理子项的稳定标识（用于按失败子项重试时匹配）。"""
+    if not isinstance(item, dict):
+        return ("", "")
+    return (str(item.get("index") or ""), str(item.get("scene_id") or ""))
+
+
+def batch_summary(items, cancelled: bool = False) -> dict:
+    """RS-03：把逐子项结果归一化成成功/失败/跳过计数与批处理状态。
+
+    约定（与 run_indices 的返回结构一致）：
+      · 成功项：含Truthy的 ``tif`` 且无 ``error``（或 ``ok`` 为 True）；
+      · 失败项：含Truthy的 ``error``；
+      · 跳过项：``skipped`` 为 True，或既无 tif/ok 又无 error。
+    不修改入参；失败明细保留完整字段，供导出与筛选使用。
+    """
+    items = list(items or [])
+    ok, failed, skipped = [], [], []
+    for it in items:
+        if not isinstance(it, dict):
+            failed.append({"error": "无效结果项", "raw": str(it)})
+        elif it.get("skipped"):
+            skipped.append(it)
+        elif it.get("error"):
+            failed.append(it)
+        elif it.get("tif") or it.get("ok"):
+            ok.append(it)
+        else:
+            skipped.append(it)
+    total = len(items)
+    if cancelled:
+        status = "cancelled"
+    elif ok and not failed and not skipped:
+        status = "done"
+    elif failed and not ok:
+        status = "failed"
+    elif ok and (failed or skipped):
+        status = "partial_success"
+    elif skipped and not ok and not failed:
+        status = "skipped"
+    else:
+        status = "failed"
+    return {
+        "status": status,
+        "status_label": BATCH_STATUS_LABEL.get(status, status),
+        "total": total,
+        "success_count": len(ok),
+        "failed_count": len(failed),
+        "skipped_count": len(skipped),
+        "success": [copy.deepcopy(x) for x in ok],
+        "failures": [copy.deepcopy(x) for x in failed],
+        "skipped": [copy.deepcopy(x) for x in skipped],
+    }
+
+
+def failure_rows(summary: dict) -> list[dict]:
+    """RS-03：失败明细的扁平行，适合导出 CSV / 看板筛选。"""
+    rows = []
+    for f in (summary or {}).get("failures") or []:
+        rows.append({
+            "index": f.get("index") or "",
+            "scene_id": f.get("scene_id") or "",
+            "error": str(f.get("error") or ""),
+        })
+    return rows
+
+
+def retry_subitems(items) -> list:
+    """RS-03：取出需要重试的失败子项（深拷贝，供 create_task 重新投递）。"""
+    summary = batch_summary(items)
+    return [copy.deepcopy(x) for x in summary["failures"]]
+
+
+def merge_retry_items(base_items, retry_items) -> list:
+    """RS-03：把重试成功项按 subitem_key 合并回原始批次，替换对应失败项。
+
+    重试仍失败的子项保留原始失败信息（以重试结果为准，若其带 error）。
+    """
+    merged = [copy.deepcopy(x) for x in (base_items or []) if isinstance(x, dict)]
+    idx = {subitem_key(it): i for i, it in enumerate(merged)}
+    for r in (retry_items or []):
+        if not isinstance(r, dict):
+            continue
+        key = subitem_key(r)
+        if key in idx:
+            merged[idx[key]] = copy.deepcopy(r)
+        else:
+            merged.append(copy.deepcopy(r))
+    return merged

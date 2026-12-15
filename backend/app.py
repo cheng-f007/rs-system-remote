@@ -39,6 +39,7 @@ from .indices.pipeline import (compute_array, diff_pair, preprocess_image_path,
 from .indices.utils import (DIVERGE_RAMP, colorize, downsample_rgb, pixel_area_km2,
                             result_url, results_base, save_png, save_result)
 from . import history as hist
+from . import dashboard_stats
 from . import coverage as coverage_mod
 from . import spatial_match as spatial_match_mod
 from . import mining
@@ -1319,7 +1320,9 @@ def api_process(p: ProcessIn):
     task_id = create_task("process", payload, run_indices, uniq, p.indices,
                           tuple(p.bbox) if p.bbox else None, gopts, params,
                           clip_ctx, p.full_scene_retry)
-    entry_id = hist.add("process", payload, task_id=task_id)
+    # RS-07：建任务时固化实际结果目录，后续用户改默认路径也不影响历史重跑
+    entry_id = hist.add("process", payload, task_id=task_id,
+                        result_dir=get_results_root())
     return {"task_id": task_id, "scenes": uniq, "indices": p.indices,
             "history_id": entry_id,
             "clip": ({"name": clip_ctx.get("name"),
@@ -1768,24 +1771,26 @@ def api_diff(q: DiffIn):
     note += _clip_note(clip_ctx)
     pseudo = {"scene_id": "DIFF"}
 
-    # 像元级变化构成（变好 / 稳定 / 变差），阈值随指数量纲调整
+    # RS-04：像元级变化统计统一走三态口径（可用/无有效像元/计算失败）。
+    # 旧实现在异常时回退 zero_change，把"计算失败"误报为"稳定 100%"，
+    # 会误导用户得出无变化结论；新实现在不可用时数值置 None 并给出 reason。
     th = {"LST": 1.0, "FVC": 0.05, "TVDI": 0.05}.get(q.index.upper(), 0.02)
     pxkm2 = pixel_area_km2(profile_b)
-    zero_change = {"improved_pct": 0.0, "degraded_pct": 0.0, "stable_pct": 0.0,
-                   "improved_km2": 0.0, "degraded_km2": 0.0, "threshold": th,
-                   "polarity": "lower_is_better" if _lower else "higher_is_better"}
     try:
         nv_full = int(np.isfinite(diff).sum())
-        sample = _sample_array(diff)      # 仅统计降采样，不改变输出 TIF 分辨率
-        vm = np.isfinite(sample)
-        nv = int(vm.sum())
-        if nv and nv_full:
-            change = _change_stats(sample[vm], th, q.index, nv_full, pxkm2)
-        else:
-            change = zero_change
+        change = hist.diff_stat_state(diff, th=th, index=q.index, pxkm2=pxkm2,
+                                      nv_full=nv_full, lower_is_better=_lower)
+        if change["state"] != "available":
+            logger.warning("差值统计不可用（%s）：%s", change["state"], change.get("reason"))
     except Exception as e:
-        logger.warning("差值变化统计失败，按零值返回：%s", e)
-        change = zero_change
+        # 兜底：即使状态函数本身异常也不返回零变化，明确标记失败
+        logger.exception("差值变化统计失败：%s", e)
+        change = {"state": "computation_failed", "state_label": "计算失败",
+                  "reason": str(e), "threshold": th,
+                  "polarity": "lower_is_better" if _lower else "higher_is_better",
+                  "valid_pct": 0.0, "improved_pct": None, "degraded_pct": None,
+                  "stable_pct": None, "improved_km2": None, "degraded_km2": None,
+                  "directional": False}
 
     info = save_result(pseudo, index_name, diff, profile_b,
                        extra={"index": index_name, "base_index": q.index.upper(),
@@ -2353,7 +2358,11 @@ def api_eco_ml_compare(q: EcoMlCompareIn):
 def api_history(kind: str | None = None, q: str | None = None, limit: int = 120):
     """历史记录列表（含运行时进度对账）"""
     items = hist.list_entries(kind, q, limit)
-    return {"items": items, "stats": hist.stats()}
+    # RS-12：看板统计统一口径（业务时区日统计 + 终态成功率）
+    # 用全量条目计算 KPI，不受列表 limit/q/kind 筛选影响，避免筛选后统计漂移。
+    all_items = hist.list_entries(None, None, 100000)
+    return {"items": items, "stats": hist.stats(),
+            "dashboard": dashboard_stats.dashboard_payload(all_items)}
 
 
 @app.get("/api/history/{entry_id}")
@@ -2377,6 +2386,28 @@ def _safe_comp(s: str, what: str = "参数") -> str:
 def _allowed_roots() -> list:
     return [os.path.abspath(p) for p in
             (get_results_root(), get_download_root(), DATA_DIR)]
+
+
+@app.get("/api/history/manifest/{entry_id}")
+def api_history_manifest(entry_id: str, page: int = 1, page_size: int = 50):
+    """RS-07：分页取回完整产物清单（含总字节/归档提示）。"""
+    if page < 1 or page_size < 1 or page_size > 500:
+        raise HTTPException(400, "page 与 page_size 须为正数，page_size ≤ 500")
+    out = hist.manifest_page(entry_id, page, page_size)
+    if out is None:
+        raise HTTPException(404, "历史记录不存在")
+    return out
+
+
+@app.get("/api/history/failures/{entry_id}")
+def api_history_failures(entry_id: str):
+    """RS-03：导出失败子项明细 CSV（Excel 可直接打开）。"""
+    text = hist.failures_csv(entry_id)
+    if text is None:
+        raise HTTPException(404, "历史记录不存在")
+    return Response(content=text, media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition":
+                             f'attachment; filename="failures_{entry_id}.csv"'})
 
 
 @app.get("/api/history/{entry_id}/file")
@@ -2917,6 +2948,735 @@ for _kind, _factory in (("download", _rebuild_download),
                         ("buildings", _rebuild_buildings),
                         ("eco_ml_train", _rebuild_ml)):
     register_task_factory(_kind, _factory)
+
+
+# ============================================================================
+# V1.3 / V1.5 / V1.6 业务路由集成（主代理独占 app.py）
+#   M01 项目与边界分区   -> projects.py
+#   M02 智能选景         -> selection.py + coverage.py
+#   M06-M08 矿山业务     -> mining.py 门面（mine_stats / mine_patches / mine_reclamation）
+#   M10 制图/报告/归档   -> reporting.py
+# 各模块只暴露可调用函数，路由与入参校验统一在本区块，不改实现模块内部。
+# ============================================================================
+from . import projects as projects_mod          # noqa: E402
+from . import selection as selection_mod        # noqa: E402
+from . import reporting as reporting_mod        # noqa: E402
+from . import mine_stats as mine_stats_mod      # noqa: E402
+from . import mine_patches as mine_patches_mod  # noqa: E402
+from .indices import geom as grid_geom          # noqa: E402
+
+
+def _proj_err(e: Exception) -> HTTPException:
+    """项目/选景模块的业务异常统一转 400，保留原始中文原因。"""
+    return HTTPException(400, str(e))
+
+
+# ---------------- M01 项目管理 ----------------
+@app.get("/api/projects")
+def api_projects(include_archived: bool = False, search: str = ""):
+    return {"items": projects_mod.list_projects(include_archived, search),
+            "active_project_id": projects_mod.active_project_id()}
+
+
+@app.post("/api/projects")
+def api_project_create(fields: dict):
+    try:
+        return projects_mod.create_project(fields)
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.get("/api/projects/active")
+def api_project_active():
+    return projects_mod.get_active_project() or {}
+
+
+@app.get("/api/projects/{project_id}")
+def api_project_get(project_id: str):
+    p = projects_mod.get_project(project_id)
+    if not p:
+        raise HTTPException(404, "项目不存在")
+    return p
+
+
+@app.patch("/api/projects/{project_id}")
+def api_project_update(project_id: str, patch: dict):
+    try:
+        return projects_mod.update_project(project_id, patch)
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.delete("/api/projects/{project_id}")
+def api_project_delete(project_id: str):
+    """删除前必须先看影响清单（前端先调 /impact 再二次确认）。"""
+    try:
+        return projects_mod.delete_project(project_id)
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.get("/api/projects/{project_id}/impact")
+def api_project_impact(project_id: str):
+    """M01-04：删除/归档前列明受影响对象，不修改任何数据。"""
+    return projects_mod.project_impact(project_id)
+
+
+@app.post("/api/projects/{project_id}/copy")
+def api_project_copy(project_id: str, body: dict):
+    try:
+        return projects_mod.copy_project(project_id, body.get("number"),
+                                         body.get("name"))
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.post("/api/projects/{project_id}/archive")
+def api_project_archive(project_id: str):
+    try:
+        return projects_mod.archive_project(project_id)
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.post("/api/projects/{project_id}/restore")
+def api_project_restore(project_id: str):
+    try:
+        return projects_mod.restore_project(project_id)
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.post("/api/projects/{project_id}/switch")
+def api_project_switch(project_id: str):
+    try:
+        return projects_mod.switch_project(project_id)
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.get("/api/projects/{project_id}/summary")
+def api_project_summary(project_id: str):
+    """M01-05 项目首页聚合：边界/分区/场景/任务状态。"""
+    try:
+        return projects_mod.project_summary(project_id)
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.get("/api/projects/{project_id}/boundaries")
+def api_boundaries(project_id: str, kind: str | None = None):
+    return {"items": projects_mod.list_boundaries(project_id, kind),
+            "kinds": list(projects_mod.BOUNDARY_KINDS)}
+
+
+@app.post("/api/projects/{project_id}/boundaries")
+def api_boundary_add(project_id: str, body: dict):
+    """M01-02：四类边界；approximate=True 时只存外包框并显式标记。"""
+    try:
+        return projects_mod.add_boundary(
+            project_id, body.get("kind"), body.get("geojson"),
+            name=body.get("name"), buffer_m=body.get("buffer_m"),
+            effective_date=body.get("effective_date"),
+            approximate=bool(body.get("approximate")), crs=body.get("crs"))
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.post("/api/projects/{project_id}/boundaries/import")
+async def api_boundary_import(project_id: str, file: UploadFile = File(...),
+                              kind: str = "monitoring", crs: str | None = None,
+                              name: str | None = None,
+                              effective_date: str | None = None):
+    """M01-02：SHP/ZIP/GeoJSON/KML 导入。解析失败必须报错，不静默当成空边界。"""
+    data = await file.read()
+    try:
+        gj = projects_mod.parse_boundary_file(data, file.filename or "boundary", crs)
+    except Exception as e:
+        raise HTTPException(400, f"边界文件解析失败：{e}")
+    try:
+        return projects_mod.add_boundary(project_id, kind, gj, name=name,
+                                         effective_date=effective_date, crs=crs)
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.get("/api/projects/{project_id}/zones")
+def api_zones(project_id: str, active_only: bool = True):
+    return {"items": projects_mod.list_zones(project_id, active_only),
+            "types": list(projects_mod.ZONE_TYPES)}
+
+
+@app.post("/api/projects/{project_id}/zones")
+def api_zone_add(project_id: str, body: dict):
+    try:
+        return projects_mod.add_zone(
+            project_id, body.get("type"), body.get("geojson"),
+            name=body.get("name"), effective_date=body.get("effective_date"),
+            approximate=bool(body.get("approximate")), crs=body.get("crs"))
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.put("/api/zones/{zone_id}")
+def api_zone_update(zone_id: str, body: dict):
+    """M01-03：更新分区边界追加新版本，旧版本保留供历史任务加载。"""
+    try:
+        return projects_mod.update_zone_boundary(
+            zone_id, body.get("geojson"),
+            effective_date=body.get("effective_date"), crs=body.get("crs"))
+    except projects_mod.ProjectError as e:
+        raise _proj_err(e)
+
+
+@app.get("/api/zones/{zone_id}")
+def api_zone_get(zone_id: str, version: int | None = None):
+    z = projects_mod.get_zone_version(zone_id, version)
+    if not z:
+        raise HTTPException(404, "分区或该版本不存在")
+    return z
+
+
+@app.get("/api/zones/{zone_id}/versions")
+def api_zone_versions(zone_id: str):
+    return {"items": projects_mod.list_zone_versions(zone_id)}
+
+
+# ---------------- M02 智能选景 ----------------
+@app.get("/api/selection/config")
+def api_selection_config():
+    cfg = selection_mod.load_scoring_config()
+    return {"config": cfg, "weights": selection_mod.DEFAULT_WEIGHTS,
+            "labels": selection_mod.ITEM_LABELS}
+
+
+@app.put("/api/selection/config")
+def api_selection_config_save(patch: dict):
+    try:
+        return selection_mod.save_scoring_config(patch)
+    except Exception as e:
+        raise _proj_err(e)
+
+
+@app.post("/api/selection/validate-window")
+def api_selection_validate_window(body: dict):
+    """M02-05：统一日期校验。归档不得晚于项目本地今天；未来计划可存不可提前下载。"""
+    project_id = body.get("project_id")
+    today = (projects_mod.local_today(project_id) if project_id
+             else _date.today())
+    try:
+        if body.get("plan"):
+            return selection_mod.validate_future_plan(
+                body.get("start"), body.get("end"), today,
+                window_days=int(body.get("window_days", 30)))
+        d1, d2 = selection_mod.validate_archive_window(
+            body.get("start"), body.get("end"), today)
+        return {"start": d1.isoformat(), "end": d2.isoformat(),
+                "local_today": today.isoformat()}
+    except Exception as e:
+        raise _proj_err(e)
+
+
+@app.post("/api/selection/period")
+def api_selection_period(body: dict):
+    """M02-04：日/月/季/年/跨年同期 -> 检索窗口。"""
+    project_id = body.get("project_id")
+    today = (projects_mod.local_today(project_id) if project_id
+             else _date.today())
+    try:
+        return selection_mod.period_to_window(body.get("period") or {}, today,
+                                              body.get("historical"))
+    except Exception as e:
+        raise _proj_err(e)
+
+
+@app.post("/api/selection/prescreen")
+def api_selection_prescreen(body: dict):
+    """M02-02 第一步：按足迹元数据初筛，返回保留项与逐条拒绝原因。"""
+    kept, rejected = selection_mod.prescreen(body.get("candidates") or [],
+                                             body.get("config"))
+    return {"kept": kept,
+            "rejected": [{"candidate": c, "reason": r} for c, r in rejected]}
+
+
+@app.post("/api/selection/quality")
+def api_selection_quality(body: dict):
+    """M02-02 第二步：真实矿界内的质量波段复核（不是整景云量）。"""
+    try:
+        return selection_mod.mine_boundary_quality(
+            body.get("raster_path"), body.get("geojson"),
+            kind=body.get("kind", "scl"),
+            geojson_crs=body.get("geojson_crs", "EPSG:4326"))
+    except Exception as e:
+        raise _proj_err(e)
+
+
+@app.post("/api/selection/rank")
+def api_selection_rank(body: dict):
+    """M02-03：可配置评分 + 候选对照 + 逐项得分 + 拒绝原因，顺序稳定。"""
+    return {"items": selection_mod.rank_candidates(
+        body.get("candidates") or [], body.get("config"), body.get("ctx"))}
+
+
+@app.post("/api/selection/override")
+def api_selection_override(body: dict):
+    """M02-03：人工指定，强制写理由并留痕。"""
+    if not str(body.get("reason") or "").strip():
+        raise HTTPException(400, "人工指定必须填写理由")
+    return selection_mod.apply_manual_override(
+        body.get("product_id"), body.get("reason"), body.get("rank"),
+        operator=body.get("operator", "user"))
+
+
+@app.get("/api/selection/overrides")
+def api_selection_overrides(product_id: str | None = None):
+    return {"current": selection_mod.list_overrides(),
+            "history": selection_mod.override_history(product_id)}
+
+
+@app.post("/api/selection/combine")
+def api_selection_combine(body: dict):
+    """M02-04：多景组合覆盖，按并集去重计面积。"""
+    try:
+        return selection_mod.combine_tiles(body.get("tiles") or [])
+    except Exception as e:
+        raise _proj_err(e)
+
+
+@app.post("/api/selection/paginate")
+def api_selection_paginate(body: dict):
+    return selection_mod.paginate(body.get("items") or [],
+                                  int(body.get("page", 1)),
+                                  int(body.get("page_size", 20)))
+
+
+# ---------------- M06-M08 矿山业务（V1.5） ----------------
+def _zone_rows(body: dict) -> list:
+    """把请求里的分区描述统一成 mine_stats 期望的结构。
+
+    支持两种来源：project_id（从项目分区库取，带版本）或直接给 zones 列表。
+    只存外包框的近似分区没有 geojson，不能参与栅格化——显式报错而不是静默跳过。
+    """
+    from shapely.geometry import shape as _shp_shape
+    rows = []
+    if body.get("project_id"):
+        want = set(body.get("zone_ids") or [])
+        for z in projects_mod.list_zones(body["project_id"], active_only=False):
+            if want and z.get("zone_id") not in want:
+                continue
+            gj = z.get("geojson")
+            if not gj:
+                raise HTTPException(
+                    400, f"分区 {z.get('zone_id')} 为近似记录（仅外包框），"
+                         "分区统计需重新上传完整边界")
+            rows.append({"zone_id": z.get("zone_id"), "zone_name": z.get("name"),
+                         "land_type": z.get("type"), "version": z.get("version"),
+                         "geometry": _shp_shape(gj)})
+    for z in body.get("zones") or []:
+        item = dict(z)
+        if item.get("geojson") and not item.get("geometry"):
+            item["geometry"] = _shp_shape(item["geojson"])
+        rows.append(item)
+    if not rows:
+        raise HTTPException(400, "未提供任何分区（project_id 或 zones 必填其一）")
+    return rows
+
+
+def _load_rasters(specs: list, bbox, params, gopts, clip):
+    """按 {period, scene_id, indices} 列表读栅格并统一到同一标准网格。
+
+    多期多指数必须落在同一网格上才能做共同有效区与差值；网格不一致时走
+    geom.align_to_standard（连续量重采样），半像元错位/CRS 缺失直接阻断。
+    返回 ({(period, index): array}, profile, {(period, index): meta})。
+    """
+    arrays: dict = {}
+    meta: dict = {}
+    std = None
+    prof0 = None
+    for sp in specs or []:
+        period = str(sp.get("period") or "single")
+        scene_id = sp.get("scene_id")
+        if not scene_id:
+            raise HTTPException(400, f"期次 {period} 缺少 scene_id")
+        for idx in sp.get("indices") or []:
+            name = str(idx).upper()
+            try:
+                arr, prof = compute_array(scene_id, name, bbox=bbox,
+                                          params=params, gopts=gopts, clip=clip)
+            except Exception as e:
+                raise HTTPException(400, f"{period}/{name} 计算失败：{e}")
+            arr = np.asarray(arr, dtype=float)
+            if std is None:
+                std = grid_geom.StandardGrid.from_profile(prof)
+                prof0 = dict(prof)
+                arrays[(period, name)] = arr
+            else:
+                src = grid_geom.StandardGrid.from_profile(prof)
+                try:
+                    out, _rec = grid_geom.align_to_standard(
+                        arr, src, std, kind="continuous", strict=True)
+                except Exception as e:
+                    raise HTTPException(
+                        400, f"{period}/{name} 与标准网格无法配准：{e}")
+                arrays[(period, name)] = out
+            entry = registry.SPECS.get(name) or {}
+            meta[(period, name)] = {
+                "formula": entry.get("formula", ""),
+                "scene_id": scene_id,
+                "quality": sp.get("quality", "ok"),
+            }
+    if not arrays:
+        raise HTTPException(400, "未提供任何可计算的期次/指数")
+    return arrays, prof0, meta
+
+
+def _mining_out_dir(body: dict, sub: str) -> str:
+    root = get_results_root()
+    out = os.path.join(root, "mining", sub)
+    os.makedirs(out, exist_ok=True)
+    return out
+
+
+def _jsonable_profile(prof: dict) -> dict:
+    """把 profile 转成可 JSON 序列化的形式（Affine -> 6 元列表，去内部字段）。"""
+    out = {k: v for k, v in (prof or {}).items() if not str(k).startswith("_")}
+    t = out.get("transform")
+    if t is not None and not isinstance(t, (list, tuple)):
+        out["transform"] = [float(t.a), float(t.b), float(t.c),
+                            float(t.d), float(t.e), float(t.f)]
+    return out
+
+
+def _profile_from_json(prof: dict) -> dict:
+    """把前端回传的 profile 还原成 rasterio 期望的 Affine 变换。"""
+    from rasterio.transform import Affine as _Affine
+    out = dict(prof or {})
+    t = out.get("transform")
+    if isinstance(t, (list, tuple)) and len(t) == 6:
+        out["transform"] = _Affine(*[float(v) for v in t])
+    elif not isinstance(t, _Affine):
+        raise HTTPException(400, "profile.transform 需为 6 元仿射列表 [a,b,c,d,e,f]")
+    return out
+
+
+def _jsonable_patches(patches: list) -> list:
+    """把图斑内部几何 `_geom`（shapely）转成对外的 `geometry`（GeoJSON）。
+
+    下划线前缀是内部约定，不直接暴露；前端展示、复核回传、再导出都基于
+    同一份 GeoJSON，避免几何在序列化环节丢失。
+    """
+    from shapely.geometry import mapping as _shp_mapping
+    out = []
+    for p in patches or []:
+        item = dict(p)
+        g = item.pop("_geom", None)
+        if g is not None and item.get("geometry") is None:
+            try:
+                item["geometry"] = _shp_mapping(g)
+            except Exception:
+                item["geometry"] = None
+        elif item.get("geometry") is not None and not isinstance(item["geometry"], dict):
+            try:
+                item["geometry"] = _shp_mapping(item["geometry"])
+            except Exception:
+                item["geometry"] = None
+        out.append(item)
+    return out
+
+
+def _patches_with_geom(patches: list) -> list:
+    """导出前把 GeoJSON 还原成 export_patches 需要的 `_geom`（shapely）。"""
+    from shapely.geometry import shape as _shp_shape
+    out = []
+    for p in patches or []:
+        item = dict(p)
+        if item.get("_geom") is None and item.get("geometry") is not None:
+            try:
+                item["_geom"] = _shp_shape(item["geometry"])
+            except Exception as e:
+                raise HTTPException(400, f"图斑 {item.get('patch_id')} 几何无法解析：{e}")
+        out.append(item)
+    return out
+
+
+@app.post("/api/mining/v15/zonal-stats")
+def api_v15_zonal_stats(body: dict):
+    """M06-01/02/03：按项目/分区/期间/指数批量统计，含几何/栅格/有效/无效面积。"""
+    zones = _zone_rows(body)
+    gopts, params = _split_options(body.get("options"))
+    arrays, prof, meta = _load_rasters(
+        body.get("specs") or [], body.get("bbox"), params, gopts,
+        _resolve_clip(body.get("clip")))
+    common = None
+    if body.get("common_valid", True) and len(arrays) > 1:
+        stack = [np.isfinite(a) for a in arrays.values()]
+        common = np.logical_and.reduce(stack)
+    try:
+        report = mining.v15_zone_statistics(
+            arrays, prof, zones, breaks=body.get("breaks"),
+            unit=body.get("unit", "m2"), project=body.get("project", ""),
+            batch=body.get("batch", ""), stats_meta=meta,
+            common_valid=common, all_touched=bool(body.get("all_touched")))
+    except Exception as e:
+        raise HTTPException(400, f"分区统计失败：{e}")
+    out = {"report": report,
+           "summary": mine_stats_mod.summarize_zones(
+               report, mode=body.get("summary_mode", "exclusive"))}
+    if body.get("export"):
+        out["files"] = mining.v15_export_zones(
+            report, zones, prof, _mining_out_dir(body, "zones"),
+            basename=body.get("basename", "zone_stats"),
+            formats=tuple(body.get("formats") or ("xlsx", "csv", "shp", "gpkg")))
+    return out
+
+
+@app.post("/api/mining/v15/patches/detect")
+def api_v15_detect_changes(body: dict):
+    """M07-01/02/03：六类候选图斑提取（仅线索，不自动判违规）。"""
+    gopts, params = _split_options(body.get("options"))
+    clip = _resolve_clip(body.get("clip"))
+    need = list(body.get("indices") or [])
+    if not need:
+        raise HTTPException(400, "indices 必填（两期共用的指数列表）")
+    before_spec = [{"period": "before", "scene_id": body.get("before_scene"),
+                    "indices": need}]
+    after_spec = [{"period": "after", "scene_id": body.get("after_scene"),
+                   "indices": need}]
+    series_spec = [{"period": str(s.get("period")), "scene_id": s.get("scene_id"),
+                    "indices": need} for s in body.get("series") or []]
+    arrays, prof, _ = _load_rasters(before_spec + after_spec + series_spec,
+                                    body.get("bbox"), params, gopts, clip)
+    before = {k: arrays[("before", k.upper())] for k in need}
+    after = {k: arrays[("after", k.upper())] for k in need}
+    series = None
+    periods = []
+    if series_spec:
+        series = {}
+        for k in need:
+            series[k.upper()] = [arrays[(str(s.get("period")), k.upper())]
+                                 for s in series_spec]
+        periods = [str(s.get("period")) for s in series_spec]
+    zones = _zone_rows(body) if (body.get("project_id") or body.get("zones")) else None
+    try:
+        result = mining.v15_detect_changes(
+            before, after, prof, series=series, periods=periods, zones=zones,
+            config=body.get("config"), project=body.get("project", ""),
+            batch=body.get("batch", ""), out_dir=_mining_out_dir(body, "patches"))
+    except Exception as e:
+        raise HTTPException(400, f"图斑提取失败：{e}")
+    result["patches"] = _jsonable_patches(result.get("patches"))
+    # 回传可序列化的 profile，供前端原样带回 /patches/export 做矢量化
+    result["profile"] = _jsonable_profile(prof)
+    return result
+
+
+@app.post("/api/mining/v15/patches/review")
+def api_v15_review_patch(body: dict):
+    """M07-04：四态复核（待复核/确认/驳回/需现场核查），保留修改轨迹。"""
+    patches = body.get("patches") or []
+    try:
+        out = mining.v15_review_patch(
+            patches, body.get("patch_id"), body.get("action"),
+            category=body.get("category"), reason=body.get("reason", ""),
+            field_evidence=body.get("field_evidence"),
+            reviewer=body.get("reviewer", ""))
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        raise HTTPException(400, f"复核失败：{e}")
+    return {"patches": out,
+            "confirmed": mine_patches_mod.confirmed_area(
+                out, body.get("unit", "m2"))}
+
+
+@app.post("/api/mining/v15/patches/export")
+def api_v15_export_patches(body: dict):
+    patches = body.get("patches") or []
+    if not patches:
+        raise HTTPException(400, "patches 为空")
+    if not body.get("profile"):
+        raise HTTPException(400, "profile 必填（用于矢量化的仿射与 CRS）")
+    prof = _profile_from_json(body["profile"])
+    try:
+        return mining.v15_export_patches(
+            _patches_with_geom(patches), prof, _mining_out_dir(body, "patches"),
+            basename=body.get("basename", "change_patches"),
+            formats=tuple(body.get("formats") or ("gpkg", "shp", "csv")))
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(400, f"图斑导出失败：{e}")
+
+
+@app.post("/api/mining/v15/reclamation/evaluate")
+def api_v15_reclamation(body: dict):
+    """M08-01/02：复垦地块七项指标；条件不足的指标写明原因，不编造数值。"""
+    gopts, params = _split_options(body.get("options"))
+    clip = _resolve_clip(body.get("clip"))
+    need = list(body.get("indices") or ["FVC", "BSI"])
+
+    def _period(spec, label):
+        if not spec or not spec.get("scene_id"):
+            return None
+        arrays, prof, _ = _load_rasters(
+            [{"period": label, "scene_id": spec["scene_id"], "indices": need}],
+            body.get("bbox"), params, gopts, clip)
+        return {"date": spec.get("date"), "arrays": {
+            k.upper(): arrays[(label, k.upper())] for k in need}}, prof
+
+    parcel = {"parcel_id": body.get("parcel_id"), "name": body.get("name"),
+              "implementation_date": body.get("implementation_date")}
+    prof0 = None
+    for key in ("before", "after", "current"):
+        got = _period(body.get(key), key)
+        if got:
+            parcel[key], prof0 = got
+    series = []
+    for s in body.get("series") or []:
+        got = _period(s, str(s.get("period")))
+        if got:
+            series.append(got[0])
+            prof0 = prof0 or got[1]
+    if series:
+        parcel["series"] = series
+    if body.get("control"):
+        parcel["control"] = body["control"]
+    if body.get("rsei"):
+        parcel["rsei"] = body["rsei"]
+    if body.get("geometry"):
+        from shapely.geometry import shape as _shp_shape
+        parcel["geometry"] = _shp_shape(body["geometry"])
+    if prof0 is None:
+        raise HTTPException(400, "至少需要 before/current 中的一期栅格")
+    try:
+        return mining.v15_reclamation(parcel, prof0, body.get("config"))
+    except Exception as e:
+        raise HTTPException(400, f"复垦评价失败：{e}")
+
+
+@app.post("/api/mining/v15/reclamation/series")
+def api_v15_series_state(body: dict):
+    """M08-04：恢复后再退化与持续改善识别。"""
+    try:
+        return mining.v15_series_state(body.get("values") or [],
+                                       body.get("dates"),
+                                       **({"config": body["config"]}
+                                          if body.get("config") else {}))
+    except Exception as e:
+        raise HTTPException(400, f"序列状态判定失败：{e}")
+
+
+@app.post("/api/mining/v15/reclamation/trend")
+def api_v15_trend(body: dict):
+    """M08-03：年度趋势/等级面积堆叠/变化分级图数据。"""
+    try:
+        return mining.v15_trend_data(body.get("report") or {},
+                                     body.get("parcel"),
+                                     breaks=body.get("breaks"))
+    except Exception as e:
+        raise HTTPException(400, f"趋势数据生成失败：{e}")
+
+
+# ---------------- M10 制图 / 报告 / 归档（V1.6） ----------------
+@app.get("/api/reporting/dependencies")
+def api_reporting_dependencies():
+    return reporting_mod.dependency_report()
+
+
+@app.post("/api/reporting/map")
+def api_reporting_map(body: dict):
+    """M10-01/02：六类专题图，300DPI PNG + PDF。"""
+    out_dir = os.path.join(get_results_root(), "maps")
+    os.makedirs(out_dir, exist_ok=True)
+    base = os.path.join(out_dir, re.sub(r"[\\/:*?\"<>|]", "_",
+                                        str(body.get("title") or "专题图"))[:40])
+    try:
+        return reporting_mod.render_thematic_map(
+            base, title=body.get("title") or "专题图",
+            rasters=body.get("rasters") or [], kind=body.get("kind", "single"),
+            paper=body.get("paper", "A4"),
+            orientation=body.get("orientation", "landscape"),
+            metadata=body.get("metadata"), boundary=body.get("boundary"),
+            shared_scale=body.get("shared_scale"), dpi=int(body.get("dpi", 300)))
+    except Exception as e:
+        raise HTTPException(400, f"制图失败：{e}")
+
+
+@app.post("/api/reporting/templates")
+def api_reporting_templates(body: dict):
+    """M10-01：一次导出 A3/A4 × 横/纵四套模板。"""
+    out_dir = os.path.join(get_results_root(), "maps")
+    os.makedirs(out_dir, exist_ok=True)
+    kwargs = {k: v for k, v in body.items() if k != "title"}
+    try:
+        return reporting_mod.render_map_templates(
+            out_dir, title=body.get("title") or "专题图", **kwargs)
+    except Exception as e:
+        raise HTTPException(400, f"模板制图失败：{e}")
+
+
+@app.post("/api/reporting/report")
+def api_reporting_report(body: dict):
+    """M10-04：可编辑 Word + PDF；缺测期不写改善结论。"""
+    out_dir = os.path.join(get_results_root(), "reports")
+    os.makedirs(out_dir, exist_ok=True)
+    stem = re.sub(r"[\\/:*?\"<>|]", "_",
+                  str(body.get("report", {}).get("title") or "监测报告"))[:40]
+    docx = os.path.join(out_dir, stem + ".docx")
+    try:
+        return reporting_mod.write_monitoring_report(
+            docx, report=body.get("report") or {},
+            figures=body.get("figures"),
+            pdf_path=os.path.join(out_dir, stem + ".pdf"))
+    except Exception as e:
+        raise HTTPException(400, f"报告生成失败：{e}")
+
+
+@app.post("/api/reporting/gis-bundle")
+def api_reporting_gis_bundle(body: dict):
+    """M10-03：GeoTIFF/SHP/GPKG/表格/样式打包，带相对路径与 sha256 清单。"""
+    out_dir = os.path.join(get_results_root(), "gis")
+    os.makedirs(out_dir, exist_ok=True)
+    try:
+        return reporting_mod.export_gis_bundle(
+            out_dir, rasters=body.get("rasters"), vectors=body.get("vectors"),
+            tables=body.get("tables"), styles=body.get("styles"),
+            bundle_name=body.get("bundle_name", "gis_bundle"))
+    except Exception as e:
+        raise HTTPException(400, f"GIS 成果打包失败：{e}")
+
+
+@app.post("/api/reporting/archive")
+def api_reporting_archive(body: dict):
+    """M10-05：11 类目录归档、整批或选择性导出，文件名规范防覆盖。"""
+    out_dir = os.path.join(get_results_root(), "archives")
+    os.makedirs(out_dir, exist_ok=True)
+    name = reporting_mod.build_archive_name(body.get("meta") or {})
+    try:
+        return reporting_mod.archive_batch(
+            os.path.join(out_dir, name + ".zip"), items=body.get("items") or [],
+            meta=body.get("meta"), selective_ids=body.get("selective_ids"))
+    except Exception as e:
+        raise HTTPException(400, f"归档失败：{e}")
+
+
+@app.get("/api/reporting/archives")
+def api_reporting_archives():
+    return {"items": reporting_mod.list_archives(
+        os.path.join(get_results_root(), "archives"))}
+
+
+# ---------------- 诊断（RS-16 / RS-17） ----------------
+@app.get("/api/diagnostics/storage")
+def api_diagnostics_storage():
+    """数据库连接关闭情况与高频写入耗时；历史加载三态（有效/损坏/缺失）。"""
+    from . import task_store as _ts
+    out = {"history_load": hist.last_load_status()}
+    try:
+        out["task_store"] = _ts.write_stats()
+    except Exception as e:
+        out["task_store"] = {"error": str(e)}
+    return out
 
 
 # ---------------- 静态资源（必须最后注册，避免拦截 API 路由） ----------------

@@ -136,9 +136,13 @@ def read_profile(path: str, bbox=None, max_px=None) -> dict:
         else:
             width, height = int(win.width), int(win.height)
             tr = windows.transform(win, src.transform)
+        # RS-13：记录重采样前的窗口网格，供下游用实测尺寸判定降采样状态。
+        # 下划线内部字段，不影响原有写出 profile 契约。
         return {"driver": "GTiff", "width": width, "height": height,
                 "count": 1, "dtype": "float32", "crs": src.crs,
-                "transform": tr, "nodata": src.nodata}
+                "transform": tr, "nodata": src.nodata,
+                "_src_width": int(win.width), "_src_height": int(win.height),
+                "_src_transform": windows.transform(win, src.transform)}
 
 
 # ---------------- 网格对齐 ----------------
