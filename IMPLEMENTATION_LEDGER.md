@@ -65,7 +65,7 @@
 | M04-01 | 新增 NDMI/MSAVI2/NDRE/AWEI/NDBSI/WET 六个入口，注册表 ≥18 | ✅ | indices/new_indices.py、registry.py、pipeline.py 头部 | test_new_indices_v14.py（30 用例） |
 | M04-02 | 同批同入口不同公式独立文件/图例/汇总/缓存/历史 | ✅ | indices/new_indices.py、registry.py、pipeline.py 头部 | test_new_indices_v14.py（30 用例） |
 | M04-03 | 新增指标全面接入波段规划/预览/直方图/分级/统计/差值/时序/分区/报告/下载/重跑 | ✅ | indices/new_indices.py、registry.py、pipeline.py 头部 | test_new_indices_v14.py（30 用例） |
-| M04-04 | 九套内置模板 + 自定义模板复制/编辑/保存/删除、版本化 | ⬜ | 待定 | 待补 |
+| M04-04 | 九套内置模板 + 自定义模板复制/编辑/保存/删除、版本化 | ✅ | `backend/templates.py`（9 内置 + 自定义版本式存储 + 校验 + 依赖预览 + 基准拟合 + 冻结 + 渲染快照）+ `app.py` `/api/templates*`（14 路由） | `tests/test_templates_v14.py`（13）：九套齐全可提交、哨兵-2 无热红外→LST/TVDI/UTFVI 不适用且 RSEI 降级三分量、Landsat 无红边→NDRE 不适用、AWEI 双公式同批复现（AWEI/AWEI_NSH）、内置只读需复制、编辑追加 v2 旧版不变且可复算、删除后指定版本可取、check_selection 不得静默跳过必选项、基准拟合统计与权重归一化、冻结后新版不改旧冻结版、渲染 hash 稳定与 overrides 校验；`test_app_routes_v15.py::test_template_routes_end_to_end` |
 | M04-05 | 批处理按期间/场景/指数/公式记录状态，多项目排队与失败子项重试 | ⬜ | 待定 | 待补 |
 | M05-01 | 项目标准网格与统一对齐模块，错位/不同 CRS 配准或阻断 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
 | M05-02 | 连续/分类分别重采样，记录原始与输出分辨率方法 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
@@ -144,10 +144,13 @@
 | app.py 业务路由集成 | 新增 52 个路由：M01 项目/边界/分区（18）、M02 选景（11）、M03 下载编排（7）、M06-M08 矿山业务（7）、M10 制图/报告/归档（8）、诊断（1）；API 路由总数 99→151 |
 | 集成期发现并修复的缺陷 | ① 图斑 `_geom`（shapely）无法 JSON 序列化 → `_jsonable_patches` 转 GeoJSON `geometry`，内部字段不外泄；② profile 的 Affine 无法序列化 → `_jsonable_profile`/`_profile_from_json` 往返；③ 近似分区（仅外包框）参与栅格统计 → 显式 400 报错而非静默跳过；④ **`selection.mine_boundary_quality` 违反 `mask_for_grid` 契约**——先把几何转成栅格 CRS 再传入被二次投影，报 `PROJ: utm: Invalid latitude`，矿界内质量复核在 UTM 栅格上全部返回未知；改为只把非 4326 输入归一到 4326 |
 | 测试 | 新增 `tests/test_app_routes_v15.py`（36 用例）+ `test_l1c_regression.py` 红边用例（+7）；全量 **749 passed / 3 skipped / 0 failed** |
+| M04-04 模板层 | `backend/templates.py`：9 内置模板只读、自定义模板版本追加（v1→v2，旧版永不变）、copy/update/delete(保留版本)/restore、`validate_template`、按传感器依赖预览（RSEI 三分量降级 / NDRE 无红边不适用）、`check_selection` 防静默跳过必选、`fit_baseline`（分位统计+权重归一）、`freeze_template`、`render_template` 快照（spec_hash 16 位）；14 条 `/api/templates*` 路由；测试 13+1 |
+| M04-05 批处理 | `backend/batch.py`：子项按 项目/期间/场景/指数/公式 记录状态；单 worker FIFO 串行队列（多项目排队）；`cancel_batch` 运行中取消保留已完成项；`retry_failed` 只重置 failed（成功项与产物不动）；`export_batch` CSV(BOM)+JSON；并发写入合并取消标志防止覆盖取消；8 条 `/api/batch*` 路由；测试 10+1 |
+| 本轮测试汇总 | 全量 **774 passed / 3 skipped / 0 failed**（749 → 774，+25） |
 
 ## 下一项编号
-**V1.4 / M04-04**（九套内置模板 + 自定义模板复制/编辑/保存/删除、版本化）—— 待启动。
-**V1.4 / M04-05**（批处理按期间/场景/指数/公式记录状态，多项目排队与失败子项重试）—— 紧随其后。
+**V2.0 / M09-01～05**（周期调度全链路：项目级周期与业务时区、模板快照串联、逐步状态与断点恢复、候选/预算策略、待复核版/确认版报告）—— 待启动。
+前置：`scheduler.py` 已有 RS-08 唤醒机制（Event + enable_requested_at）、`templates.render_template` 提供快照指纹可供执行标识去重、`batch.py` 提供逐项状态机可复用于调度步骤记录。
 
 ## 批次完成记录
 （每批次完成后在此追加：完成时间、实测统计、遗留问题、下一批次）

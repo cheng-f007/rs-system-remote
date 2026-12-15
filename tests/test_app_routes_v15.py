@@ -665,3 +665,135 @@ def test_download_mosaic_requires_cross_date_permission(client, tmp_path):
     assert r.json()["rejected"] is True
     assert "allow_cross_date" in r.json()["report"]["reason"]
     assert r.json()["valid_pixels"] == 0
+
+
+# ======================= M04-04 业务模板路由 =======================
+def test_template_routes_end_to_end(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    from backend import templates as templates_mod
+    monkeypatch.setattr(templates_mod, "TEMPLATES_PATH",
+                        str(tmp_path / "templates.json"))
+    c = TestClient(appmod.app)
+
+    # 列表：九套内置，可直接提交
+    body = c.get("/api/templates").json()
+    assert body["builtin_count"] == 9 and len(body["items"]) == 9
+    one = c.get("/api/templates/eco_quality").json()
+    assert one["builtin"] is True and one["versions"][0]["version"] == 1
+
+    # 依赖预览：按传感器；unknown 给全分组
+    p = c.get("/api/templates/eco_quality/preview?sensor=sentinel").json()
+    assert [x["index"] for x in p["degraded"]] == ["RSEI"]
+    pa = c.get("/api/templates/annual_comprehensive/preview").json()
+    assert set(pa["groups"]) == {"sentinel", "landsat"}
+
+    # 校验端点
+    bad = c.post("/api/templates/validate",
+                 json={"spec": {"id": "x", "name": "", "required_indices": []}}).json()
+    assert bad["ok"] is False and any("必选指数" in x for x in bad["problems"])
+
+    # 复制 -> 编辑(新版本) -> 旧版本仍可渲染 -> 冻结 -> 基准拟合
+    cp = c.post("/api/templates/veg_restoration/copy",
+                json={"new_name": "我的植被恢复"}).json()
+    tid = cp["id"]
+    up = c.put(f"/api/templates/{tid}",
+               json={"patch": {"thresholds": {"cloud_max": 11.0}}, "note": "调阈值"}).json()
+    assert up["version"] == 2
+    old = c.get(f"/api/templates/{tid}?version=1").json()
+    assert old["thresholds"]["cloud_max"] == 20.0
+    assert c.get(f"/api/templates/{tid}/versions").json()["versions"][-1]["version"] == 2
+    snap = c.post(f"/api/templates/{tid}/render",
+                  json={"version": 1, "sensor": "sentinel"}).json()
+    assert snap["template_version"] == 1 and len(snap["spec_hash"]) == 16
+    assert c.post(f"/api/templates/{tid}/freeze", json={"version": 2}).json()["state"] == "frozen"
+    bl = c.post(f"/api/templates/{tid}/baseline",
+                json={"period": "2020-2022", "samples": [0.1, 0.2, 0.3],
+                      "weights": {"a": 2, "b": 1}}).json()
+    assert bl["version"] == 3 and bl["baseline"]["fitted"]["count"] == 3
+
+    # 内置不可改、不可删
+    assert c.put("/api/templates/veg_restoration",
+                 json={"patch": {"thresholds": {"cloud_max": 1.0}}}).status_code == 400
+    assert c.delete("/api/templates/veg_restoration").status_code == 400
+
+    # 删除自定义后默认 404，指定原版本仍可取（旧任务复算）
+    assert c.delete(f"/api/templates/{tid}").status_code == 200
+    assert c.get(f"/api/templates/{tid}").status_code == 404
+    assert c.get(f"/api/templates/{tid}?version=1").status_code == 200
+    assert c.post(f"/api/templates/{tid}/restore").status_code == 200
+
+    # 新建自定义（显式公式口径）
+    new = c.post("/api/templates", json={
+        "id": "my_water", "name": "水体专项", "required_indices": ["MNDWI", "AWEI"],
+        "formula": {"AWEI": "non_shadow"}}).json()
+    assert new["version"] == 1 and new["formula"]["AWEI"] == "non_shadow"
+
+    # 提交前核对：不允许静默跳过必选项
+    chk = c.post("/api/templates/check-selection", json={
+        "template_id": "veg_restoration", "indices": ["NDVI"],
+        "sensor": "sentinel"}).json()
+    assert chk["ok"] is False
+    assert set(chk["missing_required"]) == {"FVC", "SAVI", "NDMI"}
+
+
+# ======================= M04-05 批处理路由 =======================
+def test_batch_routes_end_to_end(monkeypatch, tmp_path):
+    import time as _time
+    from fastapi.testclient import TestClient
+    from backend import batch as batch_mod
+    monkeypatch.setattr(batch_mod, "BATCHES_PATH",
+                        str(tmp_path / "batches.json"))
+    monkeypatch.setattr(batch_mod, "_DEFAULT_RUNNER", {
+        "fn": lambda it: {"tif": f"{it['scene_id']}_{it['index']}.tif",
+                          "index": it["entry"], "scene_id": it["scene_id"]}})
+    # 队列串行：确保先前测试残留的队列已排空
+    c = TestClient(appmod.app)
+
+    # 创建（不立即执行）
+    r = c.post("/api/batch", json={
+        "name": "多年度批处理", "project_id": "P1",
+        "items": [
+            {"project_id": "P1", "period": "2023", "scene_id": "S1", "index": "NDVI"},
+            {"project_id": "P1", "period": "2024", "scene_id": "S2", "index": "NDWI",
+             "formula_id": "ndwi"},
+        ]})
+    assert r.status_code == 200, r.text
+    b = r.json()
+    bid = b["batch_id"]
+    assert b["progress"]["total"] == 2 and b["status"] == "queued"
+    assert b["items"][1]["formula_id"] == "ndwi"
+
+    # 列表与队列
+    lst = c.get("/api/batch").json()
+    assert any(x["batch_id"] == bid for x in lst["items"])
+    assert "queue" in lst
+
+    # 开始执行 -> 轮询完成
+    assert c.post(f"/api/batch/{bid}/start").status_code == 200
+    cur = None
+    for _ in range(200):
+        cur = c.get(f"/api/batch/{bid}").json()
+        if cur["status"] not in ("queued", "running"):
+            break
+        _time.sleep(0.05)
+    assert cur["status"] == "done", cur
+    assert cur["progress"]["success"] == 2 and cur["progress"]["percent"] == 100.0
+
+    # 明细行 + 导出
+    rows = c.get(f"/api/batch/{bid}/rows").json()
+    assert rows["count"] == 2
+    ex = c.post(f"/api/batch/{bid}/export", json={}).json()
+    assert os.path.getsize(ex["csv"]) > 0 and os.path.getsize(ex["json"]) > 0
+
+    # 取消未开始的批次
+    b2 = c.post("/api/batch", json={"items": [
+        {"scene_id": "S1", "index": "NDVI"}]}).json()
+    c2 = c.post(f"/api/batch/{b2['batch_id']}/cancel").json()
+    assert c2["status"] == "cancelled" and c2["progress"]["cancelled"] == 1
+
+    # 非法入参 400 / 不存在 404
+    assert c.post("/api/batch", json={"items": []}).status_code == 400
+    assert c.post("/api/batch", json={"items": [
+        {"scene_id": "S1", "index": "NOPE"}]}).status_code == 400
+    assert c.get("/api/batch/b_no_such").status_code == 404
+    assert c.post("/api/batch/b_no_such/cancel").status_code == 404

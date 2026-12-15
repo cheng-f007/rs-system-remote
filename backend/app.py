@@ -3771,6 +3771,240 @@ def api_diagnostics_storage():
     return out
 
 
+# ---------------- M04-04 业务模板与版本管理 ----------------
+from . import templates as templates_mod        # noqa: E402
+
+
+@app.get("/api/templates")
+def api_templates(include_deleted: bool = False):
+    items = templates_mod.list_templates(include_deleted=include_deleted)
+    return {"items": items, "count": len(items),
+            "builtin_count": len(templates_mod.BUILTIN_ORDER)}
+
+
+@app.post("/api/templates/validate")
+def api_templates_validate(body: dict):
+    spec = body.get("spec") if isinstance(body.get("spec"), dict) else body
+    probs = templates_mod.validate_template(spec)
+    return {"ok": not probs, "problems": probs}
+
+
+@app.post("/api/templates/check-selection")
+def api_templates_check_selection(body: dict):
+    try:
+        return templates_mod.check_selection(
+            body.get("template_id") or body.get("id"), body.get("version"),
+            indices=body.get("indices") or [],
+            sensor=body.get("sensor") or "sentinel")
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/templates")
+def api_templates_create(body: dict):
+    note = body.get("note", "")
+    spec = body.get("spec") if isinstance(body.get("spec"), dict) else body
+    try:
+        return templates_mod.create_template(spec, note=note)
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/templates/{tid}")
+def api_template_get(tid: str, version: int | None = None):
+    try:
+        t = templates_mod.get_template(tid, version)
+        t["versions"] = templates_mod.list_versions(tid)
+        return t
+    except templates_mod.TemplateError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/api/templates/{tid}/versions")
+def api_template_versions(tid: str):
+    try:
+        return {"template_id": tid, "versions": templates_mod.list_versions(tid)}
+    except templates_mod.TemplateError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/api/templates/{tid}/preview")
+def api_template_preview(tid: str, version: int | None = None,
+                         sensor: str | None = None):
+    try:
+        if sensor in (None, "", "all"):
+            return templates_mod.preview_all_sensors(tid, version)
+        return templates_mod.preview_dependencies(tid, version, sensor=sensor)
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.put("/api/templates/{tid}")
+def api_template_update(tid: str, body: dict):
+    note = body.get("note", "")
+    patch = body.get("patch") if isinstance(body.get("patch"), dict) else {
+        k: v for k, v in body.items() if k != "note"}
+    try:
+        return templates_mod.update_template(tid, patch, note=note)
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/templates/{tid}/copy")
+def api_template_copy(tid: str, body: dict | None = None):
+    body = body or {}
+    try:
+        return templates_mod.copy_template(
+            tid, new_name=body.get("new_name"), new_id=body.get("new_id"),
+            source_version=body.get("source_version"), note=body.get("note", ""))
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.delete("/api/templates/{tid}")
+def api_template_delete(tid: str):
+    try:
+        return templates_mod.delete_template(tid)
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/templates/{tid}/restore")
+def api_template_restore(tid: str):
+    try:
+        return templates_mod.restore_template(tid)
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/templates/{tid}/baseline")
+def api_template_baseline(tid: str, body: dict):
+    try:
+        return templates_mod.fit_baseline(
+            tid, body.get("version"), period=body.get("period", ""),
+            samples=body.get("samples"), weights=body.get("weights"),
+            note=body.get("note", ""))
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/templates/{tid}/freeze")
+def api_template_freeze(tid: str, body: dict | None = None):
+    body = body or {}
+    try:
+        return templates_mod.freeze_template(tid, body.get("version"),
+                                             note=body.get("note", ""))
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/templates/{tid}/render")
+def api_template_render(tid: str, body: dict | None = None):
+    body = body or {}
+    try:
+        return templates_mod.render_template(
+            tid, body.get("version"), overrides=body.get("overrides"),
+            sensor=body.get("sensor"))
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+# ---------------- M04-05 批处理编排 ----------------
+from . import batch as batch_mod        # noqa: E402
+
+
+def _batch_runner(item: dict) -> dict:
+    """批处理单项执行器：单景单指数同步计算，复用 run_indices 主链路。"""
+    idx = item["index"]
+    res = run_indices([item["scene_id"]], [idx],
+                      params={idx: item.get("params") or {}})
+    if not isinstance(res, list) or not res:
+        return {"error": "计算无返回"}
+    r = res[0]
+    if r.get("error"):
+        return {"error": str(r.get("error"))}
+    return r
+
+
+batch_mod.set_runner(_batch_runner)
+
+
+@app.post("/api/batch")
+def api_batch_create(body: dict):
+    try:
+        b = batch_mod.create_batch(
+            body.get("items"), name=body.get("name", ""),
+            project_id=body.get("project_id"), meta=body.get("meta"),
+            template=body.get("template"), projects=body.get("projects"),
+            periods=body.get("periods"), indices=body.get("indices"),
+            scenes_by_period=body.get("scenes_by_period"),
+            formula=body.get("formula"), params=body.get("params"))
+    except batch_mod.BatchError as e:
+        raise HTTPException(400, str(e))
+    if body.get("run"):
+        b = batch_mod.enqueue_batch(b["batch_id"])
+    return b
+
+
+@app.get("/api/batch")
+def api_batch_list(project_id: str | None = None, status: str | None = None):
+    items = batch_mod.list_batches(project_id=project_id, status=status)
+    return {"items": items, "count": len(items), "queue": batch_mod.queue_status()}
+
+
+@app.get("/api/batch/{batch_id}")
+def api_batch_get(batch_id: str):
+    try:
+        return batch_mod.batch_view(batch_id)
+    except batch_mod.BatchError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/batch/{batch_id}/start")
+def api_batch_start(batch_id: str):
+    try:
+        return batch_mod.enqueue_batch(batch_id)
+    except batch_mod.BatchError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/batch/{batch_id}/cancel")
+def api_batch_cancel(batch_id: str):
+    try:
+        return batch_mod.cancel_batch(batch_id)
+    except batch_mod.BatchError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/batch/{batch_id}/retry")
+def api_batch_retry(batch_id: str, body: dict | None = None):
+    body = body or {}
+    try:
+        return batch_mod.retry_failed(batch_id, run=bool(body.get("run", True)))
+    except batch_mod.BatchError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/api/batch/{batch_id}/rows")
+def api_batch_rows(batch_id: str):
+    try:
+        rows = batch_mod.batch_rows(batch_id)
+    except batch_mod.BatchError as e:
+        raise HTTPException(404, str(e))
+    return {"batch_id": batch_id, "rows": rows, "count": len(rows)}
+
+
+@app.post("/api/batch/{batch_id}/export")
+def api_batch_export(batch_id: str, body: dict | None = None):
+    body = body or {}
+    try:
+        out_dir = body.get("out_dir") or os.path.join(get_results_root(),
+                                                      "batch_exports")
+        return batch_mod.export_batch(batch_id, out_dir=out_dir)
+    except batch_mod.BatchError as e:
+        raise HTTPException(404, str(e))
+
+
 # ---------------- 静态资源（必须最后注册，避免拦截 API 路由） ----------------
 # 安全：不再挂载 data 目录（其中 credentials.json 含明文凭据，任何人都可下载）
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
