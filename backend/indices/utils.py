@@ -969,13 +969,14 @@ def save_result(scene: dict, index_name: str, arr: np.ndarray, profile: dict,
                 class_arr=None, class_stats=None, class_colors: list | None = None,
                 class_breaks=None, class_labels=None,
                 hist_bins: int = 24, total_px: int | None = None,
-                discrete_preview: bool = False) -> dict:
+                discrete_preview: bool = False,
+                out_dir: str | None = None) -> dict:
     """写出 GeoTIFF + 着色预览（+ 可选分级预览）与统计 JSON
 
     输出根目录取自设置（可在界面切换），结构：<根>/<场景>/<指数>/…
     total_px 为统计分母（边界裁剪时=边界内像元数）
     """
-    out_dir = os.path.join(results_base(scene), index_name)
+    out_dir = out_dir or os.path.join(results_base(scene), index_name)
     os.makedirs(out_dir, exist_ok=True)
     tif = os.path.join(out_dir, f"{index_name}.tif")
     png = os.path.join(out_dir, f"{index_name}_preview.png")

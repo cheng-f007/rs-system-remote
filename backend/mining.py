@@ -10,7 +10,7 @@ from datetime import datetime
 import numpy as np
 
 from .config import get_results_root
-from .indices.pipeline import compute_array
+from .indices.pipeline import compute_array, _align_pair
 
 
 def pixel_km2(profile: dict) -> float:
@@ -166,33 +166,54 @@ def bare_grade(scene_id: str, bbox, clip, breaks=None) -> dict:
 
 def dump_change(scene_a: str, scene_b: str, bbox, clip, th: float = 0.03,
                 cross_check: bool = True) -> dict:
-    """两期 BSI 差值变化检测，NDVI 差值交叉验证
+    """两期 BSI 差值变化检测（统一网格 + 共同有效区），NDVI 差值交叉验证。
+
+    跨期两景先按地理坐标（投影/原点/分辨率/覆盖）对齐到同一网格，再在共同
+    有效区（两期均有限值）内统计；边缘无覆盖/无效像元不计面积，不产生虚假扩张。
+    无法对齐（缺地理参考/无交集/交集不足一个像元）时明确阻断，不按数组下标硬减。
 
     扩张 = 裸土度上升且植被未同步上升（新排弃/新采掘）
     复垦 = 裸土度下降且植被未同步下降（复垦绿化或植被自然恢复）
     """
-    bsi_a, prof = compute_array(scene_a, "BSI", bbox, clip=clip)
+    bsi_a, prof_a = compute_array(scene_a, "BSI", bbox, clip=clip)
     bsi_b, prof_b = compute_array(scene_b, "BSI", bbox, clip=clip)
-    if bsi_a.shape != bsi_b.shape:
-        raise RuntimeError("两期网格不一致，请确认空间范围/边界相同")
-    ndvi_a = ndvi_b = None
+    t_a = prof_a.get("transform") if isinstance(prof_a, dict) else None
+    t_b = prof_b.get("transform") if isinstance(prof_b, dict) else None
+    if not t_a or not t_b:
+        raise RuntimeError("两期影像缺少地理参考（transform），无法对齐网格，已阻断变化检测")
+    crs_a, crs_b = prof_a.get("crs"), prof_b.get("crs")
+    if (crs_a is None) != (crs_b is None):
+        raise RuntimeError("两期影像坐标系信息不一致（一期缺少 CRS），无法校核投影对齐，已阻断")
+    try:
+        a_bsi, b_bsi, prof = _align_pair(bsi_a, prof_a, bsi_b, prof_b)
+    except Exception as e:
+        raise RuntimeError(f"两期网格无法对齐，已阻断变化检测：{e}")
+
+    ndvi_a_on = ndvi_b_on = None
     if cross_check:
         try:
-            ndvi_a, _ = compute_array(scene_a, "NDVI", bbox, clip=clip)
-            ndvi_b, _ = compute_array(scene_b, "NDVI", bbox, clip=clip)
+            na, pa = compute_array(scene_a, "NDVI", bbox, clip=clip)
+            nb, pb = compute_array(scene_b, "NDVI", bbox, clip=clip)
+            if pa.get("transform") and pb.get("transform"):
+                na_a, nb_a, p_ndvi = _align_pair(na, pa, nb, pb)
+                same_grid = (
+                    na_a.shape == a_bsi.shape
+                    and tuple(p_ndvi["transform"])[:6] == tuple(prof["transform"])[:6])
+                if same_grid:
+                    ndvi_a_on, ndvi_b_on = na_a, nb_a
         except Exception:
-            ndvi_a = ndvi_b = None     # 交叉验证失败退化为纯 BSI 差值
+            ndvi_a_on = ndvi_b_on = None     # 交叉验证失败退化为纯 BSI 差值
 
-    d_bsi = bsi_b - bsi_a
+    d_bsi = b_bsi - a_bsi
     d_ndvi = None
-    if (ndvi_a is not None and ndvi_a.shape == ndvi_b.shape
-            and ndvi_a.shape == bsi_a.shape):
-        d_ndvi = ndvi_b - ndvi_a
-    ok = np.isfinite(d_bsi)
+    if ndvi_a_on is not None and ndvi_b_on is not None:
+        d_ndvi = ndvi_b_on - ndvi_a_on
+    ok = np.isfinite(a_bsi) & np.isfinite(b_bsi) & np.isfinite(d_bsi)
     if d_ndvi is not None:
         ok &= np.isfinite(d_ndvi)
-    px = pixel_km2(prof_b)
-    total_px = int(prof_b.get("_total_px") or ok.sum())
+    h, w = int(prof["height"]), int(prof["width"])
+    total_px = int(h * w)                      # 对齐后共同网格像元数（非单景全幅）
+    px = pixel_km2(prof)
 
     expand = ok & (d_bsi > th)
     reclaim = ok & (d_bsi < -th)
@@ -217,8 +238,8 @@ def dump_change(scene_a: str, scene_b: str, bbox, clip, th: float = 0.03,
                      "扩张/复垦占比可能偏大；建议同一传感器取两期，"
                      "或先用「两期差值 + PIF 归一化」核对")
     if nv < total_px * 0.4:
-        warns.append(f"有效像元仅 {nv / max(total_px, 1) * 100:.1f}%，"
-                     "变化面积可靠性低（云掩膜影响）")
+        warns.append(f"共同有效像元仅 {nv / max(total_px, 1) * 100:.1f}%，"
+                     "变化面积可靠性低（云掩膜/无覆盖/重叠不足影响）")
     csv_path = _write_csv(
         os.path.join(_mining_dir(),
                      f"dump_{datetime.now():%Y%m%d_%H%M%S}.csv"),
@@ -228,18 +249,27 @@ def dump_change(scene_a: str, scene_b: str, bbox, clip, th: float = 0.03,
         "scene_a": scene_a, "scene_b": scene_b,
         "threshold": th, "cross_check": bool(d_ndvi is not None),
         "pixel_km2": round(px, 8),
+        "valid_pixels": nv,
+        "total_pixels": total_px,
         "valid_pct": round(nv / max(total_px, 1) * 100, 1),
+        "aligned": True,
+        "grid": {"height": h, "width": w,
+                 "crs": str(crs_a) if crs_a is not None else None,
+                 "transform": [float(prof["transform"].a), float(prof["transform"].b),
+                               float(prof["transform"].c), float(prof["transform"].d),
+                               float(prof["transform"].e), float(prof["transform"].f)],
+                 "note": "两期已对齐到共同网格，仅统计共同有效区（两期均有效）"},
         "classes": classes,
         "warnings": warns,
-        "note": ("BSI 差值阈值 %.3f%s；季相造成的植被同步升降已排除"
+        "note": ("BSI 差值阈值 %.3f%s；季相造成的植被同步升降已排除；"
+                 "按共同网格对齐并仅统计共同有效区"
                  % (th, "，NDVI 交叉验证已启用" if d_ndvi is not None
                     else "，NDVI 交叉验证不可用（缺波段/失败）")),
         "csv": csv_path,
     }
 
 
-# =====================================================================
-# V1.5 矿山业务扩展门面（M06 / M07 / M08）
+
 # ---------------------------------------------------------------------
 # 三大业务的实现在独立模块中，app.py / 前端接入时只需调用下列 v15_* 函数：
 #   - v15_zone_statistics / v15_export_zones   （M06 分区统计与导出）

@@ -455,6 +455,17 @@ SPECS = {
                                     "non_shadow": "非阴影型 AWEInsh（4(G-S1)-(0.25N+2.75S2)）"}},
         },
     },
+    "AWEI_NSH": {
+        "reference": "Feyisa et al. 2014, doi:10.1016/j.rse.2014.02.014",
+        "category": "water",
+        "label": "AWEI 非阴影型 AWEInsh", "group": "水体/裸土",
+        "formula": "非阴影型 AWEInsh = 4(G-S1) - (0.25N + 2.75S2)",
+        "desc": "AWEI 非阴影型独立入口：不裁切到 [-1,1]，与阴影型 AWEI 分目录独立导出。",
+        "needs": ["green", "nir", "swir1", "swir2"], "thermal": False,
+        "ramp": "water", "range": [-2, 2],
+        "params": {},
+        "variant_of": "AWEI", "formula_id": "non_shadow",
+    },
     "NDBSI": {
         "reference": "徐涵秋 2013 / Zha et al. 2003，(SI+IBI)/2",
         "category": "composite",
@@ -512,7 +523,7 @@ SPECS = {
 
 ORDER = ["NDVI", "FVC", "SAVI", "EVI", "NDWI", "BSI",
          "LST", "TVDI", "RSEI", "NDBI", "IBI", "UTFVI",
-         "NDMI", "MSAVI2", "NDRE", "AWEI", "NDBSI", "WET",
+         "NDMI", "MSAVI2", "NDRE", "AWEI", "AWEI_NSH", "NDBSI", "WET",
          "EVI2", "MNDWI", "IBI_ASI"]
 
 # ---------------- 公式变体元数据（M04-02 / RS-14） ----------------

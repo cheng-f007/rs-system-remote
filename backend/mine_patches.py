@@ -496,3 +496,92 @@ def export_patches(patches: list[dict], profile: dict, out_dir: str,
         paths["shp"] = gdf.to_file(os.path.join(out_dir, basename + ".shp"),
                                    driver="ESRI Shapefile") or os.path.join(out_dir, basename + ".shp")
     return paths
+
+
+# ---------------- 复核结果持久化（刷新/重启后保留） ----------------
+import json as _json
+from .config import DATA_DIR as _DATA_DIR  # noqa: E402
+REVIEWS_PATH = os.path.join(_DATA_DIR, "patch_reviews.json")
+_REVIEW_FIELDS = ("patch_id", "project", "rule", "rule_label", "review_status",
+                  "review_label", "review_reason", "field_evidence",
+                  "review_history", "reviewer", "category", "updated")
+
+
+def _load_reviews_unlocked() -> dict:
+    if not os.path.exists(REVIEWS_PATH):
+        return {}
+    try:
+        with open(REVIEWS_PATH, "r", encoding="utf-8") as f:
+            data = _json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_reviews_unlocked(data: dict) -> None:
+    os.makedirs(os.path.dirname(REVIEWS_PATH) or ".", exist_ok=True)
+    tmp = REVIEWS_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        _json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, REVIEWS_PATH)
+
+
+def persist_review(patch: dict) -> str:
+    """把单个图斑的复核状态与轨迹落盘；返回存储键。"""
+    pid = str(patch.get("patch_id") or "").strip()
+    if not pid:
+        return ""
+    project = str(patch.get("project") or "")
+    key = f"{project}|{pid}"
+    rec = {k: patch.get(k) for k in _REVIEW_FIELDS if k in patch}
+    rec["patch_id"] = pid
+    rec["project"] = project
+    rec["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    os.makedirs(os.path.dirname(REVIEWS_PATH) or ".", exist_ok=True)
+    with open(REVIEWS_PATH + ".lock", "a", encoding="utf-8"):
+        pass
+    data = _load_reviews_unlocked()
+    data[key] = rec
+    _save_reviews_unlocked(data)
+    return key
+
+
+def list_reviews(project: str | None = None) -> list:
+    data = _load_reviews_unlocked()
+    rows = [v for v in data.values()
+            if project is None or str(v.get("project") or "") == str(project)]
+    rows.sort(key=lambda r: (str(r.get("project") or ""), str(r.get("patch_id") or "")))
+    return rows
+
+
+def get_review(patch_id: str, project: str | None = None) -> dict | None:
+    data = _load_reviews_unlocked()
+    if project is not None:
+        return data.get(f"{project}|{patch_id}")
+    for v in data.values():
+        if v.get("patch_id") == patch_id:
+            return v
+    return None
+
+
+def merge_stored_reviews(patches: list[dict]) -> list[dict]:
+    """把已持久化的复核结果合并回新提取的同编号图斑（刷新/重启后保留）。"""
+    data = _load_reviews_unlocked()
+    out = []
+    for p in patches or []:
+        item = dict(p)
+        key = f"{p.get('project') or ''}|{p.get('patch_id')}"
+        rec = data.get(key)
+        if rec and rec.get("review_status"):
+            item["review_status"] = rec["review_status"]
+            item["review_label"] = rec.get("review_label") or REVIEW_LABELS.get(
+                rec["review_status"], rec["review_status"])
+            item["review_history"] = rec.get("review_history") or []
+            if rec.get("review_reason") is not None:
+                item["review_reason"] = rec.get("review_reason")
+            if rec.get("rule"):
+                item["rule"] = rec["rule"]
+                item["rule_label"] = rec.get("rule_label") or RULE_LABELS.get(
+                    rec["rule"], rec["rule"])
+        out.append(item)
+    return out

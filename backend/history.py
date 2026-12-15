@@ -174,37 +174,66 @@ def isolation_key(index: str, params: dict | None = None) -> str:
         return index
     try:
         from .indices import registry
-        return registry.output_name(index, params) or index
+        base = registry.output_name(index, params) or index
+        p = params
+        if (len(p) == 1 and index in p and isinstance(p[index], dict)):
+            p = p[index]
+        defaults = {}
+        try:
+            defaults = registry.default_params(index) or {}
+        except Exception:
+            defaults = {}
+        extra = {}
+        for k, v in (p or {}).items():
+            if k == "formula":
+                continue
+            if k in defaults and v == defaults[k]:
+                continue
+            extra[k] = v
+        if extra:
+            raw = json.dumps(extra, sort_keys=True, default=str, ensure_ascii=False)
+            tag = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:8]
+            return f"{base}@{tag}"
+        return base
     except Exception:
         return index
 
 
-def run_layout(root: str, scene_id: str, index: str, run_id: str,
-               params: dict | None = None) -> dict:
-    """给出一次运行的三个目录：临时构建 / 当前发布 / 旧版归档。
+MANIFEST_NAME = "manifest.json"
+_publish_lock = threading.RLock()
 
-    params 非空时按公式变体隔离键命名，避免同批不同公式互相覆盖。
+
+def run_layout(root: str, scene_id: str, index: str, run_id: str,
+               params: dict | None = None, project_id: str | None = None) -> dict:
+    """给出一次运行的目录：临时构建 / 不可变发布 / 当前视图 / 旧版归档。
+
+    隔离维度：项目 / 运行编号 / 场景 / 指数 / 公式变体（isolation_key）。
+    每次运行拥有独立临时区与不可变运行目录；当前视图目录只做原子指针式发布，
+    失败只清本次临时区，不影响历史版本与旧成果摘要。
     """
     key = isolation_key(index, params)
     scene_root = os.path.join(root, scene_id)
+    proj = str(project_id or "_default")
     return {
         "run_id": run_id,
+        "scene_id": scene_id,
+        "index": index,
+        "project_id": proj,
         "isolation_key": key,
         "scene_root": scene_root,
-        "stage_dir": os.path.join(scene_root, f"{STAGE_TAG}_{key}_{run_id}"),
+        "stage_dir": os.path.join(root, STAGE_TAG, proj, run_id, scene_id, key),
+        "run_dir": os.path.join(root, RUNS_TAG, proj, run_id, scene_id, key),
         "final_dir": os.path.join(scene_root, key),
         "archive_dir": os.path.join(scene_root, RUNS_TAG, key, run_id),
     }
 
 
 def begin_run(root: str, scene_id: str, index: str, run_id: str | None = None,
-              params: dict | None = None) -> dict:
-    """开始一次运行：仅创建本次临时目录，不触碰已发布的旧目录。
-
-    params 可选：传入指数算法参数后按公式变体隔离键建目录（RS-01）。
-    """
+              params: dict | None = None, project_id: str | None = None) -> dict:
+    """开始一次运行：仅创建本次临时目录，不触碰已发布的旧目录。"""
     run_id = run_id or new_run_id()
-    layout = run_layout(root, scene_id, index, run_id, params=params)
+    layout = run_layout(root, scene_id, index, run_id, params=params,
+                        project_id=project_id)
     os.makedirs(layout["stage_dir"], exist_ok=True)
     return layout
 
@@ -224,35 +253,139 @@ def abort_run(layout: dict) -> None:
         shutil.rmtree(stage, ignore_errors=True)
 
 
-def commit_run(layout: dict, validator=None) -> dict:
-    """校验临时目录 → 原子归档旧目录 → 原子发布新目录。
+def _mirror_tree(src: str, dst: str) -> None:
+    """把不可变运行目录内容镜像到当前视图（优先硬链接，失败回退复制）。"""
+    for r, _, fs in os.walk(src):
+        for f in fs:
+            if f == MANIFEST_NAME:
+                continue
+            sp = os.path.join(r, f)
+            rel = os.path.relpath(sp, src)
+            dp = os.path.join(dst, rel)
+            os.makedirs(os.path.dirname(dp), exist_ok=True)
+            try:
+                if os.path.exists(dp):
+                    os.remove(dp)
+                os.link(sp, dp)
+            except OSError:
+                shutil.copy2(sp, dp)
 
-    成功返回含 manifest 的发布信息；任何失败都只清理本次临时目录并抛出异常，
-    旧目录只读兼容（被移动到 ``__runs__/<index>/<run_id>`` 仍可按清单取回）。
+
+def commit_run(layout: dict, validator=None) -> dict:
+    """校验临时目录 → 固化不可变运行目录 → 原子归档旧视图 → 原子发布新视图。
+
+    不可变运行目录（__runs__/<项目>/<运行>/<场景>/<指数>）保存该次运行全部产物，
+    旧历史记录即使当前视图被后续重算替换，也能按各自运行目录原样下载并校验摘要。
+    任何失败只清理本次临时区并恢复旧视图，不破坏旧成果。
     """
     stage = layout["stage_dir"]
     final = layout["final_dir"]
     archive = layout["archive_dir"]
-    try:
-        (validator or _default_validate)(stage)
-        archived = None
-        if os.path.isdir(final):
-            os.makedirs(os.path.dirname(archive), exist_ok=True)
-            if os.path.exists(archive):
-                shutil.rmtree(archive, ignore_errors=True)
-            os.replace(final, archive)   # 旧目录原子归档，仍可通过清单下载
-            archived = archive
-        os.makedirs(os.path.dirname(final), exist_ok=True)
-        os.replace(stage, final)         # 原子发布：新结果瞬时生效
-    except Exception:
-        abort_run(layout)
-        raise
+    run_dir = layout.get("run_dir") or os.path.join(
+        os.path.dirname(final), RUNS_TAG, str(layout.get("run_id") or new_run_id()),
+        layout.get("isolation_key") or os.path.basename(final))
+    tmp_final = None
+    archived = None
+    old_moved = False
+    with _publish_lock:
+        try:
+            (validator or _default_validate)(stage)
+            os.makedirs(os.path.dirname(run_dir), exist_ok=True)
+            if os.path.exists(run_dir):
+                shutil.rmtree(run_dir, ignore_errors=True)
+            os.replace(stage, run_dir)       # 临时区转为不可变运行记录
+            manifest = build_artifact_manifest([run_dir], with_hash=True)
+            digest = manifest_digest(manifest)
+            with open(os.path.join(run_dir, MANIFEST_NAME), "w",
+                      encoding="utf-8") as mf:
+                json.dump({"run_id": layout.get("run_id"),
+                           "project_id": layout.get("project_id"),
+                           "scene_id": layout.get("scene_id"),
+                           "index": layout.get("index"),
+                           "isolation_key": layout.get("isolation_key"),
+                           "manifest": manifest, "digest": digest},
+                          mf, ensure_ascii=False, indent=2)
+            if os.path.isdir(final):
+                os.makedirs(os.path.dirname(archive), exist_ok=True)
+                if os.path.exists(archive):
+                    shutil.rmtree(archive, ignore_errors=True)
+                os.replace(final, archive)   # 旧视图归档，仍可按清单取回
+                archived, old_moved = archive, True
+            tmp_final = final + ".new-" + str(layout.get("run_id") or "")
+            if os.path.isdir(tmp_final):
+                shutil.rmtree(tmp_final, ignore_errors=True)
+            os.makedirs(tmp_final, exist_ok=True)
+            _mirror_tree(run_dir, tmp_final)
+            os.makedirs(os.path.dirname(final), exist_ok=True)
+            os.replace(tmp_final, final)     # 原子发布：新结果瞬时生效
+            tmp_final = None
+        except Exception:
+            abort_run(layout)
+            if tmp_final and os.path.isdir(tmp_final):
+                shutil.rmtree(tmp_final, ignore_errors=True)
+            if old_moved and archived and os.path.isdir(archived) \
+                    and not os.path.isdir(final):
+                try:
+                    os.replace(archived, final)
+                except OSError:
+                    pass
+            raise
     return {
         "run_id": layout["run_id"],
         "final_dir": final,
+        "run_dir": run_dir,
         "archived_dir": archived,
-        "manifest": build_artifact_manifest([final], with_hash=True),
+        "manifest": manifest,
+        "manifest_digest": digest,
     }
+
+
+def verify_run(run_dir: str) -> dict:
+    """核对不可变运行目录与清单摘要：断电/篡改后用于一致性检查。"""
+    mpath = os.path.join(run_dir, MANIFEST_NAME)
+    if not os.path.isfile(mpath):
+        return {"ok": False, "error": "缺少运行清单", "mismatches": []}
+    try:
+        with open(mpath, "r", encoding="utf-8") as f:
+            rec = json.load(f)
+    except Exception as e:
+        return {"ok": False, "error": f"清单损坏：{e}", "mismatches": []}
+    expected = rec.get("manifest") or {}
+    mismatches = []
+    for item in expected.get("files") or []:
+        rel = item.get("rel") or ""
+        fp = os.path.join(run_dir, rel)
+        if not os.path.isfile(fp):
+            mismatches.append({"rel": rel, "reason": "missing"})
+        elif _file_sha256(fp) != item.get("sha256"):
+            mismatches.append({"rel": rel, "reason": "digest_changed"})
+    return {"ok": not mismatches, "digest": rec.get("digest"),
+            "expected_digest": manifest_digest(expected),
+            "mismatches": mismatches}
+
+
+def recover_interrupted(root: str) -> dict:
+    """进程重启/断电后的恢复清扫：只清遗留临时区与半成品新视图，不触碰已发布成果。"""
+    removed_stages = 0
+    removed_tmp = 0
+    stage_root = os.path.join(root, STAGE_TAG)
+    if os.path.isdir(stage_root):
+        for name in os.listdir(stage_root):
+            p = os.path.join(stage_root, name)
+            if os.path.isdir(p):
+                shutil.rmtree(p, ignore_errors=True)
+                removed_stages += 1
+    # 清理 final_dir 同级残留的 .new-* 临时发布目录
+    for dirpath, dirnames, _ in os.walk(root):
+        if os.path.basename(dirpath) in (STAGE_TAG, RUNS_TAG):
+            dirnames[:] = []
+            continue
+        for d in list(dirnames):
+            if ".new-" in d:
+                shutil.rmtree(os.path.join(dirpath, d), ignore_errors=True)
+                removed_tmp += 1
+                dirnames.remove(d)
+    return {"stages_removed": removed_stages, "tmp_views_removed": removed_tmp}
 
 
 def _file_sha256(path: str) -> str:
@@ -534,26 +667,56 @@ def _digest_process(result, params: dict):
     rows = result if isinstance(result, list) else []
     batch = task_registry.batch_summary(rows)
     ok = batch["success"]
+    def _version_path(r: dict) -> str | None:
+        """优先绑定不可变运行目录：即使当前视图被重算替换，旧记录仍可原样下载。"""
+        p = r.get("tif")
+        vd = r.get("version_dir")
+        if vd and p:
+            rel = os.path.basename(p)
+            cand = os.path.join(vd, rel)
+            if os.path.isfile(cand):
+                return cand
+            try:
+                cand = os.path.join(vd, os.path.relpath(p, r.get("out_dir") or ""))
+                if os.path.isfile(cand):
+                    return cand
+            except Exception:
+                pass
+        return p
     dirs, seen = [], set()
     for r in ok:
-        d = r.get("out_dir")
+        d = r.get("version_dir") or r.get("out_dir")
         if d and d not in seen:
             seen.add(d)
             dirs.append(d)
     artifacts = []
     for r in ok[:40]:
-        p = r["tif"]
+        p = _version_path(r)
         try:
-            size = os.path.getsize(p)
+            size = os.path.getsize(p) if p else 0
         except OSError:
             size = 0
         artifacts.append({"label": f"{r.get('index')} · {_short(r.get('scene_id') or '', 22)}",
-                          "path": p, "kind": "file", "size": size})
+                          "path": p, "kind": "file", "size": size,
+                          "run_id": r.get("run_id"),
+                          "version_dir": r.get("version_dir"),
+                          "manifest_digest": r.get("manifest_digest")})
     for d in dirs[:4]:
         artifacts.append({"label": f"结果目录 · {_short(os.path.basename(d), 20)}",
                           "path": d, "kind": "dir", "size": 0})
-    # 完整清单：所有成功产物 + 目录，不截断；总字节以清单为准
-    manifest = build_artifact_manifest([r["tif"] for r in ok if r.get("tif")] + dirs)
+    # 完整清单：优先不可变版本目录；保留版本编号与摘要便于逐份校验
+    version_dirs = [d for d in dirs if d]
+    if version_dirs:
+        manifest = build_artifact_manifest(version_dirs)
+        manifest["versions"] = [{"run_id": r.get("run_id"),
+                                 "version_dir": r.get("version_dir"),
+                                 "digest": r.get("manifest_digest"),
+                                 "index": r.get("index"),
+                                 "scene_id": r.get("scene_id")}
+                                for r in ok]
+    else:
+        manifest = build_artifact_manifest(
+            [r["tif"] for r in ok if r.get("tif")] + dirs)
     summary = {
         "count": batch["success_count"],
         "failed": batch["failed_count"],

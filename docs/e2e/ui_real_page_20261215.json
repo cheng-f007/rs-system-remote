@@ -1,0 +1,390 @@
+{
+  "base": "http://127.0.0.1:8899",
+  "started": "2026-12-15 17:06:56",
+  "steps": [
+    {
+      "step": "打开首页",
+      "ok": true,
+      "detail": {
+        "title": "矿山环境遥感监测系统"
+      }
+    },
+    {
+      "step": "场景下拉已加载",
+      "ok": true,
+      "detail": [
+        [
+          "SAMPLE_P1",
+          "2025-01-10 · 哨兵-2 号 · SAMPLE_P1"
+        ],
+        [
+          "SAMPLE_P2",
+          "2025-02-10 · 哨兵-2 号 · SAMPLE_P2"
+        ],
+        [
+          "SAMPLE_P3",
+          "2025-03-10 · 哨兵-2 号 · SAMPLE_P3"
+        ],
+        [
+          "SAMPLE_CTRL",
+          "2025-03-10 · 哨兵-2 号 · SAMPLE_CTRL"
+        ]
+      ]
+    },
+    {
+      "step": "复垦评价（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "复垦评价完成：5/7 项可计算（含对照区/序列/趋势）",
+        "rows": [
+          "指标 数值 质量 说明",
+          "FVC 增量 50 百分点 可靠",
+          "植被恢复面积 48588.207 m2 可靠",
+          "裸土减少面积 无法计算 不可计算 缺少前/当前期 BSI",
+          "生态质量变化 无法计算 不可计算 RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+          "相对恢复水平 0.75 差值(0~1)/比值 可靠",
+          "恢复稳定性 达标占比 0.667，最长连续达标 2 期，波动 0.204 无量纲 可靠",
+          "二次退化面积 0 m2 可靠"
+        ],
+        "trend_after_eval": "年度趋势曲线：\n2025-01-10：0.25（疑似改善（遥感线索））\n2025-02-10：0.5（疑似改善（遥感线索））\n2025-03-10：0.75（疑似改善（遥感线索））\n\n等级面积堆叠：\n2025-01-10：L0=192px L1=0px L2=0px L3=64px\n2025-02-10：L0=128px L1=0px L2=0px L3=128px\n2025-03-10：L0=6"
+      }
+    },
+    {
+      "step": "复垦趋势（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "趋势数据已生成：3 期趋势、3 期等级堆叠",
+        "trend": "年度趋势曲线：\n2025-01-10：0.25（疑似改善（遥感线索））\n2025-02-10：0.5（疑似改善（遥感线索））\n2025-03-10：0.75（疑似改善（遥感线索））\n\n等级面积堆叠：\n2025-01-10：L0=192px L1=0px L2=0px L3=64px\n2025-02-10：L0=128px L1=0px L2=0px L3=128px\n2025-03-10：L0=64px L1=0px L2=0px L3=192px\n\n疑似改善与已复核改善分列；未经现场核查不得宣称成因或治理验收。"
+      }
+    },
+    {
+      "step": "单期专题图（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 3 个文件",
+        "links": [
+          [
+            "PNG 专题图",
+            "/api/reporting/file?path=maps/复验样包 2025-03 NDVI 单期专题图_2025-03.png"
+          ],
+          [
+            "PDF 专题图",
+            "/api/reporting/file?path=maps/复验样包 2025-03 NDVI 单期专题图_2025-03.pdf"
+          ],
+          [
+            "下载成果包",
+            "/api/reporting/file?path=maps/复验样包 2025-03 NDVI 单期专题图_2025-03.png"
+          ]
+        ],
+        "out": "PNG：G:/rs_system/_review_work/uishow\\03_results\\maps\\复验样包 2025-03 NDVI 单期专题图_2025-03.png\nPDF：G:/rs_system/_review_work/uishow\\03_results\\maps\\复验样包 2025-03 NDVI 单期专题图_2025-03.pdf\n运行编号：run_20261215_170647_15aa\n版式：A4 landscape"
+      }
+    },
+    {
+      "step": "下载校验 专题图PNG",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "type": "image/png",
+        "bytes": 184517,
+        "url": "/api/reporting/file?path=maps/复验样包 2025-03 NDVI 单期专题图_2025-03.png"
+      }
+    },
+    {
+      "step": "下载校验 专题图PDF",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "type": "application/pdf",
+        "bytes": 44460,
+        "url": "/api/reporting/file?path=maps/复验样包 2025-03 NDVI 单期专题图_2025-03.pdf"
+      }
+    },
+    {
+      "step": "多期对比专题图（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 3 个文件",
+        "links": [
+          [
+            "PNG 专题图",
+            "/api/reporting/file?path=maps/复验样包 NDVI 对比图 2025-01 至 2025-03_2025-01_2025-03.png"
+          ],
+          [
+            "PDF 专题图",
+            "/api/reporting/file?path=maps/复验样包 NDVI 对比图 2025-01 至 2025-03_2025-01_2025-03.pdf"
+          ],
+          [
+            "下载成果包",
+            "/api/reporting/file?path=maps/复验样包 NDVI 对比图 2025-01 至 2025-03_2025-01_2025-03.png"
+          ]
+        ],
+        "out": "PNG：G:/rs_system/_review_work/uishow\\03_results\\maps\\复验样包 NDVI 对比图 2025-01 至 2025-03_2025-01_2025-03.png\nPDF：G:/rs_system/_review_work/uishow\\03_results\\maps\\复验样包 NDVI 对比图 2025-01 至 2025-03_2025-01_2025-03.pdf\n运行编号：run_20261215_170646_84c4、run_20261215_170647_15aa\n版式：A4 landscape"
+      }
+    },
+    {
+      "step": "下载校验 对比图PNG",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "type": "image/png",
+        "bytes": 217306,
+        "url": "/api/reporting/file?path=maps/复验样包 NDVI 对比图 2025-01 至 2025-03_2025-01_2025-03.png"
+      }
+    },
+    {
+      "step": "下载校验 对比图PDF",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "type": "application/pdf",
+        "bytes": 46357,
+        "url": "/api/reporting/file?path=maps/复验样包 NDVI 对比图 2025-01 至 2025-03_2025-01_2025-03.pdf"
+      }
+    },
+    {
+      "step": "缺图层提前提示（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "缺少图层：项目 Pd165dbaba3 期间 2025-09 尚无带计算成果的运行（请先完成该期流程运行）",
+        "links": [],
+        "out": ""
+      }
+    },
+    {
+      "step": "监测报告（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 3 个文件",
+        "links": [
+          [
+            "PDF 专题图",
+            "/api/reporting/file?path=reports/复验样包矿 · 2025-03 监测报告（confirmed v1）.pdf"
+          ],
+          [
+            "Word 报告",
+            "/api/reporting/file?path=reports/复验样包矿 · 2025-03 监测报告（confirmed v1）.docx"
+          ],
+          [
+            "下载成果包",
+            "/api/reporting/file?path=reports/复验样包矿 · 2025-03 监测报告（confirmed v1）.docx"
+          ]
+        ],
+        "out": "PDF：G:/rs_system/_review_work/uishow\\03_results\\reports\\复验样包矿 · 2025-03 监测报告（confirmed v1）.pdf\nDOCX：G:/rs_system/_review_work/uishow\\03_results\\reports\\复验样包矿 · 2025-03 监测报告（confirmed v1）.docx"
+      }
+    },
+    {
+      "step": "下载校验 报告PDF",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "type": "application/pdf",
+        "bytes": 109088,
+        "url": "/api/reporting/file?path=reports/复验样包矿 · 2025-03 监测报告（confirmed v1）.pdf"
+      }
+    },
+    {
+      "step": "下载校验 报告DOCX",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 3519
+      }
+    },
+    {
+      "step": "下载校验 报告DOCX",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 3519
+      }
+    },
+    {
+      "step": "GIS 成果打包（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 1 个文件",
+        "links": [
+          [
+            "下载成果包",
+            "/api/reporting/file?path=gis/页面验收_GIS成果_2025-03_75.zip"
+          ]
+        ],
+        "out": "ZIP：G:/rs_system/_review_work/uishow\\03_results\\gis\\页面验收_GIS成果_2025-03_75.zip"
+      }
+    },
+    {
+      "step": "下载校验 GIS成果包ZIP",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "type": "application/x-zip-compressed",
+        "bytes": 7041,
+        "url": "/api/reporting/file?path=gis/页面验收_GIS成果_2025-03_75.zip"
+      }
+    },
+    {
+      "step": "整批归档（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 1 个文件",
+        "links": [
+          [
+            "下载成果包",
+            "/api/reporting/file?path=archives/Pd165dbaba3_2025-03_-_-_-_1_-_20261215T090701_506281Z_d398a158.zip"
+          ]
+        ],
+        "out": "ZIP：G:/rs_system/_review_work/uishow\\03_results\\archives\\Pd165dbaba3_2025-03_-_-_-_1_-_20261215T090701_506281Z_d398a158.zip"
+      }
+    },
+    {
+      "step": "列出归档（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "共 2 个归档包",
+        "links": [
+          [
+            "Pd165dbaba3_2025-03_-_-_-_1_-_20261215T090649_460845Z_89e7ad8c.zip",
+            "/api/reporting/file?path=archives%2FPd165dbaba3_2025-03_-_-_-_1_-_20261215T090649_460845Z_89e7ad8c.zip"
+          ],
+          [
+            "Pd165dbaba3_2025-03_-_-_-_1_-_20261215T090701_506281Z_d398a158.zip",
+            "/api/reporting/file?path=archives%2FPd165dbaba3_2025-03_-_-_-_1_-_20261215T090701_506281Z_d398a158.zip"
+          ]
+        ],
+        "out": "归档包：\nPd165dbaba3_2025-03_-_-_-_1_-_20261215T090649_460845Z_89e7ad8c.zip\nPd165dbaba3_2025-03_-_-_-_1_-_20261215T090701_506281Z_d398a158.zip"
+      }
+    },
+    {
+      "step": "下载校验 归档包",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 432644,
+        "entries": 7,
+        "names": [
+          "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_170647_7f5f.docx",
+          "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_170647_7f5f.pdf",
+          "08专题地图/复验样包 NDVI 单期图_2025-03.png",
+          "08专题地图/复验样包 NDVI 对比图_2025-01_2025-03.png",
+          "05监测分区统计/zone_stats_2025-03.csv",
+          "07变化图斑/patches_2025-03.csv"
+        ]
+      }
+    },
+    {
+      "step": "页面无异常请求/脚本错误",
+      "ok": true,
+      "detail": {
+        "unexpected": []
+      }
+    }
+  ],
+  "checks": [
+    {
+      "label": "专题图PNG",
+      "url": "/api/reporting/file?path=maps/复验样包 2025-03 NDVI 单期专题图_2025-03.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 184517,
+      "magic_ok": true
+    },
+    {
+      "label": "专题图PDF",
+      "url": "/api/reporting/file?path=maps/复验样包 2025-03 NDVI 单期专题图_2025-03.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 44460,
+      "magic_ok": true
+    },
+    {
+      "label": "对比图PNG",
+      "url": "/api/reporting/file?path=maps/复验样包 NDVI 对比图 2025-01 至 2025-03_2025-01_2025-03.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 217306,
+      "magic_ok": true
+    },
+    {
+      "label": "对比图PDF",
+      "url": "/api/reporting/file?path=maps/复验样包 NDVI 对比图 2025-01 至 2025-03_2025-01_2025-03.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 46357,
+      "magic_ok": true
+    },
+    {
+      "label": "报告PDF",
+      "url": "/api/reporting/file?path=reports/复验样包矿 · 2025-03 监测报告（confirmed v1）.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 109088,
+      "magic_ok": true
+    },
+    {
+      "label": "报告DOCX",
+      "url": "/api/reporting/file?path=reports/复验样包矿 · 2025-03 监测报告（confirmed v1）.docx",
+      "status": 200,
+      "bytes": 3519,
+      "magic_ok": true
+    },
+    {
+      "label": "报告DOCX",
+      "url": "/api/reporting/file?path=reports/复验样包矿 · 2025-03 监测报告（confirmed v1）.docx",
+      "status": 200,
+      "bytes": 3519,
+      "magic_ok": true
+    },
+    {
+      "label": "GIS成果包ZIP",
+      "url": "/api/reporting/file?path=gis/页面验收_GIS成果_2025-03_75.zip",
+      "status": 200,
+      "content_type": "application/x-zip-compressed",
+      "bytes": 7041,
+      "magic_ok": true
+    },
+    {
+      "label": "归档包下载",
+      "url": "/api/reporting/file?path=archives%2FPd165dbaba3_2025-03_-_-_-_1_-_20261215T090649_460845Z_89e7ad8c.zip",
+      "status": 200,
+      "bytes": 432644,
+      "magic_ok": true,
+      "entries": 7,
+      "sample": [
+        "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_170647_7f5f.docx",
+        "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_170647_7f5f.pdf",
+        "08专题地图/复验样包 NDVI 单期图_2025-03.png",
+        "08专题地图/复验样包 NDVI 对比图_2025-01_2025-03.png",
+        "05监测分区统计/zone_stats_2025-03.csv",
+        "07变化图斑/patches_2025-03.csv"
+      ]
+    }
+  ],
+  "fail": [],
+  "shot_reclamation": "docs/e2e/ui_shots_20261215/01_reclamation_eval.png",
+  "shot_map_single": "docs/e2e/ui_shots_20261215/02_map_single.png",
+  "shot_map_compare": "docs/e2e/ui_shots_20261215/03_map_compare.png",
+  "shot_missing": "docs/e2e/ui_shots_20261215/04_missing_layer_hint.png",
+  "shot_report": "docs/e2e/ui_shots_20261215/05_report.png",
+  "shot_gis": "docs/e2e/ui_shots_20261215/06_gis_bundle.png",
+  "shot_archive": "docs/e2e/ui_shots_20261215/07_archive.png",
+  "shot_archives": "docs/e2e/ui_shots_20261215/08_archives_list.png",
+  "bad_responses": [
+    {
+      "phase": "missing_layer",
+      "status": 400,
+      "url": "http://127.0.0.1:8899/api/reporting/map"
+    }
+  ],
+  "console_messages": [
+    {
+      "phase": "init",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "phase": "missing_layer",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    }
+  ],
+  "finished": "2026-12-15 17:07:01",
+  "ok": true
+}

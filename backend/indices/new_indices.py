@@ -167,25 +167,40 @@ def run_ndre(ctx, save: bool = True) -> dict:
                                "；实际波段与分辨率见 band_resolution"})
 
 
-def run_awei(ctx, save: bool = True) -> dict:
-    p = ctx.p("AWEI")
-    formula = str(p.get("formula", "shadow") or "shadow").lower()
+def _awei_base(ctx, formula: str, save: bool = True) -> dict:
+    """按指定口径（shadow / non_shadow）计算 AWEI；不裁切到 [-1,1]。"""
+    formula = str(formula or "shadow").lower()
     b, g = ctx.refl("blue"), ctx.refl("green")
     n, s1, s2 = ctx.refl("nir"), ctx.refl("swir1"), ctx.refl("swir2")
     if formula == "non_shadow":
         arr = awei_nonshadow_arr(g, n, s1, s2)
         formula_note = "非阴影型 AWEInsh = 4(G-S1) - (0.25N + 2.75S2)"
     else:
+        formula_note_extra = ""
         if formula != "shadow":
             formula_note_extra = f"；未知口径 {formula} 已回退阴影型"
-        else:
-            formula_note_extra = ""
         arr = awei_shadow_arr(b, g, n, s1, s2)
         formula_note = "阴影型 AWEIsh = B + 2.5G - 1.5(N+S1) - 0.25S2" + formula_note_extra
     return emit(ctx, "AWEI", arr, save=save,
-                extra={"formula": formula_note,
+                extra={"formula": formula_note, "formula_id": formula,
                        "note": "按 Feyisa 2014 原始线性组合输出，未裁切到 [-1,1]"
                                "（裁切会破坏阴影/非阴影的区分度）"})
+
+
+def run_awei(ctx, save: bool = True) -> dict:
+    """AWEI 阴影型入口；若参数选非阴影型则自动改挂独立入口 AWEI_NSH。"""
+    p = ctx.p("AWEI")
+    formula = str(p.get("formula", "shadow") or "shadow").lower()
+    if formula == "non_shadow":
+        registry.ensure_variant_spec("AWEI", p)
+        return _reemit(ctx, "AWEI_NSH", _awei_base(ctx, "non_shadow", save=False), save)
+    return _awei_base(ctx, formula, save=save)
+
+
+def run_awei_nsh(ctx, save: bool = True) -> dict:
+    """AWEI 非阴影型独立入口（AWEI_NSH）：强制 non_shadow 并独立目录/导出。"""
+    registry.ensure_variant_spec("AWEI", {"formula": "non_shadow"})
+    return _reemit(ctx, "AWEI_NSH", _awei_base(ctx, "non_shadow", save=False), save)
 
 
 def run_ndbsi(ctx, save: bool = True) -> dict:

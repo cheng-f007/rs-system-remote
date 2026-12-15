@@ -50,6 +50,7 @@ def emit(ctx, name: str, arr: np.ndarray, extra: dict | None = None,
                        class_arr=cls_arr, class_stats=cls_stats,
                        class_colors=colors, class_breaks=breaks,
                        class_labels=labels, total_px=ctx.total_px,
-                       discrete_preview=discrete_preview)
+                       discrete_preview=discrete_preview,
+                       out_dir=getattr(ctx, "out_dir", None))
     info["unit"] = unit or spec.get("unit")
     return info

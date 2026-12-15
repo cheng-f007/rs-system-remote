@@ -15,12 +15,13 @@ from rasterio.transform import Affine, array_bounds
 from rasterio.warp import reproject, transform_bounds
 from rasterio.windows import Window, from_bounds
 
+from .. import history as run_history
 from ..config import get_results_root, get_scene
 from . import normalize, preprocess, registry, sixs
 from .geom import bbox_of, mask_for_grid
 from .lst import run_lst
 from .ndvi_fvc import run_fvc, run_ndvi, run_savi
-from .new_indices import (run_awei, run_evi2, run_evi_variant, run_ibi_asi,
+from .new_indices import (run_awei, run_awei_nsh, run_evi2, run_evi_variant, run_ibi_asi,
                           run_ibi_variant, run_mndwi, run_ndbsi, run_ndmi,
                           run_ndre, run_ndwi_variant, run_msavi2, run_wet)
 from .rsei import run_rsei
@@ -37,7 +38,7 @@ RUNNERS = {"NDVI": run_ndvi, "FVC": run_fvc, "SAVI": run_savi,
            "NDBI": run_ndbi, "IBI": run_ibi_variant, "UTFVI": run_utfvi,
            # V1.4 六新指数
            "NDMI": run_ndmi, "MSAVI2": run_msavi2, "NDRE": run_ndre,
-           "AWEI": run_awei, "NDBSI": run_ndbsi, "WET": run_wet,
+           "AWEI": run_awei, "AWEI_NSH": run_awei_nsh, "NDBSI": run_ndbsi, "WET": run_wet,
            # 公式变体独立入口（同批并算互不覆盖）
            "EVI2": run_evi2, "MNDWI": run_mndwi, "IBI_ASI": run_ibi_asi}
 
@@ -68,6 +69,7 @@ class SceneCtx:
         # TVDI 特征空间拟合/RSEI PCA 使用），输出期再按边界裁剪、统计分母仍
         # 用边界内像元数。self.inside 在两种模式下都会被 _clip_mask() 计算。
         self.full_scene = bool(full_scene)
+        self.out_dir = None   # 独立运行临时区；None 时沿用旧共享目录（兼容旧调用）
         self.max_px = _max_px(gopts)
         self.source = scene.get("source", "sentinel")
         self.paths = {k: p for k, p in (scene.get("bands") or {}).items()
@@ -606,7 +608,8 @@ def _annotate(info: dict, ctx: SceneCtx) -> dict:
             saved = json.load(f)
         for k in ("cloud_mask_pct", "mask_strategy", "params", "quality",
                   "max_px", "clip", "preprocess",
-                  "full_scene_retry", "fallback_no_mask", "retry_note"):
+                  "full_scene_retry", "fallback_no_mask", "retry_note",
+                  "run_id"):
             if k in info:
                 saved[k] = info[k]
         with open(sp, "w", encoding="utf-8") as f:
@@ -1150,8 +1153,101 @@ def _no_valid_in_clip(info: dict | None) -> bool:
     return vp is None or float(vp) <= 0
 
 
+def _scene_layout(scene: dict, name: str, run_id: str, params, project_id=None):
+    """按项目/运行/场景/指数/公式给出本次隔离目录（root 与场景目录名对齐）。"""
+    rbase = os.path.abspath(results_base(scene))
+    root, folder = os.path.dirname(rbase), os.path.basename(rbase)
+    return run_history.begin_run(root, folder, name, run_id=run_id,
+                                 params=params, project_id=project_id)
+
+
+def _stage_reset(stage: str) -> None:
+    if os.path.isdir(stage):
+        shutil.rmtree(stage, ignore_errors=True)
+    os.makedirs(stage, exist_ok=True)
+
+
+def _index_validator(stage: str) -> None:
+    """发布前校验：至少一个可读 GeoTIFF + 可解析 stats.json 且统计非空。"""
+    if not os.path.isdir(stage):
+        raise RuntimeError(f"临时目录不存在：{stage}")
+    try:
+        names = os.listdir(stage)
+    except OSError as e:
+        raise RuntimeError(f"临时目录读取失败：{e}")
+    tifs = [n for n in names if n.lower().endswith((".tif", ".tiff"))
+            and os.path.getsize(os.path.join(stage, n)) > 0]
+    if not tifs:
+        raise RuntimeError("临时目录无可读指数 GeoTIFF，拒绝发布")
+    sp = os.path.join(stage, "stats.json")
+    if not os.path.isfile(sp):
+        raise RuntimeError("临时目录缺少 stats.json，拒绝发布")
+    try:
+        with open(sp, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+        if not isinstance(meta, dict):
+            raise ValueError("stats.json 不是对象")
+    except Exception as e:
+        raise RuntimeError(f"stats.json 校验失败：{e}")
+    try:
+        import rasterio
+        with rasterio.open(os.path.join(stage, tifs[0])) as ds:
+            if int(ds.width) <= 0 or int(ds.height) <= 0:
+                raise ValueError("尺寸非法")
+    except Exception as e:
+        raise RuntimeError(f"GeoTIFF 校验失败：{e}")
+
+
+def _rebase_info(info: dict, old_dir: str, new_dir: str) -> dict:
+    """把临时区路径改为发布后当前视图路径（保留清单中的不可变运行目录）。"""
+    if not isinstance(info, dict):
+        return info
+    keys = ("tif", "preview_fs", "out_dir", "sym_lyrx", "sym_qml", "sym_clr",
+            "sym_class_tif", "sym_json")
+    for k in keys:
+        v = info.get(k)
+        if isinstance(v, str) and v.startswith(old_dir):
+            rel = os.path.relpath(v, old_dir)
+            info[k] = os.path.join(new_dir, rel) if rel != "." else new_dir
+    return info
+
+
+def _finalize_stage_stats(stage: str, final_dir: str) -> None:
+    """发布前把临时区 stats.json 内的绝对路径改写为发布后当前视图路径。"""
+    sp = os.path.join(stage, "stats.json")
+    if not os.path.isfile(sp):
+        return
+    try:
+        with open(sp, "r", encoding="utf-8") as f:
+            saved = json.load(f)
+        _rebase_info(saved, stage, final_dir)
+        with open(sp, "w", encoding="utf-8") as f:
+            json.dump(saved, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+
+def _publish_index(scene: dict, name: str, info: dict, layout: dict) -> dict:
+    """校验并发布单个指数运行，失败只清本次临时区；成功返回带版本信息的结果。"""
+    stage = layout["stage_dir"]
+    try:
+        _finalize_stage_stats(stage, layout["final_dir"])
+        commit = run_history.commit_run(layout, validator=_index_validator)
+    except Exception:
+        run_history.abort_run(layout)
+        raise
+    _rebase_info(info, stage, commit["final_dir"])
+    info["run_id"] = layout.get("run_id")
+    info["project_id"] = layout.get("project_id")
+    info["version_dir"] = commit.get("run_dir")
+    info["manifest_digest"] = commit.get("manifest_digest")
+    info["archive_dir"] = commit.get("archived_dir")
+    return info
+
+
 def _full_scene_attempt(scene: dict, name: str, bbox, gopts, params,
-                        clip: dict | None, mask_override: str | None = None):
+                        clip: dict | None, mask_override: str | None = None,
+                        out_dir: str | None = None):
     """按整景模式跑一个指数，返回 (info, err, ctx)。
 
     mask_override 用于兜底时强制关闭云掩膜（mask=none）。
@@ -1160,6 +1256,7 @@ def _full_scene_attempt(scene: dict, name: str, bbox, gopts, params,
     if mask_override is not None:
         go["mask"] = mask_override
     ctx = _prepare(scene, bbox, go, params, clip, full_scene=True)
+    ctx.out_dir = out_dir
     try:
         info = RUNNERS[name](ctx, save=True)
         return info, None, ctx
@@ -1168,7 +1265,6 @@ def _full_scene_attempt(scene: dict, name: str, bbox, gopts, params,
 
 
 def _full_scene_failure(name: str, ctx, err, last_err, base_mask: str) -> RuntimeError:
-    """兜底后仍无有效像元：给出带诊断与建议的明确异常（先兜底再提示）"""
     if ctx is not None and getattr(ctx, "st_nodata_detail", None):
         try:
             d = ctx.st_nodata_detail()
@@ -1190,73 +1286,102 @@ def _full_scene_failure(name: str, ctx, err, last_err, base_mask: str) -> Runtim
 
 def _run_one_full_scene(scene: dict, indices: list, bbox, gopts, params,
                         update, p0: float, p1: float,
-                        clip: dict | None = None) -> list:
-    """整景重试模式：整景计算→输出按边界裁剪；边界内无有效像元时自动
-    关闭云掩膜兜底重试，兜底后仍无则抛出带诊断的异常（先兜底再提示）。"""
-    out = []
+                        clip: dict | None = None, project_id=None,
+                        run_id: str | None = None) -> list:
+    """整景重试模式：独立运行区 + 校验发布；失败只清本次临时区并保留旧成果。"""
+    out, errors = [], []
     total = max(len(indices), 1)
     base_mask = (gopts or {}).get("mask", "cloud")
+    base_run = run_id or run_history.new_run_id()
+    def _attempt(scr, nme, bbx, go, prm, clp, mask_override=None, out_dir=None):
+        try:
+            return _full_scene_attempt(scr, nme, bbx, go, prm, clp,
+                                       mask_override=mask_override,
+                                       out_dir=out_dir)
+        except TypeError as te:
+            if out_dir is not None and "out_dir" in str(te):
+                return _full_scene_attempt(scr, nme, bbx, go, prm, clp,
+                                           mask_override=mask_override)
+            raise
+
     for j, name in enumerate(indices):
         update(p0 + (p1 - p0) * j / total,
                f"{_label(scene)[:32]} · 整景计算 {name} …")
-        info, err, ctx = _full_scene_attempt(scene, name, bbox, gopts, params, clip)
-        last_err = err
-        if err is not None or _no_valid_in_clip(info):
-            # 先兜底：关闭云掩膜重试（原本已是 none 则无意义，跳过）
-            if base_mask != "none":
-                _clean_index_dir(scene, name)
-                fb_info, fb_err, fb_ctx = _full_scene_attempt(
-                    scene, name, bbox, gopts, params, clip, mask_override="none")
-                if fb_err is None and not _no_valid_in_clip(fb_info):
-                    info, err, ctx = fb_info, None, fb_ctx
-                    info["fallback_no_mask"] = True
-                    info["retry_note"] = (
-                        "首次整景计算后边界范围内无有效像元（可能被云掩膜剔除），"
-                        "已自动关闭云掩膜重试；结果可能含云，请结合质量提示与目视判读。")
-                else:
-                    last_err = err or fb_err
-                    info, ctx = fb_info or info, fb_ctx or ctx
-        if err is not None or _no_valid_in_clip(info):
-            _clean_index_dir(scene, name)
-            raise _full_scene_failure(name, ctx, err, last_err, base_mask)
-        info["params"] = registry.clean_params(name, (params or {}).get(name))
-        info["full_scene_retry"] = True
-        out.append(_annotate(info, ctx))
+        iparams = (params or {}).get(name)
+        layout = _scene_layout(scene, name, base_run, iparams, project_id)
+        ctx = None
+        try:
+            info, err, ctx = _attempt(
+                scene, name, bbox, gopts, params, clip, out_dir=layout["stage_dir"])
+            last_err = err
+            if err is not None or _no_valid_in_clip(info):
+                if base_mask != "none":
+                    _stage_reset(layout["stage_dir"])
+                    fb_info, fb_err, fb_ctx = _attempt(
+                        scene, name, bbox, gopts, params, clip,
+                        mask_override="none", out_dir=layout["stage_dir"])
+                    if fb_err is None and not _no_valid_in_clip(fb_info):
+                        info, err, ctx = fb_info, None, fb_ctx
+                        info["fallback_no_mask"] = True
+                        info["retry_note"] = (
+                            "首次整景计算后边界范围内无有效像元（可能被云掩膜剔除），"
+                            "已自动关闭云掩膜重试；结果可能含云，请结合质量提示与目视判读。")
+                    else:
+                        last_err = err or fb_err
+                        info, ctx = fb_info or info, fb_ctx or ctx
+            if err is not None or _no_valid_in_clip(info):
+                run_history.abort_run(layout)
+                raise _full_scene_failure(name, ctx, err, last_err, base_mask)
+            info["params"] = registry.clean_params(name, iparams)
+            info["full_scene_retry"] = True
+            info["run_id"] = base_run
+            info = _annotate(info, ctx)
+            if getattr(ctx, "out_dir", None):
+                info = _publish_index(scene, name, info, layout)
+            out.append(info)
+        except Exception as e:
+            run_history.abort_run(layout)
+            errors.append({"scene_id": scene["scene_id"], "index": name,
+                           "error": f"{type(e).__name__}: {e}"})
     update(p1, "完成")
-    return out
+    if not out and errors:
+        raise RuntimeError(errors[0]["error"])
+    return out + errors
 
 
 def _run_one(scene: dict, indices: list, bbox, gopts, params, update,
-             p0: float, p1: float, clip: dict | None = None) -> list:
-    out = []
+             p0: float, p1: float, clip: dict | None = None,
+             project_id=None, run_id: str | None = None) -> list:
+    out, errors = [], []
     total = max(len(indices), 1)
     ctx = None
+    base_run = run_id or run_history.new_run_id()
     for j, name in enumerate(indices):
         update(p0 + (p1 - p0) * j / total, f"{_label(scene)[:32]} · 计算 {name} …")
-        if ctx is None:
-            ctx = _prepare(scene, bbox, gopts, params, clip)
+        iparams = (params or {}).get(name)
+        layout = _scene_layout(scene, name, base_run, iparams, project_id)
         try:
+            if ctx is None:
+                ctx = _prepare(scene, bbox, gopts, params, clip)
+            ctx.out_dir = layout["stage_dir"]
             info = RUNNERS[name](ctx, save=True)
-        except Exception:
-            # 落盘中途失败会留下缺 stats.json/符号化文件的半成品目录，
-            # 重跑前会被误当作有效结果；清掉整个指数目录再抛出
-            results_base_ = results_base(scene)
-            d = os.path.join(results_base_, name)
-            try:
-                if os.path.isdir(d):
-                    shutil.rmtree(d, ignore_errors=True)
-            except Exception:
-                pass
-            raise
-        info["params"] = registry.clean_params(name, (params or {}).get(name))
-        out.append(_annotate(info, ctx))
+            info["params"] = registry.clean_params(name, iparams)
+            info["run_id"] = base_run
+            info = _annotate(info, ctx)
+            info = _publish_index(scene, name, info, layout)
+            out.append(info)
+        except Exception as e:
+            run_history.abort_run(layout)
+            errors.append({"scene_id": scene["scene_id"], "index": name,
+                           "error": f"{type(e).__name__}: {e}"})
     update(p1, "完成")
-    return out
+    return out + errors
 
 
 def run_indices(scene_ids, indices: list, bbox=None, gopts: dict | None = None,
                 params: dict | None = None, clip: dict | None = None,
-                full_scene_retry: bool = False, update=None) -> list:
+                full_scene_retry: bool = False, update=None,
+                project_id: str | None = None, run_id: str | None = None) -> list:
     """批量计算：scene_ids 可为单个字符串或列表，返回全部结果（含失败项）
 
     clip: {"geojson": {...}, "bbox": [...], "name": "...", "aoi_id": "..."}
@@ -1304,7 +1429,8 @@ def run_indices(scene_ids, indices: list, bbox=None, gopts: dict | None = None,
     for i, (scene, usable) in enumerate(plan):
         try:
             res = runner(scene, usable, bbox, gopts, params, update,
-                         i / n, (i + 1) / n, clip)
+                         i / n, (i + 1) / n, clip,
+                         project_id=project_id, run_id=run_id)
             results.extend(res)
         except Exception as e:
             errors.append({"scene_id": scene["scene_id"], "error": f"{type(e).__name__}: {e}"})

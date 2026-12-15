@@ -172,5 +172,28 @@
 
 前置已完成：后端全量接口与测试、V2.0 全部前端入口（7 个新页面）、E2E-01～13 登记。
 
-## 批次完成记录
+## 批量完成记录
 （每批次完成后在此追加：完成时间、实测统计、遗留问题、下一批次）
+
+## 复验整改批次（2026-12-15，V2.1 复验整改）
+
+| 项 | 内容 |
+|---|---|
+| 依据与范围 | 复验报告 F01～F08 整改 + 复验台账逐项核销（50 开发任务 / 17 整改复验 / 13 综合验收 / 9 模板验收 / 111 原需求 / 20 原验收，合计 220 项）；完整报告见 `docs/复验整改与复测报告-20261215.md` |
+| F01 运行隔离与校验发布 | `backend/history.py`（run_layout/begin_run/commit_run/abort_run/verify_run/recover_interrupted/isolation_key）、`backend/indices/pipeline.py`（逐指数独立运行目录→校验清单→发布）、`app.py` 结果接口 `run_id`；回归 `tests/test_review_f01_isolation.py`(3) |
+| F02 共用配置生成器 | 新增 `backend/flow_config.py`；`/api/flow/runs` 与 `scheduler._run_project_flow` 共用项目边界+模板快照+期间窗口+TVDI 固定边；回归 `test_review_f02_flow_config.py`(4) |
+| F03 期间检索与矿内质量 | `flow._adapter_search/_adapter_select/_candidate_quality`；回归 `test_review_f03_period_quality.py`(5) |
+| F04 网格对齐与共同有效区 | `mining.dump_change`、`app._load_rasters` 统一 `StandardGrid+align_to_standard`；回归 `test_review_f04_align.py`(3) |
+| F05 下载编排 | `flow._ensure_product_assets/_adapter_download/_mosaic_products/_adapter_quality`（资产计划/缓存核验/差量补齐/替补/拼接/矿界质检）；回归 `test_review_f05_download_quality.py`(5) |
+| F06 AWEI_NSH 与 TVDI 基准 | `registry.py` AWEI_NSH、`new_indices.py` 双公式与 NDRE 红边、`templates.py` fit/set/get TVDI 基线、`/api/templates/{tid}/tvdi-baseline`；回归 `test_review_f06_awei_tvdi.py`(4)、`test_review_templates_all.py`(1：九模板×两传感器实际计算+导出) |
+| F07 全链路与子项状态 | `flow._adapter_stats/patches/report` 子项状态与 partial、`mine_patches.py` 复核持久化、`flow_reports.attach_artifacts`；回归 `test_review_f07_flow_chain.py`(2) |
+| F08 成果页出图/复垦/归档 | `app.py` `_resolve_map_rasters/_pick_flow_run/_compose_report_from_record/_collect_run_archive_items`、reporting 8 路由、复垦 evaluate/trend 全期次；前端 `v2-mt-*`/`v2-mr-*`；回归 `test_review_f08_reporting.py`(5) |
+| 真实页面操作复验 | Playwright(Edge headless) 在隔离样包数据上点击复垦评价/趋势、单期图、对比图、缺图层提示、报告、GIS 打包、整批归档、列出归档：21 步全过、0 失败；证据 `docs/e2e/ui_real_page_20261215.json` + `docs/e2e/ui_shots_20261215/` |
+| 页面复验发现并修复 | ① `/api/reporting/archive` 空清单报成功（444B 仅 manifest）→ 自动收集运行成果，空/不存在一律 400 且不残留 zip；② 失败后旧下载链接残留 → 执行前/失败清空；③ 恢复稳定性显示 `[object Object]` → 文本化；回归 `test_f08_archive_no_empty_success_and_collects_run_artifacts` 等 |
+| 三期样包 | `tools/build_review_sample_pack.py` → `docs/e2e/sample_pack_20261215/`：234 文件全部可打开（0 失败）、24 项结果对应断言全过；运行 `run_20261215_165241_dd69`(2025-01 partial)/`6b26`(2025-02)/`3964`(2025-03)，确认版报告 `r_20261215_165241_3b65` |
+| 测试批次 B1～B3 | F01～F08 专项 31 + 九模板 1 + 样包 1 = 33 用例通过、0 失败、0 跳过 |
+| 测试批次 B4 | 真实页面操作 21 步通过、0 失败（不计入 pytest） |
+| 测试批次 B5 全量 | **889 passed / 3 skipped / 0 failed**（较上轮 856 +33）；3 skipped 为 `tests/test_gf.py:35/72/127` 合成 GF 产品未生成/未注册（需 `tools/make_synth_gf.py` 并在隔离数据注册） |
+| 未执行批次 B6～B9 | B6 两源真实在线下载（无授权账号/外网）；B7 真实 `data/` 迁移回退演练（保留给管理员在场执行）；B8 桌面 Office/GIS 人工打开（本机无桌面软件，已程序化打开 234 文件替代）；B9 E2E-13 性能签认（需固定测试机） |
+| 交付材料 | `docs/变更清单-20261215.md`、`docs/用户与管理员手册-20261215.md`、`docs/接口与算法字典-20261215.md`、`docs/复验整改与复测报告-20261215.md`、三期样包、台账回填（原件备份于 `C:/Users/Administrator/Documents/Codex/2026-12-15/ok/outputs/备份-20261215-复验整改/`）；`E2E-验收登记-20261215.md` 已追加本轮复核 |
+| 下一项编号 | **R-01 外验补做**：① 真实 `data/` 备份→迁移→回退演练；② 授权环境两源在线下载；③ 桌面 Office/GIS 打开样包 `04_exports/`；④ 实机 30 秒唤醒时间戳；⑤ SAM 目标机样例；⑥ E2E-13 性能签认；⑦ AC-19/DR-RET-03 制度签认 |

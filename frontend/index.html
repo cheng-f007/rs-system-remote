@@ -1588,8 +1588,14 @@
         <label>地块名称 <input id="v2-mr-name" placeholder="如 一号排土场东侧"></label>
         <label>复垦实施日期 <input id="v2-mr-date" type="date"></label>
         <label>指数（逗号分隔） <input id="v2-mr-indices" value="FVC,BSI"></label>
-        <label>前期场景 <select id="v2-mr-before"></select></label>
-        <label>后期场景 <select id="v2-mr-current"></select></label>
+        <label>前期场景（复垦前） <select id="v2-mr-before"></select></label>
+        <label>中期场景（复垦后） <select id="v2-mr-after"></select></label>
+        <label>当前场景 <select id="v2-mr-current"></select></label>
+        <label>对照区场景（矿界外自然植被） <select id="v2-mr-control"></select></label>
+        <label>对照区几何（GeoJSON，可留空） <input id="v2-mr-control-geo" placeholder='可选：{"type":"Polygon","coordinates":[...]}'></label>
+        <label style="grid-column:1/-1">年度序列场景（按住 Ctrl 可多选，至少 2 期用于恢复稳定性/二次退化/趋势）
+          <select id="v2-mr-series" multiple size="3" style="width:100%"></select>
+        </label>
       </div>
       <div class="v2-row">
         <button id="v2-mr-eval" class="btn primary" type="button">评价</button>
@@ -1598,6 +1604,7 @@
       </div>
       <div class="table-wrap"><table id="v2-mr-table"></table></div>
       <div id="v2-mr-out" class="hint tight"></div>
+      <pre id="v2-mr-trend-out" class="v2-pre"></pre>
     </div>
 
     <div class="results-block">
@@ -1611,13 +1618,31 @@
           <option value="archive">整批归档</option>
         </select></label>
         <label>标题 <input id="v2-mt-title" placeholder="如：袁大滩 2026Q3 监测专题图"></label>
-
+        <label>项目编号 <input id="v2-mt-project" placeholder="从运行记录出图/报告时必填"></label>
+        <label>期次 <input id="v2-mt-period" placeholder="如 2026-09（期间内自动取最新带成果运行）"></label>
+        <label>运行编号（可选） <input id="v2-mt-runid" placeholder="留空按项目+期次自动匹配"></label>
+        <label>图层/指数 <input id="v2-mt-index" placeholder="如 NDVI / FVC / NDRE，留空取首个可用"></label>
+        <label>专题图类型 <select id="v2-mt-maptype">
+          <option value="single">单期</option><option value="compare">多期对比</option>
+          <option value="difference">差值</option><option value="classes">分级</option>
+          <option value="reclamation">复垦</option><option value="patches">图斑</option>
+        </select></label>
+        <label>对比基准期 <input id="v2-mt-baseperiod" placeholder="多期对比/差值时填基准期次"></label>
+        <label>分区（可选） <input id="v2-mt-zone" placeholder="项目分区编号，留空为全监测区"></label>
+        <label>版式 <select id="v2-mt-paper">
+          <option value="A4">A4</option><option value="A3">A3</option>
+        </select></label>
+        <label>方向 <select id="v2-mt-orient">
+          <option value="landscape">横版</option><option value="portrait">纵版</option>
+        </select></label>
+        <label>报告版本编号（可选） <input id="v2-mt-reportid" placeholder="由流程生成待复核报告后填写"></label>
       </div>
       <div class="v2-row">
         <button id="v2-mt-run" class="btn primary" type="button">执行</button>
         <button id="v2-mt-archives" class="btn ghost" type="button">列出归档</button>
         <span id="v2-mt-status" class="status" aria-live="polite"></span>
       </div>
+      <div id="v2-mt-links" class="hint tight"></div>
       <pre id="v2-mt-out" class="v2-pre"></pre>
     </div>
   </section>

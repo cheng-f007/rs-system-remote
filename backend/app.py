@@ -1401,6 +1401,43 @@ def _clip_for_history(clip_ctx: dict | None, raw: dict | None) -> dict | None:
             "temp": True}
 
 
+def _result_key_dir(scene_id: str, index_name: str, run_id: str | None = None) -> str:
+    """定位指数结果目录：支持默认入口名、参数隔离目录（@hash）与不可变运行目录。"""
+    _safe_comp(scene_id, "场景标识")
+    _safe_comp(index_name, "指数名")
+    base = results_dir(scene_id)
+    direct = os.path.join(base, index_name)
+    if os.path.isdir(direct) and not run_id:
+        return direct
+    candidates = []
+    if os.path.isdir(base):
+        for nm in os.listdir(base):
+            if nm == index_name or nm.split("@")[0] == index_name:
+                if run_id and run_id not in nm:
+                    pass
+                candidates.append(os.path.join(base, nm))
+    if run_id:
+        _safe_comp(run_id, "运行编号")
+        root = get_results_root()
+        runs_root = os.path.join(root, "__runs__")
+        found = []
+        if os.path.isdir(runs_root):
+            for proj in os.listdir(runs_root):
+                rd = os.path.join(runs_root, proj, run_id, os.path.basename(base))
+                if not os.path.isdir(rd):
+                    rd = os.path.join(runs_root, proj, run_id, scene_id)
+                if os.path.isdir(rd):
+                    for nm in os.listdir(rd):
+                        if nm == index_name or nm.split("@")[0] == index_name:
+                            found.append(os.path.join(rd, nm))
+        if found:
+            return found[0]
+    if candidates:
+        candidates.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+        return candidates[0]
+    return direct
+
+
 @app.get("/api/results/{scene_id}")
 def api_results(scene_id: str):
     out = []
@@ -1408,6 +1445,8 @@ def api_results(scene_id: str):
     base = results_dir(scene_id)
     if os.path.isdir(base):
         for idx in sorted(os.listdir(base)):
+            if idx == "__runs__" or idx.startswith("__"):
+                continue
             p = os.path.join(base, idx, "stats.json")
             if not os.path.exists(p):
                 continue
@@ -1417,24 +1456,31 @@ def api_results(scene_id: str):
             except Exception:
                 continue
             # 结果根目录可切换，预览一律走接口，不复用历史里的静态路径
-            it["preview"] = result_url(scene_id, it.get("index", idx), "preview")
+            it["result_key"] = idx
+            it["preview"] = result_url(scene_id, idx, "preview")
             if it.get("class_preview"):
-                it["class_preview"] = result_url(scene_id, it.get("index", idx), "class")
+                it["class_preview"] = result_url(scene_id, idx, "class")
             it["out_dir"] = os.path.join(base, idx)
             out.append(it)
     return out
 
 
 @app.get("/api/result-image/{scene_id}/{index_name}/{kind}")
-def api_result_image(scene_id: str, index_name: str, kind: str = "preview"):
+def api_result_image(scene_id: str, index_name: str, kind: str = "preview",
+                     run_id: str | None = None):
     """结果预览图（preview=着色预览，class=分级图）——跟随可配置的结果根目录"""
     suffix = {"preview": "_preview.png", "class": "_class.png"}.get(kind)
     if not suffix:
         raise HTTPException(404, "未知的图片类型")
     _safe_comp(scene_id, "场景标识")
     _safe_comp(index_name, "指数名")
-    path = os.path.join(results_dir(scene_id), index_name,
-                        f"{index_name}{suffix}")
+    d = _result_key_dir(scene_id, index_name, run_id)
+    path = os.path.join(d, f"{index_name}{suffix}")
+    if not os.path.exists(path):
+        # 隔离目录内文件名可能为申请指数名（如 SAVI），目录键可能带 @hash
+        alt = [n for n in (os.listdir(d) if os.path.isdir(d) else [])
+               if n.endswith(suffix)]
+        path = os.path.join(d, alt[0]) if alt else path
     if not os.path.exists(path):
         raise HTTPException(404, "预览图不存在")
     return FileResponse(path, media_type="image/png",
@@ -1442,10 +1488,15 @@ def api_result_image(scene_id: str, index_name: str, kind: str = "preview"):
 
 
 @app.get("/api/download-result/{scene_id}/{index_name}")
-def api_download_result(scene_id: str, index_name: str):
+def api_download_result(scene_id: str, index_name: str, run_id: str | None = None):
     _safe_comp(scene_id, "场景标识")
     _safe_comp(index_name, "指数名")
-    path = os.path.join(results_dir(scene_id), index_name, f"{index_name}.tif")
+    d = _result_key_dir(scene_id, index_name, run_id)
+    path = os.path.join(d, f"{index_name}.tif")
+    if not os.path.exists(path):
+        alt = [n for n in (os.listdir(d) if os.path.isdir(d) else [])
+               if n.lower().endswith((".tif", ".tiff"))]
+        path = os.path.join(d, alt[0]) if alt else path
     if not os.path.exists(path):
         raise HTTPException(404, "结果不存在")
     # 导出文件名与检索到的产品名一致（Landsat 不再用旧版场景号）
@@ -1459,16 +1510,18 @@ SYM_SUFFIXES = ("_class.lyrx", "_class.qml", "_class.tif", ".clr",
 
 
 @app.get("/api/result-file/{scene_id}/{index_name}/{fname}")
-def api_result_file(scene_id: str, index_name: str, fname: str):
+def api_result_file(scene_id: str, index_name: str, fname: str,
+                    run_id: str | None = None):
     """下载指数结果目录里的符号化文件（白名单后缀，防路径穿越）"""
     _safe_comp(scene_id, "场景标识")
     _safe_comp(index_name, "指数名")
     _safe_comp(fname, "文件名")
     if not fname.endswith(SYM_SUFFIXES) or fname[: len(index_name)] != index_name:
         raise HTTPException(400, "不支持的文件类型")
-    path = os.path.join(results_dir(scene_id), index_name, fname)
+    d = _result_key_dir(scene_id, index_name, run_id)
+    path = os.path.join(d, fname)
     # 用 realpath + commonpath 约束在 index 目录内，防 junction/符号链接逃逸
-    base = os.path.realpath(os.path.join(results_dir(scene_id), index_name))
+    base = os.path.realpath(d)
     if os.path.commonpath([os.path.realpath(path), base]) != base:
         raise HTTPException(403, "只能访问结果目录内的文件")
     if not os.path.isfile(path):
@@ -2886,17 +2939,36 @@ def api_flow_runs(project_id: str | None = None, status: str | None = None,
 
 @app.post("/api/flow/runs")
 def api_flow_create(body: dict):
+    """创建并（可选）执行项目级流程运行。
+
+    页面原始载荷：{project_id, period, template:{id}, cycle, force, run}。
+    与周期调度共用 flow_config 统一解析项目边界、模板快照、期间窗口与参数；
+    缺条件在创建前逐条返回 400（problems），不静默降级。
+    显式传入 config 的内部/兼容路径保持原样。
+    """
+    from . import flow_config
     try:
-        run = flow_mod.create_run(
-            body.get("project_id"), body.get("period"), body.get("template"),
-            cycle=body.get("cycle", "monthly"),
-            boundary_version=body.get("boundary_version"),
-            params=body.get("params"), config=body.get("config"),
-            policy=body.get("policy"), trigger="manual",
-            force=bool(body.get("force")))
+        if body.get("config"):
+            run = flow_mod.create_run(
+                body.get("project_id"), body.get("period"), body.get("template"),
+                cycle=body.get("cycle", "monthly"),
+                boundary_version=body.get("boundary_version"),
+                params=body.get("params"), config=body.get("config"),
+                policy=body.get("policy"), trigger="manual",
+                force=bool(body.get("force")))
+        else:
+            run, _resolved = flow_config.create_project_flow_run(
+                body.get("project_id"), body.get("period"),
+                body.get("template") or {"id": body.get("template_id")},
+                trigger="manual",
+                cycle=body.get("cycle"), source=body.get("source"),
+                overrides=body.get("overrides") or {},
+                policy=body.get("policy"), force=bool(body.get("force")))
         if body.get("run", True) and run.get("status") == "pending":
             run = flow_mod.run_flow(run["run_id"])
         return run
+    except flow_config.FlowConfigError as e:
+        raise HTTPException(400, detail={"message": str(e), "problems": e.problems})
     except flow_mod.FlowError as e:
         raise HTTPException(400, str(e))
 
@@ -3935,11 +4007,17 @@ def api_v15_detect_changes(body: dict):
     try:
         result = mining.v15_detect_changes(
             before, after, prof, series=series, periods=periods, zones=zones,
-            config=body.get("config"), project=body.get("project", ""),
+            config=body.get("config"),
+            project=body.get("project") or body.get("project_id") or "",
             batch=body.get("batch", ""), out_dir=_mining_out_dir(body, "patches"))
     except Exception as e:
         raise HTTPException(400, f"图斑提取失败：{e}")
     result["patches"] = _jsonable_patches(result.get("patches"))
+    # 刷新/重启后保留复核状态：把已落盘的复核结果合并回同编号图斑
+    try:
+        result["patches"] = mine_patches_mod.merge_stored_reviews(result["patches"])
+    except Exception:
+        pass
     # 回传可序列化的 profile，供前端原样带回 /patches/export 做矢量化
     result["profile"] = _jsonable_profile(prof)
     return result
@@ -3959,6 +4037,17 @@ def api_v15_review_patch(body: dict):
         raise HTTPException(404, str(e))
     except Exception as e:
         raise HTTPException(400, f"复核失败：{e}")
+    # 复核结果落盘（项目级图斑复核在刷新页面或重启服务后仍保留）
+    try:
+        proj = str(body.get("project") or body.get("project_id") or "").strip()
+        for q in out or []:
+            if q.get("patch_id") == body.get("patch_id"):
+                project = str(q.get("project") or proj).strip()
+                if project:
+                    mine_patches_mod.persist_review(dict(q, project=project))
+                break
+    except Exception:
+        pass
     return {"patches": out,
             "confirmed": mine_patches_mod.confirmed_area(
                 out, body.get("unit", "m2"))}
@@ -3985,48 +4074,96 @@ def api_v15_export_patches(body: dict):
 
 @app.post("/api/mining/v15/reclamation/evaluate")
 def api_v15_reclamation(body: dict):
-    """M08-01/02：复垦地块七项指标；条件不足的指标写明原因，不编造数值。"""
+    """M08-01/02：复垦地块七项指标；条件不足的指标写明原因，不编造数值。
+
+    所有期次（before/after/current/series）一次性读入并对齐到同一标准网格，
+    再交给复垦评价，避免各期各自取网格导致错位。
+    """
     gopts, params = _split_options(body.get("options"))
     clip = _resolve_clip(body.get("clip"))
     need = list(body.get("indices") or ["FVC", "BSI"])
 
-    def _period(spec, label):
-        if not spec or not spec.get("scene_id"):
-            return None
-        arrays, prof, _ = _load_rasters(
-            [{"period": label, "scene_id": spec["scene_id"], "indices": need}],
-            body.get("bbox"), params, gopts, clip)
+    # 先收集全部期次规格，一次 _load_rasters 统一网格
+    jobs = []          # (key, label, spec)
+    for key in ("before", "after", "current"):
+        sp = body.get(key)
+        if sp and sp.get("scene_id"):
+            jobs.append((key, key, sp))
+    for i, s_item in enumerate(body.get("series") or []):
+        if s_item and s_item.get("scene_id"):
+            jobs.append((str(s_item.get("period") or i), f"series_{i}", s_item))
+    if not any(k == "current" or k == "before" for k, _, _ in jobs):
+        raise HTTPException(400, "至少需要 before/current 中的一期栅格")
+    specs = [{"period": label, "scene_id": sp["scene_id"], "indices": need}
+             for _key, label, sp in jobs]
+    arrays, prof0, _meta = _load_rasters(specs, body.get("bbox"), params, gopts, clip)
+
+    def _entry(label, spec):
         return {"date": spec.get("date"), "arrays": {
-            k.upper(): arrays[(label, k.upper())] for k in need}}, prof
+            k.upper(): arrays[(label, k.upper())] for k in need}}
 
     parcel = {"parcel_id": body.get("parcel_id"), "name": body.get("name"),
               "implementation_date": body.get("implementation_date")}
-    prof0 = None
-    for key in ("before", "after", "current"):
-        got = _period(body.get(key), key)
-        if got:
-            parcel[key], prof0 = got
     series = []
-    for s in body.get("series") or []:
-        got = _period(s, str(s.get("period")))
-        if got:
-            series.append(got[0])
-            prof0 = prof0 or got[1]
+    for key, label, spec in jobs:
+        ent = _entry(label, spec)
+        if key in ("before", "after", "current"):
+            parcel[key] = ent
+        else:
+            series.append(ent)
     if series:
         parcel["series"] = series
-    if body.get("control"):
-        parcel["control"] = body["control"]
+    ctrl_body = body.get("control")
+    if isinstance(ctrl_body, dict) and ctrl_body.get("scene_id"):
+        # 对照区影像：不带矿区裁剪读取（对照区通常位于矿界外），再对齐到同一网格并按对照区几何掩膜
+        ctrl_label = "control"
+        c_specs = [{"period": ctrl_label, "scene_id": ctrl_body["scene_id"],
+                    "indices": need}]
+        c_arrays, c_prof, _cm = _load_rasters(c_specs, ctrl_body.get("bbox") or body.get("bbox"),
+                                             params, gopts, None)
+        from .indices.utils import align_to_grid
+        ctrl_arrs = {}
+        for k in need:
+            kk = k.upper()
+            arr = c_arrays[(ctrl_label, kk)]
+            if arr.shape != (int(prof0["height"]), int(prof0["width"])) or \
+                    c_prof.get("transform") != prof0.get("transform"):
+                arr = align_to_grid(arr, c_prof["transform"], prof0["transform"],
+                                    (int(prof0["height"]), int(prof0["width"])),
+                                    fill=np.nan, resampling="bilinear")
+            ctrl_arrs[kk] = arr
+        cgj = ctrl_body.get("geojson") or ctrl_body.get("geometry")
+        if cgj:
+            from shapely.geometry import shape as _shp_shape
+            from . import mine_stats as _ms
+            mask = _ms.rasterize_zone({"geometry": _shp_shape(cgj)}, prof0,
+                                      bool(ctrl_body.get("all_touched", False)))
+            for kk in list(ctrl_arrs):
+                a = np.asarray(ctrl_arrs[kk], float).copy()
+                a[~mask] = np.nan
+                ctrl_arrs[kk] = a
+        parcel["control"] = {"date": ctrl_body.get("date"),
+                             "scene_id": ctrl_body["scene_id"],
+                             "arrays": ctrl_arrs,
+                             "matches": bool(ctrl_body.get("matches", True))}
+    elif ctrl_body:
+        parcel["control"] = ctrl_body
     if body.get("rsei"):
         parcel["rsei"] = body["rsei"]
     if body.get("geometry"):
         from shapely.geometry import shape as _shp_shape
         parcel["geometry"] = _shp_shape(body["geometry"])
-    if prof0 is None:
-        raise HTTPException(400, "至少需要 before/current 中的一期栅格")
     try:
-        return mining.v15_reclamation(parcel, prof0, body.get("config"))
+        rep = mining.v15_reclamation(parcel, prof0, body.get("config"))
     except Exception as e:
         raise HTTPException(400, f"复垦评价失败：{e}")
+    # 趋势数据（有年度序列时随评价一并返回，前端直接绘图）
+    try:
+        trend = mining.v15_trend_data(rep, parcel)
+        rep["trend"] = trend
+    except Exception as e:
+        rep["trend_error"] = str(e)
+    return rep
 
 
 @app.post("/api/mining/v15/reclamation/series")
@@ -4043,10 +4180,71 @@ def api_v15_series_state(body: dict):
 
 @app.post("/api/mining/v15/reclamation/trend")
 def api_v15_trend(body: dict):
-    """M08-03：年度趋势/等级面积堆叠/变化分级图数据。"""
+    """M08-03：年度趋势/等级面积堆叠/变化分级图数据。
+
+    parcel 里的期次若只给 scene_id（页面原始载荷），按 FVC 读取并统一对齐网格后
+    再生成趋势，保证与评价口径一致。
+    """
+    parcel = dict(body.get("parcel") or {})
+
+    def _spec_needs_arrays(ent):
+        return (isinstance(ent, dict) and ent.get("scene_id")
+                and not isinstance(ent.get("arrays"), dict))
+
+    keys = ("before", "after", "current")
+    series_list = list(parcel.get("series") or [])
+    if any(_spec_needs_arrays(parcel.get(k)) for k in keys) or \
+            any(_spec_needs_arrays(s) for s in series_list):
+        try:
+            opts = body.get("options") or parcel.get("options") or {}
+            gopts, params = _split_options(opts)
+            if isinstance(body.get("params"), dict):
+                params = {**params, **body["params"]}
+            specs, labels = [], []
+            for k in keys:
+                ent = parcel.get(k)
+                if _spec_needs_arrays(ent):
+                    specs.append({"period": k, "scene_id": ent["scene_id"],
+                                  "indices": ["FVC"]})
+                    labels.append((k, ent))
+            for i, s in enumerate(series_list):
+                if not isinstance(s, dict):
+                    continue
+                if _spec_needs_arrays(s):
+                    lab = f"series_{i}"
+                    specs.append({"period": lab, "scene_id": s["scene_id"],
+                                  "indices": ["FVC"]})
+                    labels.append((lab, s))
+            if not specs:
+                raise ValueError("无可用期次")
+            arrays, _prof, _meta = _load_rasters(
+                specs, parcel.get("bbox") or body.get("bbox"), params, gopts,
+                _resolve_clip(parcel.get("clip") or body.get("clip")))
+            for lab, ent in labels:
+                if lab in keys:
+                    parcel[lab] = {
+                        "date": ent.get("date") or ent.get("period"),
+                        "arrays": {"FVC": arrays[(lab, "FVC")]}}
+            rebuilt_series = []
+            for i, s in enumerate(series_list):
+                if not isinstance(s, dict):
+                    continue
+                lab = f"series_{i}"
+                if _spec_needs_arrays(s):
+                    rebuilt_series.append({
+                        "date": s.get("date") or s.get("period"),
+                        "arrays": {"FVC": arrays[(lab, "FVC")]}})
+                else:
+                    rebuilt_series.append(s)
+            if rebuilt_series:
+                parcel["series"] = rebuilt_series
+        except HTTPException:
+            raise
+        except Exception as e:
+            raise HTTPException(400, f"趋势数据生成失败：{e}")
     try:
         return mining.v15_trend_data(body.get("report") or {},
-                                     body.get("parcel"),
+                                     parcel,
                                      breaks=body.get("breaks"))
     except Exception as e:
         raise HTTPException(400, f"趋势数据生成失败：{e}")
@@ -4058,31 +4256,284 @@ def api_reporting_dependencies():
     return reporting_mod.dependency_report()
 
 
+def _safe_stem(text: str, limit: int = 40) -> str:
+    return re.sub(r"[\\/:*?\"<>|]", "_", str(text or ""))[:limit].strip() or "专题图"
+
+
+def _unique_base(out_dir: str, stem: str) -> str:
+    """同名不同期间/重复导出不覆盖：已有同名文件时追加序号。"""
+    base = os.path.join(out_dir, _safe_stem(stem, 60))
+    if not os.path.exists(base + ".png") and not os.path.exists(base + ".pdf"):
+        return base
+    i = 2
+    while (os.path.exists(f"{base}_{i}.png") or os.path.exists(f"{base}_{i}.pdf")
+           or os.path.exists(f"{base}_{i}.docx") or os.path.exists(f"{base}_{i}.zip")):
+        i += 1
+    return f"{base}_{i}"
+
+
+def _reporting_url(path: str | None) -> str | None:
+    """把 results 目录下的文件转成可下载链接。"""
+    if not path:
+        return None
+    try:
+        root = os.path.abspath(get_results_root())
+        ap = os.path.abspath(path)
+        if ap.startswith(root + os.sep):
+            rel = os.path.relpath(ap, root).replace(os.sep, "/")
+            return f"/api/reporting/file?path={rel}"
+    except Exception:
+        pass
+    return None
+
+
+def _flow_run_results(run: dict) -> dict:
+    """从运行记录步骤输出提取 {INDEX: {tif, scene_id, ...}}（仅存在文件）。"""
+    out = {}
+    for st in run.get("steps") or []:
+        if st.get("step") == "process" and isinstance(st.get("outputs"), dict):
+            for r in st["outputs"].get("results") or []:
+                if r.get("index") and r.get("tif") and os.path.isfile(r.get("tif")):
+                    out[str(r["index"]).upper()] = r
+    return out
+
+
+def _collect_run_archive_items(run: dict) -> list:
+    """从运行记录步骤输出汇总可归档成果（指数栅格/统计/图斑/报告附件），按真实文件过滤。"""
+    items, seen = [], set()
+
+    def add(iid, cat, src, sub=""):
+        if not src or not os.path.isfile(src):
+            return
+        key = os.path.abspath(src)
+        if key in seen:
+            return
+        seen.add(key)
+        items.append({"id": iid, "category": cat, "src": src,
+                      **({"subdir": sub} if sub else {})})
+
+    for st in run.get("steps") or []:
+        step = st.get("step")
+        out = st.get("outputs") if isinstance(st.get("outputs"), dict) else {}
+        if step == "process":
+            for r in out.get("results") or []:
+                idx = r.get("index") or "result"
+                sid = r.get("scene_id") or st.get("seq")
+                add(f"raster_{idx}_{sid}", "03遥感指数成果", r.get("tif"))
+                add(f"preview_{idx}_{sid}", "08专题地图", r.get("preview_fs"))
+                if r.get("out_dir"):
+                    add(f"stats_{idx}_{sid}", "11数据质量及处理记录",
+                        os.path.join(r["out_dir"], "stats.json"), sub=str(idx))
+        elif step == "stats":
+            for k, p in (out.get("files") or {}).items():
+                if isinstance(p, str):
+                    add(f"zone_stats_{k}", "05监测分区统计", p)
+        elif step == "patches":
+            for k, p in (out.get("files") or {}).items():
+                if isinstance(p, str):
+                    add(f"patches_{k}", "07变化图斑", p)
+        elif step == "report":
+            rid = out.get("report_id")
+            rec = None
+            if rid:
+                try:
+                    rec = flow_reports_mod.get_report(rid)
+                except Exception:
+                    rec = None
+            for k, p in ((rec or {}).get("artifacts") or {}).items():
+                add(f"report_{k}", "10监测报告", p)
+    return items
+
+
+def _pick_flow_run(project_id: str | None, period: str | None,
+                   run_id: str | None = None) -> dict:
+    if run_id:
+        try:
+            return flow_mod.get_run(run_id)
+        except Exception as e:
+            raise HTTPException(400, f"运行记录不存在：{run_id}（{e}）")
+    if not project_id or not period:
+        raise HTTPException(400, "缺少项目或期间：请选择项目与期次（或指定 run_id）")
+    rows = flow_mod.list_runs(project_id=project_id, period=period)
+    good = [r for r in rows if r.get("status") in ("success", "partial")
+            and _flow_run_results(r)]
+    if not good:
+        raise HTTPException(400, f"缺少图层：项目 {project_id} 期间 {period} 尚无带计算成果的运行"
+                                 f"（请先完成该期流程运行）")
+    good.sort(key=lambda r: (int(r.get("seq") or 0), r.get("created_at") or ""))
+    return good[-1]
+
+
+def _read_geo_tif(path: str):
+    import rasterio
+    with rasterio.open(path) as ds:
+        arr = ds.read(1).astype("float32")
+        if ds.nodata is not None:
+            arr[arr == ds.nodata] = np.nan
+        prof = {"transform": ds.transform, "height": ds.height,
+                "width": ds.width, "crs": ds.crs, "nodata": ds.nodata}
+    return arr, prof
+
+
+def _resolve_map_rasters(body: dict):
+    """从项目与运行记录解析专题图图层；显式传 rasters 路径时直接使用。"""
+    raw = body.get("rasters")
+    if raw:
+        return raw, body.get("metadata"), body.get("boundary"), {}
+    kind = body.get("kind", "single")
+    project_id = body.get("project_id")
+    period = body.get("period")
+    index = body.get("index") or body.get("layer")
+    layers = body.get("layers") or []
+    if not index and layers:
+        index = layers[0]
+    info = {"run_ids": [], "periods": []}
+    if kind in ("compare", "difference"):
+        periods = body.get("periods") or []
+        pairs = []
+        if len(periods) >= 2:
+            pairs = [(body.get("base_period") or periods[0], body.get("base_run_id"), None),
+                     (period or periods[1], body.get("run_id"), None)]
+        else:
+            bp, rb = body.get("base_period"), body.get("base_run_id")
+            if not (bp and period):
+                raise HTTPException(400, "对比/差值图需提供两个期间（periods 或 base_period + period）")
+            pairs = [(bp, rb, None), (period, body.get("run_id"), None)]
+        specs = []
+        for p, rid, _ in pairs:
+            run = _pick_flow_run(project_id, p, rid)
+            results = _flow_run_results(run)
+            if not results:
+                raise HTTPException(400, f"缺少图层：期间 {p} 的运行 {run['run_id']} 无计算成果")
+            idx = (index or ("NDVI" if "NDVI" in results else sorted(results)[0])).upper()
+            if idx not in results:
+                raise HTTPException(400, f"缺少图层：期间 {p} 的运行 {run['run_id']} 无 {idx} 成果"
+                                         f"（现有：{', '.join(sorted(results))}）")
+            info["run_ids"].append(run["run_id"])
+            info["periods"].append(run.get("period") or p)
+            specs.append((run, results[idx], idx))
+        (r1, a, idx), (r2, b, _) = specs[0], specs[1]
+        arr_a, prof_a = _read_geo_tif(a["tif"])
+        arr_b, prof_b = _read_geo_tif(b["tif"])
+        from .indices import pipeline as _pl
+        if arr_a.shape != arr_b.shape or tuple(prof_a["transform"])[:6] != tuple(prof_b["transform"])[:6]:
+            arr_a, arr_b, prof_a = _pl._align_pair(arr_a, prof_a, arr_b, prof_b)
+            prof_b = prof_a
+        rasters = [
+            {"array": arr_a, "profile": prof_a, "label": f"{idx} · {r1.get('period')}"},
+            {"array": arr_b, "profile": prof_b, "label": f"{idx} · {r2.get('period')}"},
+        ]
+        meta = dict(body.get("metadata") or {})
+        meta.setdefault("metric", idx)
+        meta.setdefault("period", f"{r1.get('period')} → {r2.get('period')}")
+        meta.setdefault("run_id", ",".join(info["run_ids"]))
+        return rasters, meta, _map_boundary(body, project_id), info
+
+    run = _pick_flow_run(project_id, period, body.get("run_id"))
+    results = _flow_run_results(run)
+    if not results:
+        raise HTTPException(400, f"缺少图层：运行 {run['run_id']} 无计算成果（请先完成指数计算）")
+    idx = (index or ("NDVI" if "NDVI" in results else sorted(results)[0])).upper()
+    if idx not in results:
+        raise HTTPException(400, f"缺少图层：运行 {run['run_id']} 无 {idx} 成果"
+                                 f"（现有：{', '.join(sorted(results))}）")
+    rec = results[idx]
+    arr, prof = _read_geo_tif(rec["tif"])
+    rasters = [{"array": arr, "profile": prof, "label": f"{idx} · {run.get('period')}"}]
+    meta = dict(body.get("metadata") or {})
+    meta.setdefault("metric", idx)
+    meta.setdefault("period", run.get("period"))
+    meta.setdefault("run_id", run["run_id"])
+    info["run_ids"].append(run["run_id"])
+    info["periods"].append(run.get("period"))
+    return rasters, meta, _map_boundary(body, project_id or run.get("project_id")), info
+
+
+def _map_boundary(body: dict, project_id: str | None):
+    """按分区/项目边界提供叠加边界（缺少分区提前提示）。"""
+    zid = body.get("zone_id")
+    gj = None
+    if zid:
+        if not project_id:
+            raise HTTPException(400, "按分区出图需提供 project_id")
+        from . import projects as _projects
+        zones = _projects.list_zones(project_id, active_only=True)
+        z = next((x for x in zones if str(x.get("zone_id")) == str(zid)), None)
+        if not z:
+            raise HTTPException(400, f"缺少分区：项目 {project_id} 无分区 {zid}")
+        gj = z.get("geojson")
+    if not gj and body.get("boundary_geojson"):
+        gj = body["boundary_geojson"]
+    if not gj:
+        return None
+    from shapely.geometry import shape as _shape
+    try:
+        import geopandas as _gpd
+    except Exception:
+        return None
+    return _gpd.GeoDataFrame([{"name": body.get("title") or "监测范围",
+                               "geometry": _shape(gj)}], crs="EPSG:4326")
+
+
 @app.post("/api/reporting/map")
 def api_reporting_map(body: dict):
-    """M10-01/02：六类专题图，300DPI PNG + PDF。"""
+    """M10-01/02：六类专题图，300DPI PNG + PDF；可从项目与运行记录选图层/期间/分区。"""
     out_dir = os.path.join(get_results_root(), "maps")
     os.makedirs(out_dir, exist_ok=True)
-    base = os.path.join(out_dir, re.sub(r"[\\/:*?\"<>|]", "_",
-                                        str(body.get("title") or "专题图"))[:40])
     try:
-        return reporting_mod.render_thematic_map(
+        rasters, metadata, boundary, info = _resolve_map_rasters(body)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(400, f"图层解析失败：{e}")
+    if not rasters:
+        raise HTTPException(400, "缺少图层：未指定栅格或运行记录中无可用成果")
+    tag = "_".join(str(p) for p in (info.get("periods") or []) if p)
+    stem = str(body.get("title") or "专题图")
+    if tag:
+        stem = f"{stem}_{tag}"
+    base = _unique_base(out_dir, stem)
+    try:
+        out = reporting_mod.render_thematic_map(
             base, title=body.get("title") or "专题图",
-            rasters=body.get("rasters") or [], kind=body.get("kind", "single"),
+            rasters=rasters, kind=body.get("kind", "single"),
             paper=body.get("paper", "A4"),
             orientation=body.get("orientation", "landscape"),
-            metadata=body.get("metadata"), boundary=body.get("boundary"),
+            metadata=metadata, boundary=boundary,
             shared_scale=body.get("shared_scale"), dpi=int(body.get("dpi", 300)))
     except Exception as e:
         raise HTTPException(400, f"制图失败：{e}")
+    if isinstance(out, dict):
+        out["node"] = body.get("node")
+        out["run_ids"] = info.get("run_ids") or []
+        out["periods"] = info.get("periods") or []
+        out["png_url"] = _reporting_url(out.get("png"))
+        out["pdf_url"] = _reporting_url(out.get("pdf"))
+        out["download_url"] = out["png_url"]
+    return out
 
 
 @app.post("/api/reporting/templates")
 def api_reporting_templates(body: dict):
-    """M10-01：一次导出 A3/A4 × 横/纵四套模板。"""
-    out_dir = os.path.join(get_results_root(), "maps")
+    """M10-01：一次导出 A3/A4 × 横/纵四套模板（独立目录防同名覆盖）。"""
+    import time as _time
+    out_dir = os.path.join(get_results_root(), "maps",
+                           "tmpl_" + _time.strftime("%Y%m%d-%H%M%S") + f"_{os.urandom(2).hex()}")
     os.makedirs(out_dir, exist_ok=True)
-    kwargs = {k: v for k, v in body.items() if k != "title"}
+    allowed = {"rasters", "metadata", "boundary", "kind", "shared_scale", "dpi"}
+    kwargs = {k: v for k, v in body.items() if k in allowed and v is not None}
+    if not kwargs.get("rasters"):
+        try:
+            rasters, metadata, boundary, _info = _resolve_map_rasters(body)
+            kwargs["rasters"] = rasters
+            if metadata and not kwargs.get("metadata"):
+                kwargs["metadata"] = metadata
+            if boundary is not None and not kwargs.get("boundary"):
+                kwargs["boundary"] = boundary
+        except HTTPException:
+            raise
+        except Exception as e:
+            raise HTTPException(400, f"图层解析失败：{e}")
     try:
         return reporting_mod.render_map_templates(
             out_dir, title=body.get("title") or "专题图", **kwargs)
@@ -4090,21 +4541,134 @@ def api_reporting_templates(body: dict):
         raise HTTPException(400, f"模板制图失败：{e}")
 
 
+def _compose_report_from_record(rec: dict) -> dict:
+    from . import flow_reports as _fr
+    payload = rec.get("payload") or {}
+    indices = payload.get("indices") or {}
+    thematic = []
+    for idx, inf in indices.items():
+        st = (inf.get("stats") or {}) if isinstance(inf, dict) else {}
+        thematic.append({"metric": idx, "mean": st.get("mean"), "std": st.get("std"),
+                         "min": st.get("min"), "max": st.get("max"),
+                         "scene_id": (inf or {}).get("scene_id"),
+                         "run_id": (inf or {}).get("run_id")})
+    project_id = rec.get("project_id")
+    from . import projects as _projects
+    proj = _projects.get_project(project_id) or {}
+    return {
+        "title": (f"{proj.get('name') or project_id} · {rec.get('period')} 监测报告"
+                  f"（{rec.get('status')} v{rec.get('version')}）"),
+        "project": {"name": proj.get("name") or project_id,
+                    "number": proj.get("number") or "",
+                    "period": rec.get("period"), "batch_id": payload.get("run_id") or (payload.get("notes") and "")},
+        "overview": payload.get("notes") or "",
+        "data_inventory": [{"period": rec.get("period"),
+                            "scene_id": inf.get("scene_id") if isinstance(inf, dict) else None,
+                            "run_id": inf.get("run_id") if isinstance(inf, dict) else None}
+                           for inf in indices.values()],
+        "methods": [f"{k} 参数：{v}" for k, v in (payload.get("params") or {}).items()],
+        "quality": {"template": payload.get("template") or rec.get("template") or {},
+                    "period_window": payload.get("period_window")},
+        "thematic_results": thematic,
+        "zoning_stats": (payload.get("zone_records") or payload.get("areas") or []),
+        "cross_period_stats": [],
+        "reclamation": payload.get("reclamation") or {},
+        "patches": (payload.get("patches") or [])[:200],
+        "limitations": ["遥感结果仅作线索，未经现场核查不得宣称成因或治理验收",
+                        "缺测期不写改善/退化结论"],
+        "review_opinion": rec.get("confirmed_by") or "",
+        "attachment_index": [os.path.basename(v) for v in (payload.get("files") or {}).values()
+                             if isinstance(v, str)],
+    }
+
+
 @app.post("/api/reporting/report")
 def api_reporting_report(body: dict):
-    """M10-04：可编辑 Word + PDF；缺测期不写改善结论。"""
+    """M10-04：可编辑 Word + PDF；可从报告版本或运行记录生成，同名不覆盖。"""
     out_dir = os.path.join(get_results_root(), "reports")
     os.makedirs(out_dir, exist_ok=True)
-    stem = re.sub(r"[\\/:*?\"<>|]", "_",
-                  str(body.get("report", {}).get("title") or "监测报告"))[:40]
-    docx = os.path.join(out_dir, stem + ".docx")
+    report_id = body.get("report_id")
+    rec = None
+    report = body.get("report")
+    if report_id:
+        try:
+            rec = flow_reports_mod.get_report(report_id)
+        except Exception as e:
+            raise HTTPException(404, f"报告版本不存在：{report_id}（{e}）")
+        report = _compose_report_from_record(rec)
+        if body.get("title"):
+            report["title"] = body["title"]
+    elif (not isinstance(report, dict) or not report.get("thematic_results")) and (
+            body.get("run_id") or (body.get("project_id") and body.get("period"))):
+        run = _pick_flow_run(body.get("project_id"), body.get("period"), body.get("run_id"))
+        rows = flow_reports_mod.list_reports(project_id=run.get("project_id"),
+                                             period=run.get("period"))
+        pick = next((r for r in reversed(sorted(rows, key=lambda r: int(r.get("version") or 0)))
+                     if r.get("created_by_run") == run["run_id"]), None) or (rows[-1] if rows else None)
+        if pick:
+            report = _compose_report_from_record(pick)
+        else:
+            results = _flow_run_results(run)
+            stats = []
+            for st in run.get("steps") or []:
+                if st.get("step") == "stats" and isinstance(st.get("outputs"), dict):
+                    stats = st["outputs"].get("summary") or []
+            report = {
+                "title": body.get("report", {}).get("title") if isinstance(body.get("report"), dict) else None,
+                "project": {"name": run.get("project_id"), "period": run.get("period"),
+                            "batch_id": run["run_id"]},
+                "overview": f"由运行 {run['run_id']} 生成监测报告。",
+                "data_inventory": [{"period": run.get("period"), "index": k,
+                                    "scene_id": v.get("scene_id")}
+                                   for k, v in results.items()],
+                "methods": [f"{k} 参数：{v}" for k, v in (run.get("params") or {}).items()],
+                "quality": {}, "thematic_results": [
+                    {"metric": k, "scene_id": v.get("scene_id"),
+                     "stats": v.get("stats")} for k, v in results.items()],
+                "zoning_stats": stats, "cross_period_stats": [], "reclamation": {},
+                "patches": [], "limitations": ["遥感结果仅作线索，未经现场核查不得宣称成因或治理验收"],
+                "review_opinion": "", "attachment_index": [],
+            }
+        if not report.get("title"):
+            report["title"] = f"{run.get('project_id')} · {run.get('period')} 监测报告"
+        report["project"] = dict(report.get("project") or {},
+                                 period=run.get("period"), batch_id=run["run_id"])
+    if not isinstance(report, dict):
+        raise HTTPException(400, "report 必须是对象（或提供 report_id / run_id）")
+    stem = str(report.get("title") or "监测报告")
+    if rec:
+        stem = f"{stem}_{rec['report_id']}"
+    base = _unique_base(out_dir, stem)
+    docx = base + ".docx"
     try:
-        return reporting_mod.write_monitoring_report(
-            docx, report=body.get("report") or {},
-            figures=body.get("figures"),
-            pdf_path=os.path.join(out_dir, stem + ".pdf"))
+        figures = body.get("figures")
+        out = reporting_mod.write_monitoring_report(
+            docx, report=report, figures=figures, pdf_path=base + ".pdf")
     except Exception as e:
         raise HTTPException(400, f"报告生成失败：{e}")
+    files = {"docx": out.get("docx"), "pdf": out.get("pdf")}
+    out["docx_url"] = _reporting_url(out.get("docx"))
+    out["pdf_url"] = _reporting_url(out.get("pdf"))
+    out["download_url"] = out["docx_url"]
+    if rec:
+        try:
+            flow_reports_mod.attach_artifacts(rec["report_id"], files)
+            out["report_id"] = rec["report_id"]
+        except Exception:
+            pass
+    return out
+
+
+@app.get("/api/reporting/file")
+def api_reporting_file(path: str):
+    """下载 results 目录下的制图/报告/归档成果（限制在 results 目录内）。"""
+    root = os.path.abspath(get_results_root())
+    ap = os.path.abspath(path if os.path.isabs(path) else os.path.join(root, path))
+    if not (ap == root or ap.startswith(root + os.sep)):
+        raise HTTPException(403, "仅允许下载成果目录内的文件")
+    if not os.path.isfile(ap):
+        raise HTTPException(404, f"文件不存在：{os.path.basename(ap)}")
+    return FileResponse(ap, filename=os.path.basename(ap))
 
 
 @app.post("/api/reporting/gis-bundle")
@@ -4112,27 +4676,118 @@ def api_reporting_gis_bundle(body: dict):
     """M10-03：GeoTIFF/SHP/GPKG/表格/样式打包，带相对路径与 sha256 清单。"""
     out_dir = os.path.join(get_results_root(), "gis")
     os.makedirs(out_dir, exist_ok=True)
+    rasters = body.get("rasters")
+    vectors = body.get("vectors")
+    tables = body.get("tables")
+    if (not rasters and not vectors) and (body.get("run_id")
+                                          or (body.get("project_id") and body.get("period"))):
+        run = _pick_flow_run(body.get("project_id"), body.get("period"), body.get("run_id"))
+        results = _flow_run_results(run)
+        rasters = [r["tif"] for r in results.values()]
+        for st in run.get("steps") or []:
+            if st.get("step") == "patches" and isinstance(st.get("outputs"), dict):
+                pf = (st["outputs"] or {}).get("files") or {}
+                vectors = [p for k, p in pf.items()
+                           if isinstance(p, str) and p.endswith((".gpkg", ".shp"))]
+                if pf.get("csv"):
+                    tables = list(tables or []) + [pf["csv"]]
+    name = body.get("bundle_name", "gis_bundle")
+    if body.get("project_id") or body.get("period"):
+        name = f"{name}_{body.get('period') or ''}_{os.urandom(1).hex()}"
     try:
-        return reporting_mod.export_gis_bundle(
-            out_dir, rasters=body.get("rasters"), vectors=body.get("vectors"),
-            tables=body.get("tables"), styles=body.get("styles"),
-            bundle_name=body.get("bundle_name", "gis_bundle"))
+        out = reporting_mod.export_gis_bundle(
+            out_dir, rasters=rasters, vectors=vectors,
+            tables=tables, styles=body.get("styles"),
+            bundle_name=name)
     except Exception as e:
         raise HTTPException(400, f"GIS 成果打包失败：{e}")
+    if isinstance(out, dict):
+        out["download_url"] = _reporting_url(out.get("zip"))
+    return out
 
 
 @app.post("/api/reporting/archive")
 def api_reporting_archive(body: dict):
-    """M10-05：11 类目录归档、整批或选择性导出，文件名规范防覆盖。"""
+    """M10-05：11 类目录归档、整批或选择性导出，文件名规范防覆盖。
+
+    未显式给 items 时按项目+期次（或 run_id）自动汇总该次运行的真实成果；
+    无成果可归档或指定成果均不存在时返回 400，不得以空清单报成功。
+    """
     out_dir = os.path.join(get_results_root(), "archives")
     os.makedirs(out_dir, exist_ok=True)
-    name = reporting_mod.build_archive_name(body.get("meta") or {})
+    meta = dict(body.get("meta") or {})
+    items = [it for it in (body.get("items") or []) if isinstance(it, dict)]
+    if not items and not body.get("selective_ids"):
+        run_id, project_id, period = body.get("run_id"), body.get("project_id"), body.get("period")
+        if run_id or (project_id and period):
+            run = _pick_flow_run(project_id, period, run_id)
+            items = _collect_run_archive_items(run)
+            meta.setdefault("project", run.get("project_id"))
+            meta.setdefault("period", run.get("period"))
+            meta.setdefault("run_id", run.get("run_id"))
+    if not items:
+        raise HTTPException(400, "归档失败：没有可归档的成果（请先完成项目期次运行，或指定要归档的成果）")
+    name = reporting_mod.build_archive_name(meta)
+    zp = os.path.join(out_dir, name + ".zip")
+    if os.path.exists(zp):
+        i = 2
+        while os.path.exists(os.path.join(out_dir, f"{name}_{i}.zip")):
+            i += 1
+        zp = os.path.join(out_dir, f"{name}_{i}.zip")
     try:
-        return reporting_mod.archive_batch(
-            os.path.join(out_dir, name + ".zip"), items=body.get("items") or [],
-            meta=body.get("meta"), selective_ids=body.get("selective_ids"))
+        out = reporting_mod.archive_batch(
+            zp, items=items, meta=meta, selective_ids=body.get("selective_ids"))
     except Exception as e:
         raise HTTPException(400, f"归档失败：{e}")
+    if not int((out or {}).get("files") or 0):
+        try:
+            os.remove(zp)
+        except OSError:
+            pass
+        raise HTTPException(400, "归档失败：指定的成果文件均不存在，未生成归档包")
+    if isinstance(out, dict):
+        out["zip"] = zp
+        out["download_url"] = _reporting_url(zp)
+    return out
+
+
+@app.post("/api/reports/{report_id}/archive")
+def api_report_archive(report_id: str, body: dict | None = None):
+    """把已确认/待复核报告及其附件按 11 类目录归档，返回可下载的 zip。"""
+    body = body or {}
+    try:
+        rec = flow_reports_mod.get_report(report_id)
+    except Exception as e:
+        raise HTTPException(404, f"报告不存在：{report_id}（{e}）")
+    items = []
+    for k, p in (rec.get("artifacts") or {}).items():
+        if isinstance(p, str) and os.path.isfile(p):
+            items.append({"id": f"report_{k}", "category": "10监测报告", "src": p})
+    for it in body.get("items") or []:
+        if isinstance(it, dict):
+            items.append(it)
+    meta = {"project": rec.get("project_id"), "period": rec.get("period"),
+            "report_id": report_id, "version": rec.get("version"),
+            "status": rec.get("status")}
+    meta.update(body.get("meta") or {})
+    out_dir = os.path.join(get_results_root(), "archives")
+    os.makedirs(out_dir, exist_ok=True)
+    name = reporting_mod.build_archive_name(meta)
+    zp = os.path.join(out_dir, name + ".zip")
+    if os.path.exists(zp):
+        zp = os.path.join(out_dir, f"{name}_{report_id}.zip")
+    try:
+        out = reporting_mod.archive_batch(zp, items=items, meta=meta)
+    except Exception as e:
+        raise HTTPException(400, f"归档失败：{e}")
+    if not int((out or {}).get("files") or 0):
+        try:
+            os.remove(zp)
+        except OSError:
+            pass
+        raise HTTPException(400, "归档失败：该报告尚无已生成的报告文件或附件，未生成归档包")
+    out["download_url"] = _reporting_url(zp)
+    return out
 
 
 @app.get("/api/reporting/archives")
@@ -4269,6 +4924,31 @@ def api_template_baseline(tid: str, body: dict):
             note=body.get("note", ""))
     except templates_mod.TemplateError as e:
         raise HTTPException(400, str(e))
+
+
+@app.post("/api/templates/{tid}/tvdi-baseline")
+def api_template_tvdi_baseline(tid: str, body: dict | None = None):
+    """矿区干旱 TVDI：选择基准景拟合干湿边并冻结，供跨期复用（缺基准不静默切逐景）。"""
+    body = body or {}
+    try:
+        if body.get("mode") == "fit" or body.get("dry_run"):
+            return templates_mod.fit_tvdi_baseline(
+                body.get("scene_id"), bbox=body.get("bbox"),
+                clip=_resolve_clip(body.get("clip")),
+                params=body.get("params"), gopts=body.get("gopts"))
+        return templates_mod.set_tvdi_baseline(
+            tid, body.get("version"), scene_id=body.get("scene_id"),
+            edge_fixed=body.get("edge_fixed"), bbox=body.get("bbox"),
+            clip=_resolve_clip(body.get("clip")), params=body.get("params"),
+            note=body.get("note", ""))
+    except templates_mod.TemplateError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/templates/{tid}/tvdi-baseline")
+def api_template_tvdi_baseline_get(tid: str, version: int | None = None):
+    return {"template_id": tid,
+            "baseline": templates_mod.get_tvdi_baseline(tid, version)}
 
 
 @app.post("/api/templates/{tid}/freeze")

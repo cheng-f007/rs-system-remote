@@ -1084,7 +1084,7 @@
   }
 
   /* ================= 矿山业务（M06/M07/M08 + M10） ================= */
-  const MIN = { patches: [], profile: null, report: null };
+  const MIN = { patches: [], profile: null, report: null, parcel: null };
 
   function splitList(s) {
     return String(s || "").split(/[,，\s]+/).filter(Boolean);
@@ -1158,6 +1158,7 @@
       const d = await api("/api/mining/v15/patches/review", { method: "POST", body: {
         patches: MIN.patches, patch_id: pid, action: q("#v2-mp-action").value,
         reason, reviewer: q("#v2-mp-reviewer").value.trim(),
+        project_id: q("#v2-mp-project").value.trim() || undefined,
       } });
       MIN.patches = d.patches || MIN.patches;
       table(q("#v2-mp-table"), [
@@ -1181,20 +1182,84 @@
     } catch (e) { setStatus("#v2-mp-status", e.message, true); }
   });
 
-  async function reclamationBody() {
+  function renderLinks(sel, items) {
+    const box = q(sel);
+    if (!box) return;
+    box.textContent = "";
+    const arr = (items || []).filter((x) => x && x.url);
+    if (!arr.length) { box.textContent = "（无下载链接）"; return; }
+    arr.forEach((x) => {
+      const a = document.createElement("a");
+      a.href = x.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.className = "btn ghost";
+      a.textContent = x.label || "下载";
+      box.appendChild(a);
+      box.appendChild(document.createTextNode(" "));
+    });
+  }
+
+  function sceneDateOf(sid) {
+    const arr = SCENE_CACHE || [];
+    const s = arr.find((x) => String(x.scene_id) === String(sid));
+    return (s && (s.date || s.acquisition_date)) || String(sid);
+  }
+
+  function trendTextView(tr) {
+    if (!tr) return "暂无趋势数据";
+    const curve = (tr.trend_curve || []).map((x) =>
+      `${x.period || "?"}：${x.value == null ? "缺测" : fmt(x.value)}（${x.source || ""}）`);
+    const stacks = (tr.grade_stacks || []).map((x) =>
+      `${x.period || "?"}：` + (x.grades || []).map((g) => `L${g.level}=${g.pixels}px`).join(" "));
+    return "年度趋势曲线：\n" + (curve.length ? curve.join("\n") : "（无序列数据）")
+      + "\n\n等级面积堆叠：\n" + (stacks.length ? stacks.join("\n") : "（无序列数据）")
+      + (tr.disclaimer ? "\n\n" + tr.disclaimer : "");
+  }
+
+  function reclamationBody() {
     const before = q("#v2-mr-before").value.trim();
+    const after = (q("#v2-mr-after") || {}).value ? q("#v2-mr-after").value.trim() : "";
     const cur = q("#v2-mr-current").value.trim();
+    const ctrl = (q("#v2-mr-control") || {}).value ? q("#v2-mr-control").value.trim() : "";
     const indices = splitList(q("#v2-mr-indices").value);
-    if (!before && !cur) throw new Error("至少填写前期或后期场景");
+    if (!before && !cur) throw new Error("至少填写前期或当前场景");
     if (!indices.length) throw new Error("指数必填");
-    return {
+    const body = {
       parcel_id: q("#v2-mr-parcel").value.trim(),
       name: q("#v2-mr-name").value.trim(),
       implementation_date: q("#v2-mr-date").value || undefined,
       indices,
-      before: before ? { scene_id: before } : undefined,
-      current: cur ? { scene_id: cur } : undefined,
+      before: before ? { scene_id: before, date: sceneDateOf(before) } : undefined,
+      after: after ? { scene_id: after, date: sceneDateOf(after) } : undefined,
+      current: cur ? { scene_id: cur, date: sceneDateOf(cur) } : undefined,
     };
+    if (ctrl) {
+      const c = { scene_id: ctrl, date: sceneDateOf(ctrl) };
+      const geoTxt = ((q("#v2-mr-control-geo") || {}).value || "").trim();
+      if (geoTxt) {
+        try { c.geojson = JSON.parse(geoTxt); }
+        catch (e) { throw new Error("对照区几何不是合法 JSON：" + e.message); }
+      }
+      body.control = c;
+    }
+    const seriesSel = q("#v2-mr-series");
+    const seriesIds = seriesSel ? Array.from(seriesSel.selectedOptions || []).map((o) => o.value) : [];
+    if (seriesIds.length) {
+      body.series = seriesIds.map((sid) => ({ scene_id: sid, date: sceneDateOf(sid) }));
+    }
+    return body;
+  }
+
+  function indicatorValueText(val) {
+    if (val == null) return "";
+    if (typeof val === "object") {
+      if ("meet_ratio" in val) {
+        return `达标占比 ${fmt(val.meet_ratio)}，最长连续达标 ${val.longest_consecutive} 期，波动 ${fmt(val.fluctuation)}`;
+      }
+      return Object.keys(val).map((k) => `${k}=${typeof val[k] === "object" ? JSON.stringify(val[k]) : val[k]}`).join("，");
+    }
+    return fmt(val);
   }
 
   q("#v2-mr-eval") && q("#v2-mr-eval").addEventListener("click", async () => {
@@ -1203,13 +1268,14 @@
       const body = await reclamationBody();
       const d = await api("/api/mining/v15/reclamation/evaluate", { method: "POST", body });
       MIN.report = d;
+      MIN.parcel = body;
       const inds = d.indicators || {};
       const rows = Object.keys(inds).map((k) => {
         const v = inds[k] || {};
         const computed = v.computed !== false && v.value != null;
         return {
           label: v.label || "指标",
-          value: computed ? fmt(v.value) + (v.unit ? ` ${v.unit}` : "") : "无法计算",
+          value: computed ? indicatorValueText(v.value) + (v.unit ? ` ${v.unit}` : "") : "无法计算",
           quality: v.quality_label || "—",
           reason: v.reason || "",
         };
@@ -1219,41 +1285,126 @@
         { t: "质量", k: "quality" }, { t: "说明", k: "reason" },
       ], rows, "暂无指标结果");
       q("#v2-mr-out").textContent = d.disclaimer || "";
-      setStatus("#v2-mr-status", "复垦评价完成");
+      if (d.trend) {
+        q("#v2-mr-trend-out").textContent = trendTextView(d.trend);
+      }
+      const nOk = rows.filter((r) => r.value !== "无法计算").length;
+      setStatus("#v2-mr-status", `复垦评价完成：${nOk}/${rows.length} 项可计算（含对照区/序列/趋势）`);
     } catch (e) { setStatus("#v2-mr-status", e.message, true); }
   });
 
   q("#v2-mr-trend") && q("#v2-mr-trend").addEventListener("click", async () => {
     try {
       if (!MIN.report) throw new Error("请先执行复垦评价");
-      await api("/api/mining/v15/reclamation/trend", { method: "POST", body: {
-        report: MIN.report,
+      const d = await api("/api/mining/v15/reclamation/trend", { method: "POST", body: {
+        report: MIN.report, parcel: MIN.parcel || {},
       } });
-      setStatus("#v2-mr-status", "趋势数据已生成，可用于年度趋势与等级面积分析");
+      q("#v2-mr-trend-out").textContent = trendTextView(d);
+      setStatus("#v2-mr-status", `趋势数据已生成：${(d.trend_curve || []).length} 期趋势、`
+        + `${(d.grade_stacks || []).length} 期等级堆叠`);
     } catch (e) { setStatus("#v2-mr-status", e.message, true); }
   });
+
+  function resultText(d) {
+    const lines = [];
+    if (d.report_id) lines.push("报告版本：" + d.report_id + (d.version ? " v" + d.version : ""));
+    if (d.status) lines.push("状态：" + d.status);
+    ["png", "pdf", "docx", "zip"].forEach((k) => { if (d[k]) lines.push(k.toUpperCase() + "：" + d[k]); });
+    if (d.files && typeof d.files === "object") {
+      Object.keys(d.files).forEach((k) => { if (d.files[k]) lines.push(k + "：" + d.files[k]); });
+    }
+    if (d.count != null) lines.push("数量：" + d.count);
+    if (d.items && d.items.length != null) lines.push("条目：" + d.items.length);
+    if (d.run_ids && d.run_ids.length) lines.push("运行编号：" + d.run_ids.join("、"));
+    if (d.paper && d.orientation) lines.push("版式：" + d.paper + " " + d.orientation);
+    if (!lines.length) lines.push("已完成");
+    return lines.join("\n");
+  }
 
   q("#v2-mt-run") && q("#v2-mt-run").addEventListener("click", async () => {
     try {
       const kind = q("#v2-mt-kind").value;
-      const payload = {};
       const title = q("#v2-mt-title").value.trim();
-      if (title && !payload.title) {
-        if (kind === "report") payload.report = { ...(payload.report || {}), title };
-        else payload.title = title;
+      const proj = ((q("#v2-mt-project") || {}).value || "").trim();
+      const period = ((q("#v2-mt-period") || {}).value || "").trim();
+      const runId = ((q("#v2-mt-runid") || {}).value || "").trim();
+      const layer = ((q("#v2-mt-index") || {}).value || "").trim();
+      const reportId = ((q("#v2-mt-reportid") || {}).value || "").trim();
+      const maptype = ((q("#v2-mt-maptype") || {}).value) || "single";
+      const basePeriod = ((q("#v2-mt-baseperiod") || {}).value || "").trim();
+      const zone = ((q("#v2-mt-zone") || {}).value || "").trim();
+      const paper = ((q("#v2-mt-paper") || {}).value) || "A4";
+      const orientation = ((q("#v2-mt-orient") || {}).value) || "landscape";
+      let payload = {};
+      if (kind === "map") {
+        if (!proj && !runId) throw new Error("出图需先选择项目与期次（或运行编号），系统从运行记录取图层");
+        if (maptype === "compare" || maptype === "difference") {
+          if (!basePeriod) throw new Error("多期对比/差值必须填写对比基准期");
+        }
+        payload = {
+          project_id: proj || undefined, period: period || undefined,
+          run_id: runId || undefined, index: layer || undefined,
+          kind: maptype, base_period: basePeriod || undefined,
+          zone_id: zone || undefined, paper, orientation,
+          title: title || undefined,
+        };
+      } else if (kind === "report") {
+        if (reportId) payload = { report_id: reportId, title: title || undefined };
+        else if (proj || runId) {
+          payload = { project_id: proj || undefined, period: period || undefined,
+                      run_id: runId || undefined, report: { title: title || undefined } };
+        } else payload = { report: { title: title || undefined } };
+      } else if (kind === "gis-bundle") {
+        if (!proj && !runId) throw new Error("成果打包需先选择项目与期次（或运行编号）");
+        payload = { project_id: proj || undefined, period: period || undefined,
+                    run_id: runId || undefined, bundle_name: title || "gis_bundle" };
+      } else if (kind === "archive") {
+        payload = { meta: { project: proj || undefined, period: period || undefined,
+                            metric: layer || undefined, title: title || undefined },
+                    items: [] };
       }
       setStatus("#v2-mt-status", "执行中…");
-      await api(`/api/reporting/${kind}`, { method: "POST", body: payload });
-      setStatus("#v2-mt-status", "已完成");
-    } catch (e) { setStatus("#v2-mt-status", e.message, true); }
+      renderLinks("#v2-mt-links", []);
+      q("#v2-mt-out").textContent = "";
+      let url = `/api/reporting/${kind}`;
+      if (kind === "archive") {
+        let rid = reportId;
+        if (!rid && proj) {
+          const qs = new URLSearchParams({ project_id: proj });
+          if (period) qs.set("period", period);
+          const lr = await api(`/api/reports?${qs.toString()}`);
+          const items = (lr.items || []).slice().sort((a, b) => (b.version || 0) - (a.version || 0));
+          if (items.length) rid = items[0].report_id;
+        }
+        if (rid) url = `/api/reports/${encodeURIComponent(rid)}/archive`;
+      }
+      const d = await api(url, { method: "POST", body: payload });
+      const links = [];
+      if (d.png_url) links.push({ label: "PNG 专题图", url: d.png_url });
+      if (d.pdf_url) links.push({ label: "PDF 专题图", url: d.pdf_url });
+      if (d.docx_url) links.push({ label: "Word 报告", url: d.docx_url });
+      if (d.download_url) links.push({ label: "下载成果包", url: d.download_url });
+      renderLinks("#v2-mt-links", links);
+      q("#v2-mt-out").textContent = resultText(d);
+      const ridMsg = d.report_id ? `，报告版本 ${d.report_id}` : "";
+      setStatus("#v2-mt-status", links.length ? `已完成，可下载 ${links.length} 个文件${ridMsg}` : `已完成${ridMsg}`);
+    } catch (e) {
+      renderLinks("#v2-mt-links", []);
+      q("#v2-mt-out").textContent = "";
+      setStatus("#v2-mt-status", e.message, true);
+    }
   });
 
   q("#v2-mt-archives") && q("#v2-mt-archives").addEventListener("click", async () => {
     try {
       const d = await api("/api/reporting/archives");
-      const names = (d.items || []).map((x) => (typeof x === "string" ? x : (x.name || x.file || ""))).filter(Boolean);
+      const items = d.items || [];
+      const names = items.map((x) => (typeof x === "string" ? x : (x.name || x.file || ""))).filter(Boolean);
       q("#v2-mt-out").textContent = names.length ? "归档包：\n" + names.join("\n") : "暂无归档包";
-      setStatus("#v2-mt-status", `共 ${(d.items || []).length} 个归档包`);
+      renderLinks("#v2-mt-links", names.map((n) => ({
+        label: n, url: `/api/reporting/file?path=${encodeURIComponent("archives/" + n)}`,
+      })));
+      setStatus("#v2-mt-status", `共 ${items.length} 个归档包`);
     } catch (e) { setStatus("#v2-mt-status", e.message, true); }
   });
 
@@ -1264,7 +1415,10 @@
       await fillScenePicker(q("#v2-mp-before"));
       await fillScenePicker(q("#v2-mp-after"));
       await fillScenePicker(q("#v2-mr-before"));
+      await fillScenePicker(q("#v2-mr-after"));
       await fillScenePicker(q("#v2-mr-current"));
+      await fillScenePicker(q("#v2-mr-control"));
+      await fillScenePicker(q("#v2-mr-series"));
       if (!PROJ.list.length) await loadProjects().catch(() => {});
     } catch (e) { /* 场景加载失败不影响后续 */ }
     try {

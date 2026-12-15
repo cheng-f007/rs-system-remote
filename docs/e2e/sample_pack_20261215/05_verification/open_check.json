@@ -1,0 +1,3908 @@
+{
+  "open_check": {
+    "total": 234,
+    "opened": 234,
+    "failed": 0,
+    "failed_files": [],
+    "by_type": {
+      ".tif": {
+        "total": 64,
+        "opened": 64
+      },
+      ".clr": {
+        "total": 18,
+        "opened": 18
+      },
+      ".lyrx": {
+        "total": 18,
+        "opened": 18
+      },
+      ".png": {
+        "total": 40,
+        "opened": 40
+      },
+      ".qml": {
+        "total": 18,
+        "opened": 18
+      },
+      ".json": {
+        "total": 53,
+        "opened": 53
+      },
+      ".zip": {
+        "total": 4,
+        "opened": 4
+      },
+      ".pdf": {
+        "total": 6,
+        "opened": 6
+      },
+      ".csv": {
+        "total": 8,
+        "opened": 8
+      },
+      ".gpkg": {
+        "total": 3,
+        "opened": 3
+      },
+      ".docx": {
+        "total": 2,
+        "opened": 2
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "2025-01_process_results",
+      "passed": true,
+      "expected": "3 个指数",
+      "actual": 3
+    },
+    {
+      "name": "2025-02_process_results",
+      "passed": true,
+      "expected": "3 个指数",
+      "actual": 3
+    },
+    {
+      "name": "2025-03_process_results",
+      "passed": true,
+      "expected": "3 个指数",
+      "actual": 3
+    },
+    {
+      "name": "indices_version_dirs_exist",
+      "passed": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "independent_version_dirs_per_period",
+      "passed": true,
+      "expected": "每期 3 个独立版本目录",
+      "actual": {
+        "2025-01": 3,
+        "2025-02": 3,
+        "2025-03": 3
+      }
+    },
+    {
+      "name": "fvc_mean_increases_with_recovery",
+      "passed": true,
+      "expected": "P1 < P2 < P3",
+      "actual": {
+        "2025-01": 0.2447916567325592,
+        "2025-02": 0.4895833134651184,
+        "2025-03": 0.7343749701976776
+      }
+    },
+    {
+      "name": "zone_stats_csv_matches_json",
+      "passed": true,
+      "expected": {
+        "json_records": 3
+      },
+      "actual": {
+        "csv_rows": 3
+      }
+    },
+    {
+      "name": "zone_stats_zone_id_present",
+      "passed": true,
+      "expected": "Zd43a1cea75",
+      "actual": "Zd43a1cea75"
+    },
+    {
+      "name": "patches_count_matches_rule_substatus",
+      "passed": true,
+      "expected": {
+        "count": 1,
+        "sub_sum": 1
+      },
+      "actual": 1
+    },
+    {
+      "name": "patches_csv_matches_json",
+      "passed": true,
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "name": "patches_gpkg_matches_json",
+      "passed": true,
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "name": "patches_previous_run_linked",
+      "passed": true,
+      "expected": "run_20261215_165241_6b26",
+      "actual": "run_20261215_165241_6b26"
+    },
+    {
+      "name": "reclamation_fvc_increment",
+      "passed": true,
+      "expected": ">0",
+      "actual": 48.9583
+    },
+    {
+      "name": "reclamation_control_used",
+      "passed": true,
+      "expected": "control_mean/ratio 非空",
+      "actual": {
+        "control_mean": 0.979167,
+        "ratio": 0.75,
+        "ratio_reason": null
+      }
+    },
+    {
+      "name": "reclamation_series_stability",
+      "passed": true,
+      "expected": 3,
+      "actual": {
+        "valid_observations": 3,
+        "total_periods": 3,
+        "meet_sequence": [
+          false,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "name": "reclamation_trend_three_points",
+      "passed": true,
+      "expected": "3 期且单调不减",
+      "actual": [
+        0.244792,
+        0.489583,
+        0.734375
+      ]
+    },
+    {
+      "name": "reclamation_trend_table_and_map",
+      "passed": true,
+      "expected": "stats_table/change_grade_map 非空",
+      "actual": {
+        "table": 7,
+        "map": 16
+      }
+    },
+    {
+      "name": "report_docx_contains_project_and_period",
+      "passed": true,
+      "expected": "含矿名/监测报告/期间",
+      "actual": {
+        "chars": 4673
+      }
+    },
+    {
+      "name": "report_confirmed_and_artifacts",
+      "passed": true,
+      "expected": "confirmed + artifacts.docx/pdf",
+      "actual": {
+        "status": "confirmed",
+        "artifacts": [
+          "docx",
+          "pdf"
+        ]
+      }
+    },
+    {
+      "name": "map_single_links_and_run",
+      "passed": true,
+      "expected": {
+        "run": "run_20261215_165241_3964",
+        "periods": [
+          "2025-03"
+        ]
+      },
+      "actual": {
+        "run_ids": [
+          "run_20261215_165241_3964"
+        ],
+        "periods": [
+          "2025-03"
+        ]
+      }
+    },
+    {
+      "name": "map_compare_two_runs",
+      "passed": true,
+      "expected": "两期运行与期间",
+      "actual": {
+        "run_ids": [
+          "run_20261215_165241_dd69",
+          "run_20261215_165241_3964"
+        ],
+        "periods": [
+          "2025-01",
+          "2025-03"
+        ]
+      }
+    },
+    {
+      "name": "gis_bundle_contains_tif_and_manifest",
+      "passed": true,
+      "expected": true,
+      "actual": {
+        "entries": 6
+      }
+    },
+    {
+      "name": "archive_contains_report_maps_stats",
+      "passed": true,
+      "expected": "4 类目录齐全",
+      "actual": [
+        "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_165241_3b65.docx",
+        "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_165241_3b65.pdf",
+        "08专题地图/复验样包 NDVI 单期图_2025-03.png",
+        "08专题地图/复验样包 NDVI 对比图_2025-01_2025-03.png",
+        "05监测分区统计/zone_stats_2025-03.csv",
+        "07变化图斑/patches_2025-03.csv",
+        "manifest.json"
+      ]
+    },
+    {
+      "name": "archive_manifest_matches_project_period",
+      "passed": true,
+      "expected": {
+        "project": "Pe76d049efd",
+        "period": "2025-03"
+      },
+      "actual": {
+        "project": "Pe76d049efd",
+        "period": "2025-03"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "02_scenes/bands_SAMPLE_CTRL/blue.tif",
+      "bytes": 1390,
+      "sha256": "f6d5491b038eeb460ca8d5f7c4e956eb517bd20b8ff504b4c01dc7e9d9c1aa47",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 1600.0,
+        "max": 1600.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_CTRL/green.tif",
+      "bytes": 1390,
+      "sha256": "1126008dc680835d1dc5f6910d710f5b45635fa88f0bf624f6830de3a39ad28a",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2400.0,
+        "max": 2400.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_CTRL/nir.tif",
+      "bytes": 1390,
+      "sha256": "d0fdd39cc3a6a2045893bc3e787a56718320f8db253b6798e0dd01f55279bf43",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 7600.00048828125,
+        "max": 7600.00048828125
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_CTRL/red.tif",
+      "bytes": 1390,
+      "sha256": "f6d5491b038eeb460ca8d5f7c4e956eb517bd20b8ff504b4c01dc7e9d9c1aa47",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 1600.0,
+        "max": 1600.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_CTRL/scl.tif",
+      "bytes": 622,
+      "sha256": "2ed0827974fb33411c41e9827cbf42844af026ff7a980e12ffdb6ee0fc5e97d0",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 4.0,
+        "max": 4.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_CTRL/swir1.tif",
+      "bytes": 1390,
+      "sha256": "a306634f59b352aa5c0135421bdb8c588de7870f958dfaf9b730cd34adab2743",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2200.0,
+        "max": 2200.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_CTRL/swir2.tif",
+      "bytes": 1390,
+      "sha256": "d294f0a51ecd0fb3806aef01b9792af21df8ed7d563b195edb9f01f05f3f6974",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2600.0,
+        "max": 2600.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P1/blue.tif",
+      "bytes": 1390,
+      "sha256": "1e9498be7f22fae31deb059e765023d3ec09c4a59623f435b58fdf22bf28fdd3",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 1600.0,
+        "max": 2000.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P1/green.tif",
+      "bytes": 1390,
+      "sha256": "65eb5527af3a6daffa591b107534e4cc70c2a64190db05a85c7011b7ec616a4d",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2400.0,
+        "max": 2600.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P1/nir.tif",
+      "bytes": 1390,
+      "sha256": "472fac9ef705e3c9e2899074b3f37e24e259fb38ceb1a9eeca1b126fbb9d965c",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2400.0,
+        "max": 7600.00048828125
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P1/red.tif",
+      "bytes": 1390,
+      "sha256": "b1ecddd39cf210d0d9fc43a4118dbd19f2c33e8e076e2f5f393d72a912a50feb",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 1600.0,
+        "max": 4200.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P1/scl.tif",
+      "bytes": 622,
+      "sha256": "ee623e29da8f380fa1c2be3e057a630740f98f5f3c3484b0bc6184d96219f2c5",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 4.0,
+        "max": 5.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P1/swir1.tif",
+      "bytes": 1390,
+      "sha256": "40a1e4c098ed8425cfca5b5ff13b6e1f6d4fec5096b38510e5b46868fdcbc961",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2200.0,
+        "max": 5400.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P1/swir2.tif",
+      "bytes": 1390,
+      "sha256": "81527437b84cb2631f8e27f3d4bb9644454301b8d92a77d9bf9020f92e7ebe8d",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2600.0,
+        "max": 3800.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P2/blue.tif",
+      "bytes": 1390,
+      "sha256": "486a40e1ff68bce14835a1c0ec390a7cf996872c1cfcd1f07132487fa3816d10",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 1600.0,
+        "max": 2000.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P2/green.tif",
+      "bytes": 1390,
+      "sha256": "89df9b574087959d8eb8fc43426434f0dae7cf11b421d65e8cbf33a551767e45",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2400.0,
+        "max": 2600.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P2/nir.tif",
+      "bytes": 1390,
+      "sha256": "c430ac166c46bc9dda1f914e7275e3fd65241ed2cef1f7557fcdaf16532d43da",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2400.0,
+        "max": 7600.00048828125
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P2/red.tif",
+      "bytes": 1390,
+      "sha256": "0d1ab00e30e7b7174ec2c0a9fdf26a2261c71c8738cef946b08f0bc61b401cce",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 1600.0,
+        "max": 4200.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P2/scl.tif",
+      "bytes": 622,
+      "sha256": "c8f5f21cd0a3b28e8c9bd3a6a9f115811f0c45a74a9ab3bfa95e99a90f36b468",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 4.0,
+        "max": 5.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P2/swir1.tif",
+      "bytes": 1390,
+      "sha256": "d0214ca7eda8afaa0d6622793ff4a63236c687ea62b75fba7179fd1bd35ad14b",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2200.0,
+        "max": 5400.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P2/swir2.tif",
+      "bytes": 1390,
+      "sha256": "bd3f0f9a5ac480629e024cf643bf50b6dd98de7f94508117ac9548969feee11b",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2600.0,
+        "max": 3800.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P3/blue.tif",
+      "bytes": 1390,
+      "sha256": "1004c526e43e9966a7fbca24ddeb71fac7d7a09399ac5ab3ecf44fbaaebcc2b9",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 1600.0,
+        "max": 2000.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P3/green.tif",
+      "bytes": 1390,
+      "sha256": "f6c0272e250891061a274132a5574513c8f1a8d75025ea92019d961e5c9ba26e",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2400.0,
+        "max": 2600.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P3/nir.tif",
+      "bytes": 1390,
+      "sha256": "dd67d33a9efcc62c5e315839e7317f9f78332dc3a898562300e6e74629de7fcf",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2400.0,
+        "max": 7600.00048828125
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P3/red.tif",
+      "bytes": 1390,
+      "sha256": "31c56b988debca63942fe5e7e426185654a47e4110a9b08356fd2d7ec0cf5ce9",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 1600.0,
+        "max": 4200.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P3/scl.tif",
+      "bytes": 622,
+      "sha256": "87b384d7fb1bf8ec9fcc6cab3b442bbf96df0d529323355ec57a8168c644a99c",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 4.0,
+        "max": 5.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P3/swir1.tif",
+      "bytes": 1390,
+      "sha256": "5867fa537729ff9fe661767cd6d20018ccec824ff19d8c7a9a1894f4463413d4",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2200.0,
+        "max": 5400.0
+      }
+    },
+    {
+      "path": "02_scenes/bands_SAMPLE_P3/swir2.tif",
+      "bytes": 1390,
+      "sha256": "098e1c76b386eb797b3f34680a737b9a1851e25fda2cbf24401078bb376fdf6e",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 2600.0,
+        "max": 3800.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/BSI/BSI.clr",
+      "bytes": 257,
+      "sha256": "fcb7cdb2f66ff0ea6072d7591c1633ea9b47aac8712813d0b70d740e4371703c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 257
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/BSI/BSI.tif",
+      "bytes": 1619,
+      "sha256": "37801523d9958dfe4a8c7b09fe44d96d82bfcf2f79d6d297a6a5dcb8078e3a10",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.6000000238418579,
+        "max": 0.5199999809265137
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/BSI/BSI_class.lyrx",
+      "bytes": 8162,
+      "sha256": "c989a3998029c95cd51dba483b17229b75fd73dee929e6caae38934f1f847032",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 8162
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/BSI/BSI_class.png",
+      "bytes": 88,
+      "sha256": "0636af5700b8566bc71ded7f433c45da8808be3a0ea1d697338053307a9b3ca9",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/BSI/BSI_class.qml",
+      "bytes": 1130,
+      "sha256": "f958e3e5885f77dd06ee85bc47c9c4d3d4614e986014034ddb29aff008158e0c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 1130
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/BSI/BSI_class.tif",
+      "bytes": 2454,
+      "sha256": "b15294a2b9fda33ce157f7d9ee23d5773abec77e32040d48826a041748157d33",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 7.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/BSI/BSI_preview.png",
+      "bytes": 88,
+      "sha256": "0d2fd52c16306331ac13ca03ff11f2467f84e50ac73b4b8a6af7f3154f06ff64",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/BSI/BSI_symbology.json",
+      "bytes": 1314,
+      "sha256": "f1ff99c818635e8a33cb04d5839e1f8932b31a842fdcabb4eaeacfe79393fecb",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/BSI/stats.json",
+      "bytes": 6126,
+      "sha256": "61dde99e029d1562fa99b90356e7b8907b935f513b66500eca55548ad0809db8",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 26
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/FVC@07dc2ba4/FVC.clr",
+      "bytes": 148,
+      "sha256": "b9e47f0f8088b40b37c95bb1c98a6ec8bd971f62432478cae4d8d4702f32738b",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 148
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/FVC@07dc2ba4/FVC.tif",
+      "bytes": 1600,
+      "sha256": "045c619ef2ad62d047877729bb81755a59371d7436eb97f150bd390b5ced8a83",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 0.9791666269302368
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/FVC@07dc2ba4/FVC_class.lyrx",
+      "bytes": 5170,
+      "sha256": "6259a7f38e10eb78a809567ddca25eaea629989f25999bc49c23f0805cfdbad4",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5170
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/FVC@07dc2ba4/FVC_class.png",
+      "bytes": 88,
+      "sha256": "3ae7d27df429e0d5b824095d2d7cba336b40767ba3803277d317ab0397056514",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/FVC@07dc2ba4/FVC_class.qml",
+      "bytes": 814,
+      "sha256": "d48aa5d3e0a40137cb7443204a3775f4ad1db7734b3685ace8d5097da7767e3d",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 814
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/FVC@07dc2ba4/FVC_class.tif",
+      "bytes": 2454,
+      "sha256": "ceba39fa62206f6378b4c080ea12be6172efe794fcbd9867bdb75c3904e19ff4",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 4.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/FVC@07dc2ba4/FVC_preview.png",
+      "bytes": 88,
+      "sha256": "db4377d2c2b5a0b567f6ecd2c8c7ba60bae8bb943ea5f5b03c2ab68f5bdd9bff",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/FVC@07dc2ba4/FVC_symbology.json",
+      "bytes": 826,
+      "sha256": "e8bdc37025b2333025e3a88b3b7fe1ba18afa27c03d9b022bbee8cdf05675c1c",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/FVC@07dc2ba4/stats.json",
+      "bytes": 5385,
+      "sha256": "2a2d5e7b0294347b22b3bdeba37a5af753f512c9e39616e7932333ac94abd926",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 28
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/NDVI/NDVI.clr",
+      "bytes": 240,
+      "sha256": "d525ca5a07905e8d6fcab5ee6a508c4a3c9c091100016bfb48b626346924903e",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 240
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/NDVI/NDVI.tif",
+      "bytes": 1612,
+      "sha256": "b95284c2b71d357b6d41da6b1800843dee1387a6d2f97e4b525bf084bbd48387",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.3913043439388275,
+        "max": 0.8333333134651184
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/NDVI/NDVI_class.lyrx",
+      "bytes": 5931,
+      "sha256": "8170a49d7eeb92b0ea15dcaabc104d16483bd61e8214a108dc7b2a81a31cd508",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5931
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/NDVI/NDVI_class.png",
+      "bytes": 88,
+      "sha256": "cda36e9960f1fc19988e8296c2c9bafa1ab7fb50405d5cefa8484c800b03298f",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/NDVI/NDVI_class.qml",
+      "bytes": 970,
+      "sha256": "ec8e588029c05e8cf2d7a5498df5012df1de3085361df4018ffe194e05cecc24",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 970
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/NDVI/NDVI_class.tif",
+      "bytes": 2454,
+      "sha256": "72e6ec202d2bd49f503ce047045e85beae41d6806fd4cc8feb133d2817f9c4db",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 5.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/NDVI/NDVI_preview.png",
+      "bytes": 88,
+      "sha256": "cda36e9960f1fc19988e8296c2c9bafa1ab7fb50405d5cefa8484c800b03298f",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/NDVI/NDVI_symbology.json",
+      "bytes": 971,
+      "sha256": "310360fb4a34b0a18030f1a1c6eca3b2474538ba5a8cdbf45e3b095316cdb6e7",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P1/NDVI/stats.json",
+      "bytes": 5415,
+      "sha256": "f8851283cb69f252cec87a7e6a3643f0fe472b68dc22e06126b49e632f59ae20",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 25
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/BSI/BSI.clr",
+      "bytes": 257,
+      "sha256": "fcb7cdb2f66ff0ea6072d7591c1633ea9b47aac8712813d0b70d740e4371703c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 257
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/BSI/BSI.tif",
+      "bytes": 1615,
+      "sha256": "e7b0f5ca84349a6398a1d7bf2f01e59a30c30f7fee35a494e636e60c3489ab17",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.6000000238418579,
+        "max": 0.5199999809265137
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/BSI/BSI_class.lyrx",
+      "bytes": 8162,
+      "sha256": "4d32a494d630dbe7fc5a1450277abcb5b4c6cb987812812fa2ee4e4d85885d91",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 8162
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/BSI/BSI_class.png",
+      "bytes": 89,
+      "sha256": "571238699a8687a91058956f2df5543782f056ee0981b45bb9302640db1b3fe9",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/BSI/BSI_class.qml",
+      "bytes": 1130,
+      "sha256": "f958e3e5885f77dd06ee85bc47c9c4d3d4614e986014034ddb29aff008158e0c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 1130
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/BSI/BSI_class.tif",
+      "bytes": 2454,
+      "sha256": "14b099c5cdf342c5f721c06e86e6d9d8ad30265dba248dbae496df71cf0944e6",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 7.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/BSI/BSI_preview.png",
+      "bytes": 89,
+      "sha256": "e80c793e261fbf8cc53aa3b708bd9765f7b5d6e808ff6946af4aba1d03e9bb6c",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/BSI/BSI_symbology.json",
+      "bytes": 1314,
+      "sha256": "f1ff99c818635e8a33cb04d5839e1f8932b31a842fdcabb4eaeacfe79393fecb",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/BSI/stats.json",
+      "bytes": 6129,
+      "sha256": "efae832459f3fe91fbd93d84e363c83862daff0a74e51d3eadf02b2567692d74",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 26
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/FVC@07dc2ba4/FVC.clr",
+      "bytes": 148,
+      "sha256": "b9e47f0f8088b40b37c95bb1c98a6ec8bd971f62432478cae4d8d4702f32738b",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 148
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/FVC@07dc2ba4/FVC.tif",
+      "bytes": 1601,
+      "sha256": "8464f994143287d21e46cc247867a59aff432455ecac3c82cd1fb5267af63aa4",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 0.9791666269302368
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/FVC@07dc2ba4/FVC_class.lyrx",
+      "bytes": 5170,
+      "sha256": "480e30df19c7dcf72743d4cb64b6620e588dd4d3321a5b66547549d302b213b9",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5170
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/FVC@07dc2ba4/FVC_class.png",
+      "bytes": 89,
+      "sha256": "64b89d6a3154d8f21cacf351721263e1b14cb4607e0aeb0ddeb2181088c44234",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/FVC@07dc2ba4/FVC_class.qml",
+      "bytes": 814,
+      "sha256": "d48aa5d3e0a40137cb7443204a3775f4ad1db7734b3685ace8d5097da7767e3d",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 814
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/FVC@07dc2ba4/FVC_class.tif",
+      "bytes": 2454,
+      "sha256": "5ddd62de19354b10562e56bfd4785273b67dbf0803bd3c276989fb58f7de666f",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 4.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/FVC@07dc2ba4/FVC_preview.png",
+      "bytes": 89,
+      "sha256": "5157cee2a89f04ce495b392a4f44ea8c116922d078902826aa1e5aff6ae8853d",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/FVC@07dc2ba4/FVC_symbology.json",
+      "bytes": 826,
+      "sha256": "e8bdc37025b2333025e3a88b3b7fe1ba18afa27c03d9b022bbee8cdf05675c1c",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/FVC@07dc2ba4/stats.json",
+      "bytes": 5391,
+      "sha256": "9dd62532193e6d62e524ede82a650e08f473818921d5370e8861794f42492c84",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 28
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/NDVI/NDVI.clr",
+      "bytes": 240,
+      "sha256": "d525ca5a07905e8d6fcab5ee6a508c4a3c9c091100016bfb48b626346924903e",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 240
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/NDVI/NDVI.tif",
+      "bytes": 1609,
+      "sha256": "4adbdcf1d7022f42d7c3da23fdf9f064a4c0adbc20ee3b53a39c22be4460adb6",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.3913043439388275,
+        "max": 0.8333333134651184
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/NDVI/NDVI_class.lyrx",
+      "bytes": 5931,
+      "sha256": "ff9a6afae1bab157dde6bdaf74e2b1c3e780061d0bb3873ebf9d8a46b838b34e",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5931
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/NDVI/NDVI_class.png",
+      "bytes": 89,
+      "sha256": "4dcd02875f21fefa0075c1ab2fe806ed75954d17cd09b945f90f5a986c83bae8",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/NDVI/NDVI_class.qml",
+      "bytes": 970,
+      "sha256": "ec8e588029c05e8cf2d7a5498df5012df1de3085361df4018ffe194e05cecc24",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 970
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/NDVI/NDVI_class.tif",
+      "bytes": 2454,
+      "sha256": "86429458f97b1bd7d4f13bccf9f19450258f53e9041af7960856fc152f4fa18a",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 5.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/NDVI/NDVI_preview.png",
+      "bytes": 89,
+      "sha256": "4dcd02875f21fefa0075c1ab2fe806ed75954d17cd09b945f90f5a986c83bae8",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/NDVI/NDVI_symbology.json",
+      "bytes": 971,
+      "sha256": "310360fb4a34b0a18030f1a1c6eca3b2474538ba5a8cdbf45e3b095316cdb6e7",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P2/NDVI/stats.json",
+      "bytes": 5413,
+      "sha256": "4c106482666257f23574610c7f3bcff02376972e50a67879af03577ef1122005",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 25
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/BSI/BSI.clr",
+      "bytes": 257,
+      "sha256": "fcb7cdb2f66ff0ea6072d7591c1633ea9b47aac8712813d0b70d740e4371703c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 257
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/BSI/BSI.tif",
+      "bytes": 1616,
+      "sha256": "c8eaa45eda05eb3aec86d16cfba8e64528f3ddb264c3c7b5391d94374272e4b7",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.6000000238418579,
+        "max": 0.5199999809265137
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/BSI/BSI_class.lyrx",
+      "bytes": 8162,
+      "sha256": "7f3df149e22d19b5b5fde289a9574f4cdba1ee25576335950ee26d8b017c792d",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 8162
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/BSI/BSI_class.png",
+      "bytes": 88,
+      "sha256": "a711e51ba78f483d864e784d76e1a43b3b350baee64e50f6786c26e9d44fd0ac",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/BSI/BSI_class.qml",
+      "bytes": 1130,
+      "sha256": "f958e3e5885f77dd06ee85bc47c9c4d3d4614e986014034ddb29aff008158e0c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 1130
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/BSI/BSI_class.tif",
+      "bytes": 2454,
+      "sha256": "284e5782a67c7e6784de3e841336c3aa72850b69c9e7cc87b6c1f4a1f019e982",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 7.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/BSI/BSI_preview.png",
+      "bytes": 88,
+      "sha256": "171207117c9b26b36cb649416edfbb06695f6edc66d762ac17837d731694dada",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/BSI/BSI_symbology.json",
+      "bytes": 1314,
+      "sha256": "f1ff99c818635e8a33cb04d5839e1f8932b31a842fdcabb4eaeacfe79393fecb",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/BSI/stats.json",
+      "bytes": 6127,
+      "sha256": "4ed7cbe9dfab6ffe3f4e865ee6c3816be7cc6f7cc6cddac46f27614ec53e2daa",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 26
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/FVC@07dc2ba4/FVC.clr",
+      "bytes": 148,
+      "sha256": "b9e47f0f8088b40b37c95bb1c98a6ec8bd971f62432478cae4d8d4702f32738b",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 148
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/FVC@07dc2ba4/FVC.tif",
+      "bytes": 1600,
+      "sha256": "614d6be069747270d81506a7454f0264e76e296c942aef89ed35530db1529d07",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 0.9791666269302368
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/FVC@07dc2ba4/FVC_class.lyrx",
+      "bytes": 5170,
+      "sha256": "080ba67f77c2a0a0390df3b66b5f4dd905720a172c075a3df69f8dc69499ae36",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5170
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/FVC@07dc2ba4/FVC_class.png",
+      "bytes": 87,
+      "sha256": "37d4320b5941e201dce846653a804d25667885d79ca9d4b99da4a3f473df340a",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/FVC@07dc2ba4/FVC_class.qml",
+      "bytes": 814,
+      "sha256": "d48aa5d3e0a40137cb7443204a3775f4ad1db7734b3685ace8d5097da7767e3d",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 814
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/FVC@07dc2ba4/FVC_class.tif",
+      "bytes": 2454,
+      "sha256": "fc512bc64414513f667f9bb8eeafec77c25778adefb197d7944a9d97a026256e",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 4.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/FVC@07dc2ba4/FVC_preview.png",
+      "bytes": 87,
+      "sha256": "4af8c072dd85b525a22c2b98d677785be49e3be51865d24263bb9b5e7021f603",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/FVC@07dc2ba4/FVC_symbology.json",
+      "bytes": 826,
+      "sha256": "e8bdc37025b2333025e3a88b3b7fe1ba18afa27c03d9b022bbee8cdf05675c1c",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/FVC@07dc2ba4/stats.json",
+      "bytes": 5388,
+      "sha256": "467ba13d871aa364ecf1c6795647d6760869aabeeb1d168bf0974be59eae4cc9",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 28
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/NDVI/NDVI.clr",
+      "bytes": 240,
+      "sha256": "d525ca5a07905e8d6fcab5ee6a508c4a3c9c091100016bfb48b626346924903e",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 240
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/NDVI/NDVI.tif",
+      "bytes": 1612,
+      "sha256": "ab0c373aa433f4b5aeeb66b7d3e2315630ebb9b06dbcf65ff9993ef5a327862f",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.3913043439388275,
+        "max": 0.8333333134651184
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/NDVI/NDVI_class.lyrx",
+      "bytes": 5931,
+      "sha256": "271709383fa60cea8c987790873b1054af0efeb36241562a6ceeb02859829f34",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5931
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/NDVI/NDVI_class.png",
+      "bytes": 87,
+      "sha256": "ddd6909956a7e382d3c32dd58c0e1c10cc3b651e2f4946339f035d5a4b302cd5",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/NDVI/NDVI_class.qml",
+      "bytes": 970,
+      "sha256": "ec8e588029c05e8cf2d7a5498df5012df1de3085361df4018ffe194e05cecc24",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 970
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/NDVI/NDVI_class.tif",
+      "bytes": 2454,
+      "sha256": "9eb685f77f16c88260b22f7c0b9752b80428c466015ea9d81eb0448888fbb746",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 5.0
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/NDVI/NDVI_preview.png",
+      "bytes": 87,
+      "sha256": "ddd6909956a7e382d3c32dd58c0e1c10cc3b651e2f4946339f035d5a4b302cd5",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/NDVI/NDVI_symbology.json",
+      "bytes": 971,
+      "sha256": "310360fb4a34b0a18030f1a1c6eca3b2474538ba5a8cdbf45e3b095316cdb6e7",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/SAMPLE_P3/NDVI/stats.json",
+      "bytes": 5413,
+      "sha256": "b514400d6dc2ff1614cedf2138bb9dad5945e3320bf22072fd89618f4b2fe96f",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 25
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/BSI.clr",
+      "bytes": 257,
+      "sha256": "fcb7cdb2f66ff0ea6072d7591c1633ea9b47aac8712813d0b70d740e4371703c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 257
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/BSI.tif",
+      "bytes": 1616,
+      "sha256": "c8eaa45eda05eb3aec86d16cfba8e64528f3ddb264c3c7b5391d94374272e4b7",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.6000000238418579,
+        "max": 0.5199999809265137
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/BSI_class.lyrx",
+      "bytes": 8162,
+      "sha256": "7f3df149e22d19b5b5fde289a9574f4cdba1ee25576335950ee26d8b017c792d",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 8162
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/BSI_class.png",
+      "bytes": 88,
+      "sha256": "a711e51ba78f483d864e784d76e1a43b3b350baee64e50f6786c26e9d44fd0ac",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/BSI_class.qml",
+      "bytes": 1130,
+      "sha256": "f958e3e5885f77dd06ee85bc47c9c4d3d4614e986014034ddb29aff008158e0c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 1130
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/BSI_class.tif",
+      "bytes": 2454,
+      "sha256": "284e5782a67c7e6784de3e841336c3aa72850b69c9e7cc87b6c1f4a1f019e982",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 7.0
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/BSI_preview.png",
+      "bytes": 88,
+      "sha256": "171207117c9b26b36cb649416edfbb06695f6edc66d762ac17837d731694dada",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/BSI_symbology.json",
+      "bytes": 1314,
+      "sha256": "f1ff99c818635e8a33cb04d5839e1f8932b31a842fdcabb4eaeacfe79393fecb",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/manifest.json",
+      "bytes": 3397,
+      "sha256": "615d89860eeec895ae9c130255941ca4e7963c029acf41e9fdd47fbbc2b790e4",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "run_id",
+          "project_id",
+          "scene_id",
+          "index",
+          "isolation_key",
+          "manifest",
+          "digest"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/BSI/stats.json",
+      "bytes": 6127,
+      "sha256": "4ed7cbe9dfab6ffe3f4e865ee6c3816be7cc6f7cc6cddac46f27614ec53e2daa",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 26
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/FVC.clr",
+      "bytes": 148,
+      "sha256": "b9e47f0f8088b40b37c95bb1c98a6ec8bd971f62432478cae4d8d4702f32738b",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 148
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/FVC.tif",
+      "bytes": 1600,
+      "sha256": "614d6be069747270d81506a7454f0264e76e296c942aef89ed35530db1529d07",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 0.9791666269302368
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/FVC_class.lyrx",
+      "bytes": 5170,
+      "sha256": "080ba67f77c2a0a0390df3b66b5f4dd905720a172c075a3df69f8dc69499ae36",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5170
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/FVC_class.png",
+      "bytes": 87,
+      "sha256": "37d4320b5941e201dce846653a804d25667885d79ca9d4b99da4a3f473df340a",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/FVC_class.qml",
+      "bytes": 814,
+      "sha256": "d48aa5d3e0a40137cb7443204a3775f4ad1db7734b3685ace8d5097da7767e3d",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 814
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/FVC_class.tif",
+      "bytes": 2454,
+      "sha256": "fc512bc64414513f667f9bb8eeafec77c25778adefb197d7944a9d97a026256e",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 4.0
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/FVC_preview.png",
+      "bytes": 87,
+      "sha256": "4af8c072dd85b525a22c2b98d677785be49e3be51865d24263bb9b5e7021f603",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/FVC_symbology.json",
+      "bytes": 826,
+      "sha256": "e8bdc37025b2333025e3a88b3b7fe1ba18afa27c03d9b022bbee8cdf05675c1c",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/manifest.json",
+      "bytes": 3485,
+      "sha256": "dc5e14dcaf0845069a47cbbd831dc0494a0a490a30fea51263ff46d356f4afcb",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "run_id",
+          "project_id",
+          "scene_id",
+          "index",
+          "isolation_key",
+          "manifest",
+          "digest"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/FVC@07dc2ba4/stats.json",
+      "bytes": 5388,
+      "sha256": "467ba13d871aa364ecf1c6795647d6760869aabeeb1d168bf0974be59eae4cc9",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 28
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/NDVI.clr",
+      "bytes": 240,
+      "sha256": "d525ca5a07905e8d6fcab5ee6a508c4a3c9c091100016bfb48b626346924903e",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 240
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/NDVI.tif",
+      "bytes": 1612,
+      "sha256": "ab0c373aa433f4b5aeeb66b7d3e2315630ebb9b06dbcf65ff9993ef5a327862f",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.3913043439388275,
+        "max": 0.8333333134651184
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/NDVI_class.lyrx",
+      "bytes": 5931,
+      "sha256": "271709383fa60cea8c987790873b1054af0efeb36241562a6ceeb02859829f34",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5931
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/NDVI_class.png",
+      "bytes": 87,
+      "sha256": "ddd6909956a7e382d3c32dd58c0e1c10cc3b651e2f4946339f035d5a4b302cd5",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/NDVI_class.qml",
+      "bytes": 970,
+      "sha256": "ec8e588029c05e8cf2d7a5498df5012df1de3085361df4018ffe194e05cecc24",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 970
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/NDVI_class.tif",
+      "bytes": 2454,
+      "sha256": "9eb685f77f16c88260b22f7c0b9752b80428c466015ea9d81eb0448888fbb746",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 5.0
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/NDVI_preview.png",
+      "bytes": 87,
+      "sha256": "ddd6909956a7e382d3c32dd58c0e1c10cc3b651e2f4946339f035d5a4b302cd5",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/NDVI_symbology.json",
+      "bytes": 971,
+      "sha256": "310360fb4a34b0a18030f1a1c6eca3b2474538ba5a8cdbf45e3b095316cdb6e7",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/manifest.json",
+      "bytes": 3422,
+      "sha256": "7db1387856c414fffd9227ed567a60ba8fe395e30c2ea56a6cdc0c0eaf86910d",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "run_id",
+          "project_id",
+          "scene_id",
+          "index",
+          "isolation_key",
+          "manifest",
+          "digest"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_3964/SAMPLE_P3/NDVI/stats.json",
+      "bytes": 5413,
+      "sha256": "b514400d6dc2ff1614cedf2138bb9dad5945e3320bf22072fd89618f4b2fe96f",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 25
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/BSI.clr",
+      "bytes": 257,
+      "sha256": "fcb7cdb2f66ff0ea6072d7591c1633ea9b47aac8712813d0b70d740e4371703c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 257
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/BSI.tif",
+      "bytes": 1615,
+      "sha256": "e7b0f5ca84349a6398a1d7bf2f01e59a30c30f7fee35a494e636e60c3489ab17",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.6000000238418579,
+        "max": 0.5199999809265137
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/BSI_class.lyrx",
+      "bytes": 8162,
+      "sha256": "4d32a494d630dbe7fc5a1450277abcb5b4c6cb987812812fa2ee4e4d85885d91",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 8162
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/BSI_class.png",
+      "bytes": 89,
+      "sha256": "571238699a8687a91058956f2df5543782f056ee0981b45bb9302640db1b3fe9",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/BSI_class.qml",
+      "bytes": 1130,
+      "sha256": "f958e3e5885f77dd06ee85bc47c9c4d3d4614e986014034ddb29aff008158e0c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 1130
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/BSI_class.tif",
+      "bytes": 2454,
+      "sha256": "14b099c5cdf342c5f721c06e86e6d9d8ad30265dba248dbae496df71cf0944e6",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 7.0
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/BSI_preview.png",
+      "bytes": 89,
+      "sha256": "e80c793e261fbf8cc53aa3b708bd9765f7b5d6e808ff6946af4aba1d03e9bb6c",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/BSI_symbology.json",
+      "bytes": 1314,
+      "sha256": "f1ff99c818635e8a33cb04d5839e1f8932b31a842fdcabb4eaeacfe79393fecb",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/manifest.json",
+      "bytes": 3397,
+      "sha256": "b1ed25c7a036cc5e378fce41c74eb85f31f08d7333b4d86abd0a34e9fd2deb53",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "run_id",
+          "project_id",
+          "scene_id",
+          "index",
+          "isolation_key",
+          "manifest",
+          "digest"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/BSI/stats.json",
+      "bytes": 6129,
+      "sha256": "efae832459f3fe91fbd93d84e363c83862daff0a74e51d3eadf02b2567692d74",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 26
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/FVC.clr",
+      "bytes": 148,
+      "sha256": "b9e47f0f8088b40b37c95bb1c98a6ec8bd971f62432478cae4d8d4702f32738b",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 148
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/FVC.tif",
+      "bytes": 1601,
+      "sha256": "8464f994143287d21e46cc247867a59aff432455ecac3c82cd1fb5267af63aa4",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 0.9791666269302368
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/FVC_class.lyrx",
+      "bytes": 5170,
+      "sha256": "480e30df19c7dcf72743d4cb64b6620e588dd4d3321a5b66547549d302b213b9",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5170
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/FVC_class.png",
+      "bytes": 89,
+      "sha256": "64b89d6a3154d8f21cacf351721263e1b14cb4607e0aeb0ddeb2181088c44234",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/FVC_class.qml",
+      "bytes": 814,
+      "sha256": "d48aa5d3e0a40137cb7443204a3775f4ad1db7734b3685ace8d5097da7767e3d",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 814
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/FVC_class.tif",
+      "bytes": 2454,
+      "sha256": "5ddd62de19354b10562e56bfd4785273b67dbf0803bd3c276989fb58f7de666f",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 4.0
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/FVC_preview.png",
+      "bytes": 89,
+      "sha256": "5157cee2a89f04ce495b392a4f44ea8c116922d078902826aa1e5aff6ae8853d",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/FVC_symbology.json",
+      "bytes": 826,
+      "sha256": "e8bdc37025b2333025e3a88b3b7fe1ba18afa27c03d9b022bbee8cdf05675c1c",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/manifest.json",
+      "bytes": 3485,
+      "sha256": "7ff6aba6a0b7ba281cd0cbcccc8d3bc097df681cff3ddbb3d9c0b120090a21ff",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "run_id",
+          "project_id",
+          "scene_id",
+          "index",
+          "isolation_key",
+          "manifest",
+          "digest"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/FVC@07dc2ba4/stats.json",
+      "bytes": 5391,
+      "sha256": "9dd62532193e6d62e524ede82a650e08f473818921d5370e8861794f42492c84",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 28
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/NDVI.clr",
+      "bytes": 240,
+      "sha256": "d525ca5a07905e8d6fcab5ee6a508c4a3c9c091100016bfb48b626346924903e",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 240
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/NDVI.tif",
+      "bytes": 1609,
+      "sha256": "4adbdcf1d7022f42d7c3da23fdf9f064a4c0adbc20ee3b53a39c22be4460adb6",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.3913043439388275,
+        "max": 0.8333333134651184
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/NDVI_class.lyrx",
+      "bytes": 5931,
+      "sha256": "ff9a6afae1bab157dde6bdaf74e2b1c3e780061d0bb3873ebf9d8a46b838b34e",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5931
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/NDVI_class.png",
+      "bytes": 89,
+      "sha256": "4dcd02875f21fefa0075c1ab2fe806ed75954d17cd09b945f90f5a986c83bae8",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/NDVI_class.qml",
+      "bytes": 970,
+      "sha256": "ec8e588029c05e8cf2d7a5498df5012df1de3085361df4018ffe194e05cecc24",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 970
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/NDVI_class.tif",
+      "bytes": 2454,
+      "sha256": "86429458f97b1bd7d4f13bccf9f19450258f53e9041af7960856fc152f4fa18a",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 5.0
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/NDVI_preview.png",
+      "bytes": 89,
+      "sha256": "4dcd02875f21fefa0075c1ab2fe806ed75954d17cd09b945f90f5a986c83bae8",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/NDVI_symbology.json",
+      "bytes": 971,
+      "sha256": "310360fb4a34b0a18030f1a1c6eca3b2474538ba5a8cdbf45e3b095316cdb6e7",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/manifest.json",
+      "bytes": 3422,
+      "sha256": "1f84da7ff6fb082115368008903584adbe689aecb3e0d203f115571f7f668a0f",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "run_id",
+          "project_id",
+          "scene_id",
+          "index",
+          "isolation_key",
+          "manifest",
+          "digest"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_6b26/SAMPLE_P2/NDVI/stats.json",
+      "bytes": 5413,
+      "sha256": "4c106482666257f23574610c7f3bcff02376972e50a67879af03577ef1122005",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 25
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/BSI.clr",
+      "bytes": 257,
+      "sha256": "fcb7cdb2f66ff0ea6072d7591c1633ea9b47aac8712813d0b70d740e4371703c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 257
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/BSI.tif",
+      "bytes": 1619,
+      "sha256": "37801523d9958dfe4a8c7b09fe44d96d82bfcf2f79d6d297a6a5dcb8078e3a10",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.6000000238418579,
+        "max": 0.5199999809265137
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/BSI_class.lyrx",
+      "bytes": 8162,
+      "sha256": "c989a3998029c95cd51dba483b17229b75fd73dee929e6caae38934f1f847032",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 8162
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/BSI_class.png",
+      "bytes": 88,
+      "sha256": "0636af5700b8566bc71ded7f433c45da8808be3a0ea1d697338053307a9b3ca9",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/BSI_class.qml",
+      "bytes": 1130,
+      "sha256": "f958e3e5885f77dd06ee85bc47c9c4d3d4614e986014034ddb29aff008158e0c",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 1130
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/BSI_class.tif",
+      "bytes": 2454,
+      "sha256": "b15294a2b9fda33ce157f7d9ee23d5773abec77e32040d48826a041748157d33",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 7.0
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/BSI_preview.png",
+      "bytes": 88,
+      "sha256": "0d2fd52c16306331ac13ca03ff11f2467f84e50ac73b4b8a6af7f3154f06ff64",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/BSI_symbology.json",
+      "bytes": 1314,
+      "sha256": "f1ff99c818635e8a33cb04d5839e1f8932b31a842fdcabb4eaeacfe79393fecb",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/manifest.json",
+      "bytes": 3397,
+      "sha256": "73003477aeae6a83b571e2c27601545985893fdd7a8754c15ad90fff87bad99d",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "run_id",
+          "project_id",
+          "scene_id",
+          "index",
+          "isolation_key",
+          "manifest",
+          "digest"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/BSI/stats.json",
+      "bytes": 6126,
+      "sha256": "61dde99e029d1562fa99b90356e7b8907b935f513b66500eca55548ad0809db8",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 26
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/FVC.clr",
+      "bytes": 148,
+      "sha256": "b9e47f0f8088b40b37c95bb1c98a6ec8bd971f62432478cae4d8d4702f32738b",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 148
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/FVC.tif",
+      "bytes": 1600,
+      "sha256": "045c619ef2ad62d047877729bb81755a59371d7436eb97f150bd390b5ced8a83",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 0.9791666269302368
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/FVC_class.lyrx",
+      "bytes": 5170,
+      "sha256": "6259a7f38e10eb78a809567ddca25eaea629989f25999bc49c23f0805cfdbad4",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5170
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/FVC_class.png",
+      "bytes": 88,
+      "sha256": "3ae7d27df429e0d5b824095d2d7cba336b40767ba3803277d317ab0397056514",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/FVC_class.qml",
+      "bytes": 814,
+      "sha256": "d48aa5d3e0a40137cb7443204a3775f4ad1db7734b3685ace8d5097da7767e3d",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 814
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/FVC_class.tif",
+      "bytes": 2454,
+      "sha256": "ceba39fa62206f6378b4c080ea12be6172efe794fcbd9867bdb75c3904e19ff4",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 4.0
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/FVC_preview.png",
+      "bytes": 88,
+      "sha256": "db4377d2c2b5a0b567f6ecd2c8c7ba60bae8bb943ea5f5b03c2ab68f5bdd9bff",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/FVC_symbology.json",
+      "bytes": 826,
+      "sha256": "e8bdc37025b2333025e3a88b3b7fe1ba18afa27c03d9b022bbee8cdf05675c1c",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/manifest.json",
+      "bytes": 3485,
+      "sha256": "769c1c1f39564a1e9cbe7abd9031897904eb90da8c363d5ed262968e9962994e",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "run_id",
+          "project_id",
+          "scene_id",
+          "index",
+          "isolation_key",
+          "manifest",
+          "digest"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/FVC@07dc2ba4/stats.json",
+      "bytes": 5385,
+      "sha256": "2a2d5e7b0294347b22b3bdeba37a5af753f512c9e39616e7932333ac94abd926",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 28
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/NDVI.clr",
+      "bytes": 240,
+      "sha256": "d525ca5a07905e8d6fcab5ee6a508c4a3c9c091100016bfb48b626346924903e",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 240
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/NDVI.tif",
+      "bytes": 1612,
+      "sha256": "b95284c2b71d357b6d41da6b1800843dee1387a6d2f97e4b525bf084bbd48387",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": -0.3913043439388275,
+        "max": 0.8333333134651184
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/NDVI_class.lyrx",
+      "bytes": 5931,
+      "sha256": "8170a49d7eeb92b0ea15dcaabc104d16483bd61e8214a108dc7b2a81a31cd508",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 5931
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/NDVI_class.png",
+      "bytes": 88,
+      "sha256": "cda36e9960f1fc19988e8296c2c9bafa1ab7fb50405d5cefa8484c800b03298f",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/NDVI_class.qml",
+      "bytes": 970,
+      "sha256": "ec8e588029c05e8cf2d7a5498df5012df1de3085361df4018ffe194e05cecc24",
+      "opened": true,
+      "method": "字节读取",
+      "detail": {
+        "bytes": 970
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/NDVI_class.tif",
+      "bytes": 2454,
+      "sha256": "72e6ec202d2bd49f503ce047045e85beae41d6806fd4cc8feb133d2817f9c4db",
+      "opened": true,
+      "method": "rasterio.open+read(1)",
+      "detail": {
+        "width": 16,
+        "height": 16,
+        "count": 1,
+        "dtype": "uint8",
+        "crs": "EPSG:4326",
+        "finite_pixels": 256,
+        "min": 0.0,
+        "max": 5.0
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/NDVI_preview.png",
+      "bytes": 88,
+      "sha256": "cda36e9960f1fc19988e8296c2c9bafa1ab7fb50405d5cefa8484c800b03298f",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          16,
+          16
+        ],
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/NDVI_symbology.json",
+      "bytes": 971,
+      "sha256": "310360fb4a34b0a18030f1a1c6eca3b2474538ba5a8cdbf45e3b095316cdb6e7",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "index",
+          "type",
+          "breaks",
+          "labels",
+          "colors",
+          "vmin",
+          "vmax",
+          "invalid_color"
+        ],
+        "len": 10
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/manifest.json",
+      "bytes": 3422,
+      "sha256": "4441880368176464199ea4f80d7735cd5e2d7d69868ffe8de31882901896910a",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "run_id",
+          "project_id",
+          "scene_id",
+          "index",
+          "isolation_key",
+          "manifest",
+          "digest"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "03_results/__runs__/Pe76d049efd/run_20261215_165241_dd69/SAMPLE_P1/NDVI/stats.json",
+      "bytes": 5415,
+      "sha256": "f8851283cb69f252cec87a7e6a3643f0fe472b68dc22e06126b49e632f59ae20",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "scene_id",
+          "index",
+          "scene_date",
+          "tif",
+          "out_dir",
+          "preview_fs",
+          "preview",
+          "stats"
+        ],
+        "len": 25
+      }
+    },
+    {
+      "path": "03_results/archives/Pe76d049efd_2025-03_-_-_-_1_-_20261215T085243_964604Z_d9395122.zip",
+      "bytes": 432803,
+      "sha256": "b59d11ba519c851c85bafd74e0dea68bf73ed3be9dfe36e8a15a3b69013304c3",
+      "opened": true,
+      "method": "zipfile.testzip+manifest 解析",
+      "detail": {
+        "entries": 7,
+        "bad_member": null,
+        "has_manifest": true,
+        "sample": [
+          "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_165241_3b65.docx",
+          "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_165241_3b65.pdf",
+          "08专题地图/复验样包 NDVI 单期图_2025-03.png",
+          "08专题地图/复验样包 NDVI 对比图_2025-01_2025-03.png",
+          "05监测分区统计/zone_stats_2025-03.csv",
+          "07变化图斑/patches_2025-03.csv"
+        ]
+      }
+    },
+    {
+      "path": "03_results/gis/复验样包_GIS成果_2025-03_f4.zip",
+      "bytes": 7043,
+      "sha256": "f78a6992f4bb05bb234e040a195b517df72a676b7147315cc554adf0627d81a8",
+      "opened": true,
+      "method": "zipfile.testzip+manifest 解析",
+      "detail": {
+        "entries": 6,
+        "bad_member": null,
+        "has_manifest": true,
+        "sample": [
+          "03遥感指数成果/NDVI.tif",
+          "03遥感指数成果/FVC.tif",
+          "03遥感指数成果/BSI.tif",
+          "07变化图斑/patches_2025-03.gpkg",
+          "09统计表格/patches_2025-03.csv",
+          "manifest.json"
+        ]
+      }
+    },
+    {
+      "path": "03_results/maps/复验样包 NDVI 单期图_2025-03.pdf",
+      "bytes": 45859,
+      "sha256": "6d5cbceff24a1d52793c989f40e789847d91de4364f3dd059ab8435f4b63a56b",
+      "opened": true,
+      "method": "PDF 头/尾结构校验",
+      "detail": {
+        "bytes": 45859,
+        "header": "%PDF-1.4"
+      }
+    },
+    {
+      "path": "03_results/maps/复验样包 NDVI 单期图_2025-03.png",
+      "bytes": 197208,
+      "sha256": "3bdfc68fadf79a5a5950b4f0cc70aa04546924520e79a6594109ba2e7703eb10",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          3507,
+          2480
+        ],
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "03_results/maps/复验样包 NDVI 对比图_2025-01_2025-03.pdf",
+      "bytes": 47029,
+      "sha256": "09f83ae1199f785fd9edff31dca6d2dd9cf69652d39c858a5414f84269d10775",
+      "opened": true,
+      "method": "PDF 头/尾结构校验",
+      "detail": {
+        "bytes": 47029,
+        "header": "%PDF-1.4"
+      }
+    },
+    {
+      "path": "03_results/maps/复验样包 NDVI 对比图_2025-01_2025-03.png",
+      "bytes": 267390,
+      "sha256": "4c49bea46a57b668fc33a29e44db816f7d27c6a76bdc2b7aac0c7643d0cafd12",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          4960,
+          3507
+        ],
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_3964/patches/patches_2025-03.csv",
+      "bytes": 843,
+      "sha256": "5539678b32d26b2b695c4f3e0edc390b39d21f7e38a5896b431fb37f8c3086a1",
+      "opened": true,
+      "method": "csv.reader(utf-8-sig)",
+      "detail": {
+        "rows": 2,
+        "header": [
+          "patch_id",
+          "project",
+          "rule",
+          "rule_label",
+          "rule_version",
+          "zone_id",
+          "zone_name",
+          "date"
+        ]
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_3964/patches/patches_2025-03.gpkg",
+      "bytes": 98304,
+      "sha256": "d16ee9d472876718cf27d4458584299d9992a585f3dd87dbb9003a352a7b18c2",
+      "opened": true,
+      "method": "sqlite3 查询 gpkg_contents+要素计数",
+      "detail": {
+        "layers": [
+          "patches_2025-03"
+        ],
+        "feature_counts": {
+          "patches_2025-03": 1
+        }
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_3964/patches/patches_2025-03.json",
+      "bytes": 5030,
+      "sha256": "aa51bfce9b479a672c7997152d5f2c32fcdcd0a12c7e5d5d891efdda625bfd45",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "patches",
+          "rule_summary",
+          "disclaimer"
+        ],
+        "len": 3
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_3964/zone_stats_2025-03.csv",
+      "bytes": 1056,
+      "sha256": "b5293115e575976dc6953d0fba9be029fc63ace902be8d0c18ea53551751b883",
+      "opened": true,
+      "method": "csv.reader(utf-8-sig)",
+      "detail": {
+        "rows": 4,
+        "header": [
+          "project",
+          "zone_id",
+          "zone_name",
+          "land_type",
+          "period",
+          "index",
+          "formula",
+          "unit"
+        ]
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_3964/zone_stats_2025-03.json",
+      "bytes": 3602,
+      "sha256": "f6d9c0db2d8242efb52568c10eee3effdc821452453321d6acb2cd19df9f42da",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "report",
+          "summary"
+        ],
+        "len": 2
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_6b26/patches/patches_2025-02.csv",
+      "bytes": 853,
+      "sha256": "ea1aaa1ddf62e02c52e6f8fb647d2416139ca784503a26476c815ab4eeb65c86",
+      "opened": true,
+      "method": "csv.reader(utf-8-sig)",
+      "detail": {
+        "rows": 2,
+        "header": [
+          "patch_id",
+          "project",
+          "rule",
+          "rule_label",
+          "rule_version",
+          "zone_id",
+          "zone_name",
+          "date"
+        ]
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_6b26/patches/patches_2025-02.gpkg",
+      "bytes": 98304,
+      "sha256": "230dd1cc043d88d529114741bd8f95d283bf4ee50ce8e65ae479e654c40a2824",
+      "opened": true,
+      "method": "sqlite3 查询 gpkg_contents+要素计数",
+      "detail": {
+        "layers": [
+          "patches_2025-02"
+        ],
+        "feature_counts": {
+          "patches_2025-02": 1
+        }
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_6b26/patches/patches_2025-02.json",
+      "bytes": 5060,
+      "sha256": "d2c2e89c002c6bc16c6e597d3356d37acba1707c328f5ee92c47497a21105e8e",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "patches",
+          "rule_summary",
+          "disclaimer"
+        ],
+        "len": 3
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_6b26/zone_stats_2025-02.csv",
+      "bytes": 1048,
+      "sha256": "dc25d9b4cde6bbd91640d32466a5fa204ef1c3025f49790601295da4d85b5011",
+      "opened": true,
+      "method": "csv.reader(utf-8-sig)",
+      "detail": {
+        "rows": 4,
+        "header": [
+          "project",
+          "zone_id",
+          "zone_name",
+          "land_type",
+          "period",
+          "index",
+          "formula",
+          "unit"
+        ]
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_6b26/zone_stats_2025-02.json",
+      "bytes": 3594,
+      "sha256": "b3c9fced90b69cca148501f932f0228a9231f6aa568f774dd0af3919ae89762d",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "report",
+          "summary"
+        ],
+        "len": 2
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_dd69/zone_stats_2025-01.csv",
+      "bytes": 1048,
+      "sha256": "283d5d7cf382c179aca36f6f3a0890419d9ab16b5aa3bad66d2f1fc89b55d48b",
+      "opened": true,
+      "method": "csv.reader(utf-8-sig)",
+      "detail": {
+        "rows": 4,
+        "header": [
+          "project",
+          "zone_id",
+          "zone_name",
+          "land_type",
+          "period",
+          "index",
+          "formula",
+          "unit"
+        ]
+      }
+    },
+    {
+      "path": "03_results/mining/flow/run_20261215_165241_dd69/zone_stats_2025-01.json",
+      "bytes": 3594,
+      "sha256": "4d614b40342ce4c33813257ab16d7457ac03f47e9c18e0c126d25eca17776638",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "report",
+          "summary"
+        ],
+        "len": 2
+      }
+    },
+    {
+      "path": "03_results/reports/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_165241_3b65.docx",
+      "bytes": 3517,
+      "sha256": "c1e0d34be1872166f3213eec14c8475ad8bd792b2a6ccf0aa0e32d61740fa108",
+      "opened": true,
+      "method": "OOXML zip+document.xml 解析",
+      "detail": {
+        "paragraphs": 36,
+        "tables": 0,
+        "text_head": "复验样包矿 · 2025-03 监测报告（confirmed v1）\n项目：复验样包矿    期次：2025-03    批次号：\n项目概况\n自动运行 run_20261215_165241_3964 生成待复核版（期次 2025-03）\n数据清单\n• period=2025-03；scene_id=SAMPLE_P3；run_id=run_20261215_165241_3964\n• perio"
+      }
+    },
+    {
+      "path": "03_results/reports/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_165241_3b65.pdf",
+      "bytes": 109025,
+      "sha256": "e53a72114c3a43da7665cfbd0d4d9f79aa84e07960a49f9742174a045d968207",
+      "opened": true,
+      "method": "PDF 头/尾结构校验",
+      "detail": {
+        "bytes": 109025,
+        "header": "%PDF-1.4"
+      }
+    },
+    {
+      "path": "03_results/summary_20261215_165241.csv",
+      "bytes": 1473,
+      "sha256": "f8c7c8190b58fa3885114749a18e96fc1660ce6731b54869832d5f5846369fa7",
+      "opened": true,
+      "method": "csv.reader(utf-8-sig)",
+      "detail": {
+        "rows": 4,
+        "header": [
+          "场景",
+          "日期",
+          "指数",
+          "单位",
+          "最小值",
+          "均值",
+          "最大值",
+          "标准差"
+        ]
+      }
+    },
+    {
+      "path": "04_exports/GIS成果包_2025-03.zip",
+      "bytes": 7043,
+      "sha256": "f78a6992f4bb05bb234e040a195b517df72a676b7147315cc554adf0627d81a8",
+      "opened": true,
+      "method": "zipfile.testzip+manifest 解析",
+      "detail": {
+        "entries": 6,
+        "bad_member": null,
+        "has_manifest": true,
+        "sample": [
+          "03遥感指数成果/NDVI.tif",
+          "03遥感指数成果/FVC.tif",
+          "03遥感指数成果/BSI.tif",
+          "07变化图斑/patches_2025-03.gpkg",
+          "09统计表格/patches_2025-03.csv",
+          "manifest.json"
+        ]
+      }
+    },
+    {
+      "path": "04_exports/专题图_NDVI_2025-03.pdf",
+      "bytes": 45859,
+      "sha256": "6d5cbceff24a1d52793c989f40e789847d91de4364f3dd059ab8435f4b63a56b",
+      "opened": true,
+      "method": "PDF 头/尾结构校验",
+      "detail": {
+        "bytes": 45859,
+        "header": "%PDF-1.4"
+      }
+    },
+    {
+      "path": "04_exports/专题图_NDVI_2025-03.png",
+      "bytes": 197208,
+      "sha256": "3bdfc68fadf79a5a5950b4f0cc70aa04546924520e79a6594109ba2e7703eb10",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          3507,
+          2480
+        ],
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "04_exports/分区统计_2025-03.csv",
+      "bytes": 1056,
+      "sha256": "b5293115e575976dc6953d0fba9be029fc63ace902be8d0c18ea53551751b883",
+      "opened": true,
+      "method": "csv.reader(utf-8-sig)",
+      "detail": {
+        "rows": 4,
+        "header": [
+          "project",
+          "zone_id",
+          "zone_name",
+          "land_type",
+          "period",
+          "index",
+          "formula",
+          "unit"
+        ]
+      }
+    },
+    {
+      "path": "04_exports/分区统计_2025-03.json",
+      "bytes": 3602,
+      "sha256": "f6d9c0db2d8242efb52568c10eee3effdc821452453321d6acb2cd19df9f42da",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "report",
+          "summary"
+        ],
+        "len": 2
+      }
+    },
+    {
+      "path": "04_exports/变化图斑_2025-03.csv",
+      "bytes": 843,
+      "sha256": "5539678b32d26b2b695c4f3e0edc390b39d21f7e38a5896b431fb37f8c3086a1",
+      "opened": true,
+      "method": "csv.reader(utf-8-sig)",
+      "detail": {
+        "rows": 2,
+        "header": [
+          "patch_id",
+          "project",
+          "rule",
+          "rule_label",
+          "rule_version",
+          "zone_id",
+          "zone_name",
+          "date"
+        ]
+      }
+    },
+    {
+      "path": "04_exports/变化图斑_2025-03.gpkg",
+      "bytes": 98304,
+      "sha256": "d16ee9d472876718cf27d4458584299d9992a585f3dd87dbb9003a352a7b18c2",
+      "opened": true,
+      "method": "sqlite3 查询 gpkg_contents+要素计数",
+      "detail": {
+        "layers": [
+          "patches_2025-03"
+        ],
+        "feature_counts": {
+          "patches_2025-03": 1
+        }
+      }
+    },
+    {
+      "path": "04_exports/变化图斑_2025-03.json",
+      "bytes": 5030,
+      "sha256": "aa51bfce9b479a672c7997152d5f2c32fcdcd0a12c7e5d5d891efdda625bfd45",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "patches",
+          "rule_summary",
+          "disclaimer"
+        ],
+        "len": 3
+      }
+    },
+    {
+      "path": "04_exports/复垦评价_2025-03.json",
+      "bytes": 11473,
+      "sha256": "26725255089b55eaac19cc0ad43f9455d8b6d908ce59c82f0a806e03146d94d2",
+      "opened": true,
+      "method": "json.load",
+      "detail": {
+        "type": "dict",
+        "keys": [
+          "parcel_id",
+          "project",
+          "validation",
+          "indicators",
+          "unit",
+          "disclaimer",
+          "trend"
+        ],
+        "len": 7
+      }
+    },
+    {
+      "path": "04_exports/对比图_NDVI_2025-01_2025-03.pdf",
+      "bytes": 47029,
+      "sha256": "09f83ae1199f785fd9edff31dca6d2dd9cf69652d39c858a5414f84269d10775",
+      "opened": true,
+      "method": "PDF 头/尾结构校验",
+      "detail": {
+        "bytes": 47029,
+        "header": "%PDF-1.4"
+      }
+    },
+    {
+      "path": "04_exports/对比图_NDVI_2025-01_2025-03.png",
+      "bytes": 267390,
+      "sha256": "4c49bea46a57b668fc33a29e44db816f7d27c6a76bdc2b7aac0c7643d0cafd12",
+      "opened": true,
+      "method": "PIL.Image.verify+open",
+      "detail": {
+        "size": [
+          4960,
+          3507
+        ],
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "04_exports/归档包_2025-03.zip",
+      "bytes": 432803,
+      "sha256": "b59d11ba519c851c85bafd74e0dea68bf73ed3be9dfe36e8a15a3b69013304c3",
+      "opened": true,
+      "method": "zipfile.testzip+manifest 解析",
+      "detail": {
+        "entries": 7,
+        "bad_member": null,
+        "has_manifest": true,
+        "sample": [
+          "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_165241_3b65.docx",
+          "10监测报告/复验样包矿 · 2025-03 监测报告（confirmed v1）_r_20261215_165241_3b65.pdf",
+          "08专题地图/复验样包 NDVI 单期图_2025-03.png",
+          "08专题地图/复验样包 NDVI 对比图_2025-01_2025-03.png",
+          "05监测分区统计/zone_stats_2025-03.csv",
+          "07变化图斑/patches_2025-03.csv"
+        ]
+      }
+    },
+    {
+      "path": "04_exports/监测报告_2025-03_确认版.docx",
+      "bytes": 3517,
+      "sha256": "c1e0d34be1872166f3213eec14c8475ad8bd792b2a6ccf0aa0e32d61740fa108",
+      "opened": true,
+      "method": "OOXML zip+document.xml 解析",
+      "detail": {
+        "paragraphs": 36,
+        "tables": 0,
+        "text_head": "复验样包矿 · 2025-03 监测报告（confirmed v1）\n项目：复验样包矿    期次：2025-03    批次号：\n项目概况\n自动运行 run_20261215_165241_3964 生成待复核版（期次 2025-03）\n数据清单\n• period=2025-03；scene_id=SAMPLE_P3；run_id=run_20261215_165241_3964\n• perio"
+      }
+    },
+    {
+      "path": "04_exports/监测报告_2025-03_确认版.pdf",
+      "bytes": 109025,
+      "sha256": "e53a72114c3a43da7665cfbd0d4d9f79aa84e07960a49f9742174a045d968207",
+      "opened": true,
+      "method": "PDF 头/尾结构校验",
+      "detail": {
+        "bytes": 109025,
+        "header": "%PDF-1.4"
+      }
+    }
+  ]
+}

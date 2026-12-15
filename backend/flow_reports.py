@@ -319,3 +319,18 @@ def latest_confirmed(project_id: str, period: str) -> dict | None:
         return None
     rows.sort(key=lambda r: int(r.get("version") or 0))
     return rows[-1]
+
+
+def attach_artifacts(report_id: str, files: dict) -> dict:
+    """把由报告版本导出的实际文件（docx/pdf/png/zip）登记到报告记录。"""
+    with _LOCK:
+        store = _load_unlocked()
+        rec = store["reports"].get(str(report_id))
+        if not rec:
+            raise ReportError(f"报告不存在：{report_id}")
+        arts = dict(rec.get("artifacts") or {})
+        arts.update({k: v for k, v in (files or {}).items() if v})
+        rec["artifacts"] = arts
+        rec["updated_at"] = _now()
+        _save_unlocked(store)
+    return _decorate(rec)

@@ -26,6 +26,8 @@ from . import config
 from .indices import registry
 
 TEMPLATES_PATH = os.path.join(config.DATA_DIR, "templates.json")
+# 内置模板不可改写 spec；干湿边等运行基准单独存放，按模板+版本冻结复用
+TVDI_BASELINES_PATH = os.path.join(config.DATA_DIR, "template_baselines.json")
 _LOCK = threading.RLock()
 
 _ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,47}$")
@@ -935,6 +937,134 @@ def freeze_template(tid: str, version: int | None = None, note: str = "") -> dic
             rec["updated_at"] = ver["frozen_at"]
             _save_unlocked(store)
         return _version_view(rec, ver)
+
+
+def _load_tvdi_baselines() -> dict:
+    if not os.path.exists(TVDI_BASELINES_PATH):
+        return {}
+    try:
+        with open(TVDI_BASELINES_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_tvdi_baselines(data: dict) -> None:
+    os.makedirs(os.path.dirname(TVDI_BASELINES_PATH) or ".", exist_ok=True)
+    tmp = TVDI_BASELINES_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, TVDI_BASELINES_PATH)
+
+
+def _valid_edge_fixed(edge: dict) -> dict:
+    if not isinstance(edge, dict):
+        raise TemplateError("干湿边基准必须是 {dry:[截距,斜率], wet:[截距,斜率], ndvi:[lo,hi]}")
+    try:
+        dry = [float(v) for v in edge["dry"]]
+        wet = [float(v) for v in edge["wet"]]
+        ndvi = [float(v) for v in edge["ndvi"]]
+        if len(dry) != 2 or len(wet) != 2 or len(ndvi) != 2:
+            raise ValueError("长度必须为 2")
+    except Exception as e:
+        raise TemplateError(f"干湿边基准格式不正确：{e}")
+    if not (ndvi[1] > ndvi[0]):
+        raise TemplateError("干湿边基准 ndvi 上界必须大于下界")
+    if all(math.isfinite(v) for v in dry + wet + ndvi) is False:
+        raise TemplateError("干湿边基准含非有限数值")
+    if (dry[0] + dry[1] * ndvi[1]) <= (wet[0] + wet[1] * ndvi[1]):
+        raise TemplateError("干湿边基准在 NDVI 上界处干边必须高于湿边")
+    return {"dry": dry, "wet": wet, "ndvi": ndvi}
+
+
+def fit_tvdi_baseline(scene_id: str, *, bbox=None, clip=None, params=None,
+                      gopts=None) -> dict:
+    """选择基准景拟合并返回 TVDI 固定干湿边系数（不写盘、不改模板）。"""
+    from .indices import pipeline, registry
+    from .indices.tvdi import run_tvdi
+    scene = config.get_scene(scene_id)
+    if not scene:
+        raise TemplateError(f"基准景不存在：{scene_id}")
+    gol = registry.clean_global(gopts or {})
+    p = registry.clean_params("TVDI", dict(params or {}, edge_mode="per_scene"))
+    p["edge_mode"] = "per_scene"
+    try:
+        ctx = pipeline._prepare(scene, tuple(bbox) if bbox else None, gol,
+                                {"TVDI": p}, clip)
+        res = run_tvdi(ctx, save=False)
+        ex = (res or {}).get("extra") or {}
+        edge = {"dry": list(ex.get("dry_edge_coeff") or []),
+                "wet": list(ex.get("wet_edge_coeff") or []),
+                "ndvi": list(ex.get("ndvi_range") or [])}
+        edge = _valid_edge_fixed(edge)
+    except TemplateError:
+        raise
+    except Exception as e:
+        raise TemplateError(f"基准景干湿边拟合失败：{type(e).__name__}: {e}")
+    return {
+        "scene_id": scene_id,
+        "scene_date": scene.get("date") or "",
+        "edge_fixed": edge,
+        "fit_r2": ex.get("fit_r2"),
+        "edge_pct": ex.get("edge_pct"),
+        "dry_edge": ex.get("dry_edge"),
+        "wet_edge": ex.get("wet_edge"),
+        "note": ex.get("note") or "",
+    }
+
+
+def set_tvdi_baseline(tid: str, version: int | None = None, *,
+                      scene_id: str | None = None, edge_fixed: dict | None = None,
+                      bbox=None, clip=None, params=None, note: str = "") -> dict:
+    """拟合/写入模板版本的 TVDI 干湿边基准并冻结参数，供跨期复用。"""
+    tpl = get_template(tid, version)
+    ver = int(tpl.get("version") or 1)
+    if edge_fixed is None:
+        if not scene_id:
+            raise TemplateError("需提供基准景 scene_id 或 edge_fixed 系数")
+        fitted = fit_tvdi_baseline(scene_id, bbox=bbox, clip=clip, params=params)
+        edge = fitted["edge_fixed"]
+        rec = {
+            "template_id": tid, "version": ver,
+            "scene_id": scene_id, "scene_date": fitted.get("scene_date"),
+            "edge_fixed": edge, "fit_r2": fitted.get("fit_r2"),
+            "edge_pct": fitted.get("edge_pct"),
+            "dry_edge": fitted.get("dry_edge"), "wet_edge": fitted.get("wet_edge"),
+            "fitted_at": _now(), "note": note or "选择基准景拟合干湿边并冻结",
+        }
+    else:
+        rec = {
+            "template_id": tid, "version": ver, "scene_id": scene_id,
+            "edge_fixed": _valid_edge_fixed(edge_fixed),
+            "fitted_at": _now(), "note": note or "手动写入干湿边基准并冻结",
+        }
+    with _LOCK:
+        data = _load_tvdi_baselines()
+        data[f"{tid}@{ver}"] = rec
+        _save_tvdi_baselines(data)
+    return rec
+
+
+def get_tvdi_baseline(tid: str, version: int | None = None) -> dict | None:
+    """取模板版本的 TVDI 干湿边基准（无则返回 None）。"""
+    try:
+        tpl = get_template(tid, version)
+    except TemplateError:
+        return None
+    ver = int(tpl.get("version") or 1)
+    with _LOCK:
+        data = _load_tvdi_baselines()
+    rec = data.get(f"{tid}@{ver}")
+    if rec and rec.get("edge_fixed"):
+        return copy.deepcopy(rec["edge_fixed"])
+    base = tpl.get("baseline") or {}
+    if isinstance(base, dict):
+        if base.get("edge_fixed"):
+            return copy.deepcopy(base["edge_fixed"])
+        if base.get("tvdi_edge_fixed"):
+            return copy.deepcopy(base["tvdi_edge_fixed"])
+    return None
 
 
 def render_template(tid: str, version: int | None = None, *,

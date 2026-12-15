@@ -248,65 +248,34 @@ def _project_clip(project_id: str) -> tuple[dict | None, int | None]:
 def _run_project_flow(item: dict) -> str:
     """M09-02：按项目 + 模板快照串联全链路（检索->优选->下载->质量->指数->统计->图斑->报告）。
 
-    自动与手动共用同一模板快照（render_template）、同一边界版本与参数：
-    带孔范围按原几何传入 clip，参数与阈值按模板快照构造，不再空传。
+    自动与手动共用 flow_config 统一解析器：同一套边界选择（按期次生效版本）、
+    模板快照、期间窗口、公式变体与参数，不再各写一套。
     """
     project_id = item.get("project_id")
     tpl_ref = item.get("template") or {}
     if not project_id or not isinstance(tpl_ref, dict) or not tpl_ref.get("id"):
         return "项目级调度缺少 project_id 或 template"
-    from . import templates as tpl_mod
     from . import flow
-    source = item.get("source") or "sentinel"
-    sensor = "sentinel" if source == "sentinel" else "landsat"
-    try:
-        tpl = tpl_mod.render_template(tpl_ref["id"], tpl_ref.get("version"),
-                                      sensor=sensor)
-    except Exception as e:
-        return f"模板快照渲染失败：{e}"
-    spec = tpl["spec"]
-    deps = tpl["dependencies"]
-    entries, params = [], {}
-    for r in deps.get("indices") or []:
-        if r.get("status") in ("ok", "degraded"):
-            e = r["entry"]
-            if e not in entries:
-                entries.append(e)
-            p = dict((spec.get("index_params") or {}).get(r["index"], {}))
-            if r.get("formula"):
-                p["formula"] = r["formula"]
-            params[e] = p
-    if not entries:
-        return "模板在该传感器下没有可用指数"
-    clip, bver = _project_clip(project_id)
-    bbox = (clip or {}).get("bbox") or item.get("bbox")
-    if not bbox:
-        return "项目缺少边界（bbox），无法检索"
-    th = spec.get("thresholds") or {}
-    tcfg = spec.get("time") or {}
+    from . import flow_config
     cyc = item.get("cycle") or "monthly"
+    cyc_key = cyc if cyc not in ("interval", "") else "monthly"
     period = item.get("last_period") or cycle_mod.period_key(
-        time.time(), cyc if cyc not in ("interval", "") else "monthly",
-        item.get("tz"))
-    cfg = {
-        "bbox": bbox, "clip": clip,
-        "days": int(item.get("days") or tcfg.get("window_days") or 30),
-        "source": source, "limit": int(item.get("limit") or 10),
-        "max_cloud": float(item.get("max_cloud")
-                           if item.get("max_cloud") is not None
-                           else th.get("cloud_max", 20)),
-        "min_coverage": float(th.get("min_coverage", 80)),
-        "indices": entries, "params": params,
-        "gopts": spec.get("preprocessing") or {},
-        "format": get_default_format(source),
-    }
-    template_snap = {"id": tpl["template_id"], "version": tpl["template_version"],
-                     "spec_hash": tpl["spec_hash"],
-                     "name": tpl.get("template_name")}
+        time.time(), cyc_key, item.get("tz"))
     try:
-        run = flow.create_run(project_id, period, template=template_snap,
-                              cycle=cyc, boundary_version=bver, params=params,
-                              config=cfg, policy=item.get("flow_policy") or {},
+        resolved = flow_config.build_project_run_config(
+            project_id, period, tpl_ref, cycle=cyc_key,
+            source=item.get("source"), item=item)
+    except flow_config.FlowConfigError as e:
+        return "；".join(e.problems) or str(e)
+    except Exception as e:
+        logger.exception("项目级流程配置解析失败")
+        return f"项目级流程配置失败：{type(e).__name__}: {e}"
+    cfg = resolved["config"]
+    try:
+        run = flow.create_run(project_id, period, template=resolved["template"],
+                              cycle=cyc, boundary_version=cfg.get("boundary_version"),
+                              params=resolved["params"], config=cfg,
+                              policy=item.get("flow_policy") or {},
                               trigger="schedule")
         out = flow.run_flow(run["run_id"])
     except Exception as e:
@@ -334,8 +303,17 @@ def delete_schedule(sid: str) -> bool:
 
 
 def _search(item: dict) -> list:
-    end = datetime.now().strftime("%Y-%m-%d")
-    start = (datetime.now() - timedelta(days=item["days"])).strftime("%Y-%m-%d")
+    """按显式起止日期（项目期次窗口）或相对天数检索影像。
+
+    item.start / item.end 给定时直接使用（由 flow_config.period_window 生成，
+    不受运行当天日期影响）；未给定则保持旧的「今天往前 days 天」口径。
+    """
+    if item.get("start") and item.get("end"):
+        start = str(item["start"])[:10]
+        end = str(item["end"])[:10]
+    else:
+        end = datetime.now().strftime("%Y-%m-%d")
+        start = (datetime.now() - timedelta(days=item["days"])).strftime("%Y-%m-%d")
     bbox = item["bbox"]
     if item["source"] == "sentinel":
         return sentinel.search(bbox, start, end, item["max_cloud"], item["limit"])

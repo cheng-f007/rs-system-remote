@@ -328,107 +328,648 @@ def _adapter_budget(ctx: dict) -> dict:
     return {"ok": True, "reason": ""}
 
 
+def _period_window(run: dict, cfg: dict) -> dict:
+    """取运行配置的期次窗口；缺失时按运行期次/周期/时区即时解析。"""
+    win = cfg.get("period_window")
+    if isinstance(win, dict) and win.get("start") and win.get("end"):
+        return dict(win)
+    from . import flow_config
+    return flow_config.period_window(
+        run.get("period"), cfg.get("cycle") or run.get("cycle") or "monthly",
+        cfg.get("timezone") or "Asia/Shanghai")
+
+
+def _shift_day(day_s: str, delta: int) -> str:
+    from datetime import date, timedelta
+    return (date.fromisoformat(str(day_s)[:10]) + timedelta(days=delta)).isoformat()
+
+
 def _adapter_search(ctx: dict) -> dict:
-    """默认检索：复用 scheduler._search；0 候选时按 policy 扩展一次时间窗。"""
+    """默认检索：按项目期次窗口（而非今天回溯）调用 scheduler._search。
+
+    - 期次窗口来自 flow_config.period_window（手动与调度同一口径）；
+    - 0 候选时按 policy.max_expand_days 向外扩展（有上限），记录实际偏移天数；
+    - 覆盖度按项目边界实时计算，保留未知（None），不填 0。
+    """
     run = ctx["run"]
     cfg = run.get("config") or {}
     pol = run.get("policy") or {}
     if not cfg.get("bbox"):
         return {"skip": False, "error": "配置缺少 bbox，无法检索"}
     from . import scheduler as sched
-    days = float(cfg.get("days") or 30)
-    base_item = {
-        "source": cfg.get("source") or "sentinel",
-        "bbox": cfg["bbox"], "days": int(days),
-        "max_cloud": float(cfg.get("max_cloud", 20)),
-        "min_coverage": float(cfg.get("min_coverage", 100)),
-        "limit": int(cfg.get("limit", 10)),
-    }
-    items = sched._search(base_item)
+    from . import coverage as cov_mod
+    win = _period_window(run, cfg)
+    base_start, base_end = win["start"], win["end"]
+    max_expand = max(0, int(pol.get("max_expand_days") or 0))
+
+    def _search_window(s, e):
+        item = {
+            "source": cfg.get("source") or "sentinel",
+            "bbox": cfg["bbox"], "days": int(cfg.get("days") or 30),
+            "max_cloud": float(cfg.get("max_cloud", 20)),
+            "min_coverage": float(cfg.get("min_coverage", 100)),
+            "limit": int(cfg.get("limit", 10)),
+            "start": s, "end": e,
+        }
+        return sched._search(item)
+
+    offset = 0
+    items = _search_window(base_start, base_end)
     expanded = False
-    expand = int(pol.get("max_expand_days") or 0)
-    if not items and expand > 0:
-        base_item["days"] = int(days) + expand
-        items = sched._search(base_item)
+    cur_start, cur_end = base_start, base_end
+    if not items and max_expand > 0:
+        offset = max_expand
+        cur_start = _shift_day(base_start, -offset)
+        cur_end = _shift_day(base_end, offset)
+        items = _search_window(cur_start, cur_end)
         expanded = True
+    window = {
+        "period": win.get("period") or run.get("period"),
+        "start": cur_start, "end": cur_end,
+        "base_start": base_start, "base_end": base_end,
+        "expanded": expanded, "offset_days": offset,
+        "max_expand_days": max_expand,
+    }
     if not items:
         return {"missing": True,
-                "reason": f"近 {base_item['days']} 天窗口无满足云量/覆盖度阈值的影像",
-                "searched": 0, "window": {"days": base_item["days"], "expanded": expanded}}
-    return {"candidates": items, "expanded": expanded,
-            "window": {"days": base_item["days"]}}
+                "reason": (f"期次 {win.get('period') or run.get('period')} 窗口 "
+                           f"{cur_start}~{cur_end} 内无满足云量/覆盖度阈值的影像"
+                           + (f"（已扩窗 ±{offset} 天，上限 {max_expand} 天）"
+                              if expanded else "")),
+                "searched": 0, "window": window}
+    out = []
+    for it in items:
+        row = dict(it)
+        row.setdefault("product_id", row.get("id") or row.get("product_id"))
+        row["coverage"] = cov_mod.coverage_pct(
+            row.get("bounds"), cfg["bbox"], row.get("footprint"))
+        out.append(row)
+    return {"candidates": out, "expanded": expanded, "window": window,
+            "searched": len(items)}
+
+
+def _candidate_quality(cand: dict, clip_geojson, cfg: dict) -> dict:
+    """候选的矿内质量：优先用真实质量波段按矿界统计；否则元数据预估（标注未知）。"""
+    from . import selection as sel
+    q = cand.get("quality")
+    if isinstance(q, dict) and q:
+        return dict(q)
+    kind = None
+    path = None
+    for k, kd in (("scl_path", "scl"), ("qa_path", "qa"),
+                  ("quality_path", "scl"), ("quality_raster", "scl")):
+        if cand.get(k):
+            path, kind = cand.get(k), kd
+            break
+    if not path:
+        try:
+            from .config import load_scenes
+            key = cand.get("product_id") or cand.get("id") or cand.get("name")
+            for sc in load_scenes():
+                if (sc.get("scene_id") == key or sc.get("product_id") == key
+                        or (cand.get("name") and sc.get("name") == cand.get("name"))):
+                    bands = sc.get("bands") or {}
+                    for b, kd in (("scl", "scl"), ("qa", "qa")):
+                        if bands.get(b):
+                            path, kind = bands[b], kd
+                            break
+                    if path:
+                        break
+        except Exception:
+            path = None
+    if path and clip_geojson:
+        res = sel.mine_boundary_quality(path, clip_geojson, kind=kind or "scl")
+        if res.get("verified"):
+            return res
+    return sel.quality_from_metadata(cand)
 
 
 def _adapter_select(ctx: dict) -> dict:
+    """默认优选：按项目期间校验成像日期 + 矿内质量排序。
+
+    - 期外影像拒绝并记录理由；扩窗命中的影像标注 expanded 并保留；
+    - 矿内质量已核实候选优先，质量未知候选单列（不排到已核实之前）；
+    - 硬条件（缺波段/覆盖不足/云量超限）拒绝并逐条记录原因；
+    - 无已核实候选时，允许元数据预估候选作为暂定（标注 unverified），
+      交由质量复核/候选替换步骤验证，绝不声称已核实。
+    """
     out = ctx["outputs"].get("search") or {}
     cands = list(out.get("candidates") or [])
     if not cands:
         return {"missing": True, "reason": "无候选影像可优选"}
-    cands.sort(key=lambda c: c.get("date") or "", reverse=True)
-    return {"product": cands[0], "alternatives": cands[1:3],
-            "rejected": []}
+    run = ctx["run"]
+    cfg = run.get("config") or {}
+    from . import selection as sel
+    scfg = sel.load_scoring_config()
+    win = out.get("window") or _period_window(run, cfg)
+    w_start, w_end = win.get("start"), win.get("end")
+    p_start = win.get("base_start") or w_start
+    p_end = win.get("base_end") or w_end
+    clip = cfg.get("clip") or {}
+    clip_gj = clip.get("geojson")
+    max_cloud = float(cfg.get("max_cloud", 20))
+    min_cov = float(cfg.get("min_coverage", 80))
+    from .downloader import jobs
+    need_assets = jobs.required_bands(
+        cfg.get("indices") or [], with_quality=False, quality_kind="scl")
+
+    rejected = []
+    eligible = []
+    for c in cands:
+        row = dict(c)
+        row.setdefault("product_id", row.get("id") or row.get("product_id")
+                       or row.get("name"))
+        reasons = []
+        d_s = str(row.get("date") or "")[:10]
+        dd = None
+        if d_s:
+            try:
+                from datetime import date as _date
+                dd = _date.fromisoformat(d_s)
+            except Exception:
+                reasons.append(f"成像日期格式无法解析：{row.get('date')}")
+        else:
+            reasons.append("候选缺少成像日期，无法核对项目期间")
+        if dd is not None and w_start and w_end:
+            w1 = date_from = None
+            try:
+                from datetime import date as _date
+                w1, w2 = _date.fromisoformat(w_start), _date.fromisoformat(w_end)
+                p1, p2 = (_date.fromisoformat(p_start), _date.fromisoformat(p_end)) \
+                    if (p_start and p_end) else (w1, w2)
+            except Exception:
+                w1 = w2 = p1 = p2 = None
+            if w1 and (dd < w1 or dd > w2):
+                reasons.append(f"成像日期 {d_s} 不在检索窗口 {w_start}~{w_end}")
+            elif dd < p1 or dd > p2:
+                row["period_expanded"] = True
+                row["period_note"] = (f"成像日期 {d_s} 在期次窗口 {p_start}~{p_end} 之外，"
+                                      f"属扩窗（偏移 {win.get('offset_days', 0)} 天）命中")
+        cloud = row.get("cloud")
+        if cloud is not None and float(cloud) > max_cloud:
+            reasons.append(f"整景云量 {cloud}% 超过阈值 {max_cloud}%")
+        if row.get("coverage") is None:
+            from . import coverage as cov_mod
+            row["coverage"] = cov_mod.coverage_pct(
+                row.get("bounds"), cfg.get("bbox"), row.get("footprint"))
+        if not row.get("confirmed_assets"):
+            assets = row.get("assets")
+            if assets is None and isinstance(row.get("bands"), (list, tuple)):
+                assets = row["bands"]
+            if assets is None and isinstance(row.get("bands"), dict):
+                assets = list(row["bands"].keys())
+            if assets is None:
+                assets = list(need_assets)
+            row["confirmed_assets"] = list(assets)
+        row.setdefault("quality", _candidate_quality(row, clip_gj, cfg))
+        if reasons:
+            rejected.append({"product_id": row.get("product_id"),
+                             "name": row.get("name"), "date": row.get("date"),
+                             "reasons": reasons})
+            continue
+        eligible.append(row)
+
+    # 目标日期：显式配置 > 期次窗口中点
+    target = cfg.get("target_date")
+    if not target and p_start and p_end:
+        try:
+            from datetime import date as _date
+            d1, d2 = _date.fromisoformat(p_start), _date.fromisoformat(p_end)
+            target = (d1 + (d2 - d1) / 2).isoformat()
+        except Exception:
+            target = p_end
+    sctx = {"config": scfg, "topic": (cfg.get("topic") or "ndvi"),
+            "target_date": target, "min_coverage": min_cov,
+            "strict_quality": False}
+    # 硬条件排除（缺波段/覆盖不足等）在 rank 后按 reject_reasons 分开
+    scored = sel.rank_candidates(eligible, config=scfg, ctx=sctx)
+    verified_ok, unknown_ok = [], []
+    for r in scored:
+        if r["reject_reasons"]:
+            rejected.append({"product_id": r.get("product_id"),
+                             "name": r.get("name"), "date": r.get("date"),
+                             "reasons": list(r["reject_reasons"])})
+        elif r.get("quality_verified"):
+            verified_ok.append(r)
+        else:
+            unknown_ok.append(r)
+
+    def _brief(r):
+        p = next((c for c in eligible
+                  if (c.get("product_id") or c.get("id")) == r.get("product_id")), {})
+        item = dict(p)
+        item.update({
+            "product_id": r.get("product_id"), "name": r.get("name"),
+            "date": r.get("date"), "score": r.get("total"),
+            "quality_verified": r.get("quality_verified"),
+            "quality_source": ((p.get("quality") or {}).get("source")),
+            "reject_reasons": r.get("reject_reasons"),
+            "time_deviation": r.get("time_deviation"),
+        })
+        return item
+
+    ranked_verified = [_brief(r) for r in verified_ok]
+    ranked_unknown = [_brief(r) for r in unknown_ok]
+    if verified_ok:
+        product = _brief(verified_ok[0])
+        alternatives = ranked_verified[1:3] + ranked_unknown[:2]
+        basis = "已验证矿内质量排序"
+    elif unknown_ok:
+        product = _brief(unknown_ok[0])
+        product["provisional"] = True
+        product["quality_note"] = "矿内质量未核实（仅元数据预估），需质量复核或候选替换验证"
+        alternatives = ranked_unknown[1:3]
+        basis = "无已核实候选，按元数据预估计暂选（未知质量单列）"
+    else:
+        detail = "；".join(
+            f"{x.get('product_id')}: {'；'.join(x.get('reasons') or [])}"
+            for x in rejected[:3])
+        return {"missing": True, "searched": len(cands),
+                "reason": "无满足条件的候选影像" + (f"（{detail}）" if detail else ""),
+                "rejected": rejected, "window": win,
+                "ranked_verified": ranked_verified,
+                "ranked_unknown": ranked_unknown}
+    return {
+        "product": product,
+        "alternatives": alternatives,
+        "ranked": ranked_verified,
+        "ranked_verified": ranked_verified,
+        "unknown_quality": ranked_unknown,
+        "rejected": rejected,
+        "target_date": target,
+        "window": win,
+        "basis": basis,
+    }
+
+
+def _find_scene(sid=None, product_id=None, name=None):
+    from .config import load_scenes
+    for s in load_scenes():
+        if sid and (s.get("scene_id") == sid or s.get("name") == sid):
+            return s
+        if product_id and (s.get("product_id") == product_id
+                           or s.get("scene_id") == product_id):
+            return s
+        if name and (s.get("name") == name or s.get("scene_id") == name):
+            return s
+    return None
+
+
+def _download_root() -> str:
+    try:
+        return config.get_download_root()
+    except Exception:
+        return os.path.join(config.DATA_DIR, "downloads")
+
+
+def _dir_snapshot(root: str) -> dict:
+    snap = {}
+    if not root or not os.path.isdir(root):
+        return snap
+    for dp, _dn, fs in os.walk(root):
+        for fn in fs:
+            p = os.path.join(dp, fn)
+            try:
+                snap[p] = os.path.getsize(p)
+            except OSError:
+                pass
+    return snap
+
+
+def _sync_scene_assets(scene: dict, product: dict, source: str, version: str,
+                       bounds) -> int:
+    """把场景已存在的波段文件写入资产缓存索引（含校验值），供差量补齐判定。"""
+    from .downloader import jobs
+    try:
+        from .downloader.checksum import hash_file
+    except Exception:
+        hash_file = None
+    bands = scene.get("bands") or {}
+    pid = (product.get("product_id") or product.get("id")
+           or scene.get("product_id") or scene.get("scene_id"))
+    res_map = jobs.RESOLUTION_M.get(source, {})
+    n = 0
+    for band, path in bands.items():
+        if not path or not os.path.isfile(path):
+            continue
+        try:
+            res = res_map.get(band, 30)
+            key = jobs.asset_key(source, pid, version, band, res, bounds)
+            rec = {"key": key, "source": source, "product": pid,
+                   "version": version, "band": band, "resolution": res,
+                   "extent": bounds, "path": path,
+                   "bytes": os.path.getsize(path),
+                   "scene_id": scene.get("scene_id")}
+            if hash_file:
+                try:
+                    rec["checksum"] = hash_file(path, "md5")
+                    rec["checksum_algo"] = "md5"
+                except Exception:
+                    pass
+            jobs.cache_put(rec)
+            n += 1
+        except Exception:
+            continue
+    return n
+
+
+def _verified_cache() -> dict:
+    """读取缓存并对每个条目做文件/校验值核验；损坏或缺失标记 stale 需补齐。"""
+    from .downloader import jobs
+    out = {}
+    for k, rec in (jobs.cache_all() or {}).items():
+        r = dict(rec)
+        try:
+            v = jobs.cache_verify(k)
+        except Exception as e:
+            v = {"ok": False, "reason": str(e)}
+        if not v.get("ok"):
+            r["stale"] = True
+            r["stale_reason"] = v.get("reason")
+        out[k] = r
+    return out
+
+
+def _ensure_product_assets(ctx: dict, product: dict, cfg: dict) -> dict:
+    """单一产品的资产计划 → 缓存核验 → 差量补齐 → 下载（记录新增文件/字节/请求）。"""
+    from .downloader import jobs
+    run = ctx["run"]
+    indices = list(cfg.get("indices") or [])
+    source = (cfg.get("source") or product.get("source") or "sentinel").lower()
+    fmt = cfg.get("format") or "bands"
+    version = "L2A" if source == "sentinel" else "L2"
+    quality_kind = "scl" if source == "sentinel" else "qa"
+    pid = product.get("product_id") or product.get("id") or product.get("name")
+    pname = product.get("name")
+    bounds = product.get("bounds") or cfg.get("bbox")
+    prod = dict(product)
+    prod.setdefault("product_id", pid)
+    prod.setdefault("source", source)
+    prod["bounds"] = bounds
+    need_re = bool(cfg.get("need_red_edge")) or jobs.needs_red_edge(indices)
+    metrics = {"requests": 0, "added_files": 0, "added_bytes": 0,
+               "added_paths": [], "cached": False, "need_red_edge": need_re}
+
+    scene = _find_scene(product_id=pid, name=pname)
+    if scene:
+        _sync_scene_assets(scene, prod, source, version, bounds)
+    plan = jobs.build_asset_plan(
+        indices, prod, cached=_verified_cache(), version=version,
+        quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt)
+    need_bands = jobs.required_bands(indices, with_quality=True,
+                                     quality_kind=quality_kind)
+    if need_re and "re" not in need_bands:
+        need_bands.append("re")
+    scene_missing = []
+    if scene:
+        bands = scene.get("bands") or {}
+        scene_missing = [b for b in need_bands
+                         if not bands.get(b) or not os.path.isfile(bands[b])]
+    else:
+        scene_missing = list(need_bands)
+
+    if scene and not scene_missing and not plan.get("need_download"):
+        metrics["cached"] = True
+        return {"ok": True, "scene_id": scene.get("scene_id"),
+                "scene": scene, "plan": plan, "downloads": metrics,
+                "skipped_reason": "资产已缓存且校验通过（无新增下载）"}
+
+    root = _download_root()
+    before = _dir_snapshot(root)
+    args = {"fmt": fmt, "dest_root": root}
+    if source == "landsat":
+        args["product_name"] = pname
+    if need_re:
+        args["need_red_edge"] = True
+    job = jobs.DownloadJob(source, args, str(pid))
+    need_bytes = int(plan.get("estimated_bytes") or 0) if plan.get("need_download") else 0
+    job.run(retry=2, space_required=need_bytes)
+    metrics["requests"] = max(1, len([h for h in job.history
+                                      if h.get("action") in ("success",)
+                                      or str(h.get("action", "")).startswith("fail_attempt")]))
+    if job.state != "done":
+        return {"ok": False, "error": job.error or f"下载失败（{job.state}）",
+                "plan": plan, "downloads": metrics,
+                "product_id": pid}
+    after = _dir_snapshot(root)
+    changed = []
+    for p, sz in after.items():
+        if before.get(p) != sz:
+            changed.append(p)
+    metrics["added_files"] = len(changed)
+    metrics["added_bytes"] = sum(max(0, after[p] - int(before.get(p) or 0))
+                                 for p in changed)
+    metrics["added_paths"] = changed[:200]
+    res = job.result if isinstance(job.result, dict) else {}
+    scene = _find_scene(sid=res.get("scene_id"), product_id=pid, name=pname or res.get("name"))
+    if not scene:
+        return {"ok": False, "error": "下载完成但未找到已登记场景",
+                "plan": plan, "downloads": metrics, "product_id": pid}
+    _sync_scene_assets(scene, prod, source, version, bounds)
+    plan_after = jobs.build_asset_plan(
+        indices, prod, cached=_verified_cache(), version=version,
+        quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt)
+    return {"ok": True, "scene_id": scene.get("scene_id"), "scene": scene,
+            "plan": plan_after, "downloads": metrics}
+
+
+def _mosaic_products(ctx: dict, tiles: list, cfg: dict) -> dict:
+    """多景统一网格拼接：逐景取资产 → coverage.mosaic_scenes → 登记合成场景。"""
+    import numpy as np
+    import rasterio
+    from rasterio.transform import Affine
+    from . import coverage as cov_mod
+    run = ctx["run"]
+    downloaded, reports, total = [], [], {"requests": 0, "added_files": 0,
+                                          "added_bytes": 0, "added_paths": []}
+    for t in tiles:
+        if not isinstance(t, dict):
+            continue
+        r = _ensure_product_assets(ctx, t, cfg)
+        if not r.get("ok"):
+            reports.append({"product_id": t.get("id") or t.get("product_id"),
+                            "error": r.get("error")})
+            continue
+        sc = r.get("scene") or {}
+        d = r.get("downloads") or {}
+        for k in ("requests", "added_files", "added_bytes"):
+            total[k] += int(d.get(k) or 0)
+        total["added_paths"].extend(d.get("added_paths") or [])
+        downloaded.append({"product_id": t.get("id") or t.get("product_id"),
+                           "date": sc.get("date") or t.get("date"),
+                           "scene": sc, "quality": t.get("score", 0)})
+    if len(downloaded) < 2:
+        return {"ok": False, "error": "拼接需要至少 2 景可用影像",
+                "tiles_report": reports, "downloads": total}
+    first_scene = downloaded[0]["scene"]
+    bands = {}
+    for b in (first_scene.get("bands") or {}):
+        tile_list = []
+        for d in downloaded:
+            p = (d["scene"].get("bands") or {}).get(b)
+            if p and os.path.isfile(p):
+                tile_list.append({"product_id": d["product_id"], "date": d["date"],
+                                  "path": p, "quality": d["quality"]})
+        if len(tile_list) >= 1:
+            bands[b] = tile_list
+    any_band = next(iter(bands.values()))
+    with rasterio.open(any_band[0]["path"]) as ds:
+        grid = {"transform": ds.transform, "width": ds.width, "height": ds.height,
+                "crs": ds.crs, "nodata": -9999}
+    out_dir = os.path.join(_download_root(), "mosaic",
+                           f"MOSAIC_{run['run_id']}_{os.urandom(2).hex()}")
+    os.makedirs(out_dir, exist_ok=True)
+    out_bands, mosaic_reports = {}, []
+    for b, tile_list in bands.items():
+        res = cov_mod.mosaic_scenes(
+            tile_list, grid,
+            allow_cross_date=bool(cfg.get("allow_cross_date")),
+            overlap_policy=cfg.get("overlap_policy", "best_quality"))
+        arr = res.get("out_array")
+        if arr is None:
+            return {"ok": False, "error": (res.get("report") or {}).get("reason")
+                    or "拼接被拒绝", "mosaic_report": res.get("report"),
+                    "downloads": total}
+        out_path = os.path.join(out_dir, f"{b}.tif")
+        with rasterio.open(out_path, "w", driver="GTiff", width=grid["width"],
+                           height=grid["height"], count=1, dtype="float32",
+                           crs=grid["crs"], transform=grid["transform"],
+                           nodata=-9999) as dst:
+            dst.write(arr.astype("float32"), 1)
+        out_bands[b] = out_path
+        mosaic_reports.append({"band": b, "report": res.get("report")})
+    sid = f"MOSAIC_{run['run_id']}"
+    scene = {
+        "scene_id": sid, "name": sid,
+        "source": cfg.get("source") or first_scene.get("source") or "sentinel",
+        "date": max(str(d.get("date") or "") for d in downloaded),
+        "cloud": None, "root": out_dir, "bands": out_bands,
+        "has_thermal": "st" in out_bands, "mosaic": True,
+        "mosaic_members": [d["product_id"] for d in downloaded],
+    }
+    from .config import update_scenes
+    update_scenes(lambda rows: [s for s in rows if s.get("scene_id") != sid] + [scene])
+    return {"ok": True, "scene_id": sid, "scene": scene,
+            "mosaic": mosaic_reports, "downloads": total,
+            "members": scene["mosaic_members"], "plan": {"mosaic": True}}
 
 
 def _adapter_download(ctx: dict) -> dict:
-    """默认下载：已缓存/已注册产品直接跳过重复下载；否则真实执行 DownloadJob。"""
+    """默认下载：资产计划 → 缓存核验 → 差量补齐 → 实际下载；失败按备选替补。
+
+    - 已缓存且资产校验通过：不发起新请求（requests/added_files/added_bytes 均为 0）；
+    - 缺波段/损坏/需红边：真实执行 DownloadJob，记录本次新增文件/字节/请求；
+    - 主候选失败或质量不合格时按 select 的候选顺序替补（jobs.choose_fallback 语义）；
+    - 配置/候选声明多景拼接时走 coverage.mosaic_scenes 拼接并登记合成场景。
+    """
     run = ctx["run"]
     cfg = run.get("config") or {}
     sel = ctx["outputs"].get("select") or {}
     product = sel.get("product") or {}
     if not product:
         return {"missing": True, "reason": "优选阶段无可用产品"}
-    pid = product.get("id") or product.get("product_id")
-    pname = product.get("name")
-    from .config import load_scenes
-    for s in load_scenes():
-        if (s.get("scene_id") == pid or s.get("product_id") == pid
-                or (pname and s.get("name") == pname)):
-            return {"cached": True, "scene_id": s.get("scene_id"),
-                    "note": "产品已在场景库（已缓存），跳过重复下载"}
+    tiles = sel.get("tiles") or product.get("tiles") or cfg.get("mosaic_tiles")
+    if tiles and (sel.get("mosaic") or cfg.get("mosaic") or product.get("tiles")):
+        out = _mosaic_products(ctx, list(tiles), cfg)
+        if out.get("ok"):
+            out["cached"] = not bool((out.get("downloads") or {}).get("added_files"))
+            return out
+        return {"error": out.get("error") or "拼接失败", "mosaic_report": out}
+
+    cands = [product] + [x for x in (sel.get("alternatives") or [])
+                         if x and x is not product]
+    rejected = {}
+    tried = []
+    for cand in cands:
+        pid = cand.get("product_id") or cand.get("id") or cand.get("name")
+        out = _ensure_product_assets(ctx, cand, cfg)
+        tried.append({"product_id": pid, "ok": bool(out.get("ok")),
+                      "error": out.get("error")})
+        if out.get("ok"):
+            downloads = out.get("downloads") or {}
+            res = {
+                "scene_id": out.get("scene_id"),
+                "cached": bool(downloads.get("cached")),
+                "plan": out.get("plan") or {},
+                "downloads": downloads,
+                "fallback_used": len(tried) > 1,
+                "replacements": tried[:-1],
+                "skipped_reason": out.get("skipped_reason") or "",
+                "product_id": pid,
+            }
+            return res
+        rejected[pid] = out.get("error") or "下载失败"
+    # 全部候选失败：按 choose_fallback 给出明确处置（达上限记缺测不造值）
     from .downloader import jobs
-    from .config import get_default_format
-    source = cfg.get("source") or "sentinel"
-    fmt = cfg.get("format") or get_default_format(source)
-    args = {"fmt": fmt}
-    if source == "landsat":
-        args["product_name"] = pname
-    if cfg.get("need_red_edge"):
-        args["need_red_edge"] = True
-    job = jobs.DownloadJob(source, args, pid)
-    job.run()
-    if job.state != "done":
-        return {"error": job.error or f"下载失败（{job.state}）"}
-    res = job.result or {}
-    sid = res.get("scene_id") if isinstance(res, dict) else None
-    return {"scene_id": sid or pname, "cached": False}
+    dec = jobs.choose_fallback(cands, rejected)
+    if dec.get("action") == "fallback" and dec.get("candidate"):
+        # 理论上不会到这里（已在循环内尝试），保留结构一致性
+        return {"error": "备选调度异常：候选未执行", "fallback": dec}
+    return {"error": "全部候选下载失败：" + "；".join(
+        f"{k}: {v}" for k, v in list(rejected.items())[:3]),
+        "fallback": dec, "tried": tried}
 
 
 def _adapter_quality(ctx: dict) -> dict:
-    """默认质量复核：对场景库中场景的云量/覆盖度做阈值复核；无元数据时显式跳过。"""
+    """矿区质检：按项目边界统计矿区有效/云影比例（不只看整景云量）。
+
+    从场景的 SCL（哨兵）/QA（Landsat）质量波段按真实矿界统计；缺质量波段时
+    退回整景元数据预估并标注 verified=False，绝不把未知填成 0 云；无法判定则报错。
+    """
     run = ctx["run"]
     cfg = run.get("config") or {}
     dl = ctx["outputs"].get("download") or {}
     sid = dl.get("scene_id")
-    scene = None
-    from .config import load_scenes
-    for s in load_scenes():
-        if s.get("scene_id") == sid or s.get("name") == sid:
-            scene = s
-            break
+    scene = _find_scene(sid=sid) if sid else None
     if scene is None:
-        return {"skip": True, "reason": "场景库中无该场景元数据，质量复核无法执行"}
-    cloud = scene.get("cloud")
-    if cloud is None:
-        return {"skip": True, "reason": "场景无云量元数据，质量复核跳过"}
+        return {"error": f"质量复核无法执行：场景库中无该场景（{sid}）"}
+    from . import selection as sel
+    clip = cfg.get("clip") or {}
+    gj = clip.get("geojson") if isinstance(clip, dict) else clip
+    if not gj and cfg.get("bbox"):
+        x1, y1, x2, y2 = [float(v) for v in cfg["bbox"]]
+        gj = {"type": "Polygon", "coordinates": [[
+            [x1, y1], [x2, y1], [x2, y2], [x1, y2], [x1, y1]]]}
+    bands = scene.get("bands") or {}
+    q = None
+    kind = None
+    path = None
+    if bands.get("scl") and os.path.isfile(bands["scl"]):
+        path, kind = bands["scl"], "scl"
+    elif bands.get("qa") and os.path.isfile(bands["qa"]):
+        path, kind = bands["qa"], "qa"
+    if path and gj:
+        q = sel.mine_boundary_quality(path, gj, kind=kind)
+    if not (isinstance(q, dict) and q.get("verified")):
+        q = sel.quality_from_metadata(scene)
     max_cloud = float(cfg.get("max_cloud", 20))
-    ok = float(cloud) <= max_cloud
+    min_eff = float(cfg.get("min_effective_pct", max(0.0, 100.0 - max_cloud)))
+    if q.get("verified"):
+        ok = (float(q.get("cloud_shadow_union_pct") or 0) <= max_cloud
+              and float(q.get("effective_pct") or 0) >= min_eff)
+        basis = f"矿区实测（{kind}）"
+    else:
+        cloud = q.get("cloud_pct")
+        if cloud is None:
+            return {"error": "矿区质量复核无法判定：场景缺质量波段（SCL/QA）与元数据云量",
+                    "quality": q}
+        ok = float(cloud) <= max_cloud
+        basis = "整景元数据预估（矿内质量未实测）"
     if not ok:
-        return {"error": f"质量复核未通过：云量 {cloud}% 超过阈值 {max_cloud}%"}
-    return {"passed": True, "cloud": cloud, "max_cloud": max_cloud}
+        return {"error": (f"矿区质量复核未通过（{basis}）：矿界内云影 "
+                          f"{q.get('cloud_shadow_union_pct')}%（阈值 {max_cloud}%），"
+                          f"有效率 {q.get('effective_pct')}%（阈值 {min_eff}%）"),
+                "quality": q}
+    return {"passed": True, "verified": bool(q.get("verified")),
+            "basis": basis, "quality": q,
+            "thresholds": {"max_cloud": max_cloud, "min_effective_pct": min_eff}}
 
 
 def _adapter_process(ctx: dict) -> dict:
-    """默认计算：复用 run_indices，带模板参数快照与裁剪上下文（不空传）。"""
+    """默认计算：复用 run_indices（独立运行目录 + 校验发布 + 模板参数快照）。
+
+    逐指数子项状态保留；任一必选指数失败时整步失败（不得报全部成功）。
+    """
     run = ctx["run"]
     cfg = run.get("config") or {}
     dl = ctx["outputs"].get("download") or {}
@@ -440,47 +981,424 @@ def _adapter_process(ctx: dict) -> dict:
         tpl = run.get("template") or {}
         indices = list(tpl.get("indices") or [])
     if not indices:
-        return {"skip": True, "reason": "未配置待计算指数"}
+        return {"skip": True, "reason": "未配置待计算指数", "continue": False}
     from .indices.pipeline import run_indices
     params = run.get("params") or cfg.get("params") or {}
     res = run_indices([sid], indices, cfg.get("bbox"), cfg.get("gopts"),
-                      params, cfg.get("clip"), False, None)
+                      params, cfg.get("clip"), False, None,
+                      project_id=run.get("project_id"),
+                      run_id=run.get("run_id"))
     out = []
     for r in res or []:
         if isinstance(r, dict):
-            out.append({k: r.get(k) for k in
-                        ("index", "scene_id", "tif", "out_dir", "preview",
-                         "class_preview", "error") if k in r})
+            keys = ("index", "scene_id", "tif", "out_dir", "preview",
+                    "class_preview", "error", "stats", "run_id",
+                    "version_dir", "manifest_digest", "params", "warnings",
+                    "quality")
+            out.append({k: r.get(k) for k in keys if k in r})
     ok = [r for r in out if not r.get("error")]
+    failed = [r for r in out if r.get("error")]
     if not out:
         return {"error": "计算无返回"}
-    if not ok:
-        return {"error": "; ".join(str(r.get("error")) for r in out[:3]),
-                "failed": len(out)}
-    return {"results": out, "ok": len(ok), "failed": len(out) - len(ok)}
+    if failed:
+        names = ", ".join(str(r.get("index") or r.get("scene_id")) for r in failed[:5])
+        return {"error": f"必选指数计算失败 {len(failed)} 项（{names}）："
+                         f"{failed[0].get('error')}",
+                "ok": len(ok), "failed": len(failed),
+                "failed_items": failed, "results": out,
+                "sub_status": [{"index": r.get("index"),
+                                "status": "failed" if r.get("error") else "success",
+                                "error": r.get("error") or ""} for r in out]}
+    return {"results": out, "ok": len(ok), "failed": 0,
+            "sub_status": [{"index": r.get("index"), "status": "success",
+                            "tif": r.get("tif"),
+                            "run_id": r.get("run_id"),
+                            "version_dir": r.get("version_dir")}
+                           for r in ok]}
+
+
+def _project_zone_rows(run: dict, cfg: dict):
+    """取项目分区（带完整几何）；项目未配置分区时用监测边界作为单区并记录来源。"""
+    from shapely.geometry import shape as _shape, box as _box
+    zones = []
+    try:
+        from . import projects as projects_mod
+        for z in projects_mod.list_zones(run["project_id"], active_only=True):
+            gj = z.get("geojson")
+            if not gj:
+                continue
+            zones.append({"zone_id": z.get("zone_id"),
+                          "zone_name": z.get("name"),
+                          "land_type": z.get("type"),
+                          "version": z.get("version"),
+                          "geometry": _shape(gj)})
+    except Exception:
+        zones = []
+    if zones:
+        return zones, "project_zones"
+    clip = cfg.get("clip") or {}
+    gj = clip.get("geojson") if isinstance(clip, dict) else None
+    if gj:
+        zones.append({"zone_id": "boundary",
+                      "zone_name": clip.get("name") or "监测范围",
+                      "land_type": "监测范围", "geometry": _shape(gj)})
+        return zones, "boundary"
+    bbox = cfg.get("bbox")
+    if bbox:
+        zones.append({"zone_id": "boundary", "zone_name": "监测范围",
+                      "land_type": "监测范围", "geometry": _box(*bbox)})
+        return zones, "bbox"
+    return [], "none"
+
+
+def _read_tif_result(tif: str):
+    import numpy as np
+    import rasterio
+    with rasterio.open(tif) as ds:
+        arr = ds.read(1).astype("float32")
+        if ds.nodata is not None:
+            arr[arr == ds.nodata] = np.nan
+        prof = {"transform": ds.transform, "height": ds.height,
+                "width": ds.width, "crs": ds.crs}
+    return arr, prof
+
+
+def _align_arrays(arr_a, prof_a, arr_b, prof_b):
+    """把 b 对齐到 a 网格并返回共同对齐后的 (a_crop, b_on_a, prof)。"""
+    from .indices import pipeline
+    if (arr_a.shape == arr_b.shape
+            and tuple(prof_a["transform"])[:6] == tuple(prof_b["transform"])[:6]
+            and prof_a.get("crs") == prof_b.get("crs")):
+        return arr_a, arr_b, dict(prof_a)
+    return pipeline._align_pair(arr_a, prof_a, arr_b, prof_b)
+
+
+def _previous_run_with_results(run: dict):
+    """找同项目、不同期次、同模板的上一期带计算成果的运行（用于图斑/复垦对比）。"""
+    rows = list_runs(project_id=run.get("project_id"))
+    tid = (run.get("template") or {}).get("id")
+    cands = []
+    for r in rows:
+        if r["run_id"] == run["run_id"] or r["period"] == run["period"]:
+            continue
+        if r.get("status") not in ("success", "partial"):
+            continue
+        rtid = (r.get("template") or {}).get("id")
+        if tid and rtid and tid != rtid:
+            continue
+        proc = None
+        for st in r.get("steps") or []:
+            if st.get("step") == "process" and st.get("status") == "success":
+                proc = st.get("outputs") or {}
+        results = [x for x in (proc or {}).get("results") or []
+                   if x.get("tif") and os.path.isfile(x.get("tif"))]
+        if results:
+            cands.append((r, results))
+    if not cands:
+        return None, None
+    cands.sort(key=lambda x: (int(x[0].get("seq") or 0), x[0].get("period") or ""))
+    return cands[-1]
+
+
+def _adapter_stats(ctx: dict) -> dict:
+    """分区统计：读取本次计算成果，按项目分区（或边界）统计并导出表格。"""
+    import numpy as np
+    run = ctx["run"]
+    cfg = run.get("config") or {}
+    proc = ctx["outputs"].get("process") or {}
+    results = [r for r in proc.get("results") or []
+               if r.get("tif") and os.path.isfile(r.get("tif"))]
+    if not results:
+        return {"error": "预处理与指数步骤无成果，分区统计无法执行"}
+    zones, zsrc = _project_zone_rows(run, cfg)
+    if not zones:
+        return {"error": "项目未配置分区且缺少边界，分区统计无法执行"}
+    from . import mining
+    from . import mine_stats as ms
+    arrays, meta, prof0 = {}, {}, None
+    prof_by_key = {}
+    for r in results:
+        idx = str(r.get("index"))
+        arr, prof = _read_tif_result(r["tif"])
+        key = (str(run["period"]), idx)
+        arrays[key] = arr
+        prof_by_key[key] = prof
+        if prof0 is None:
+            prof0 = prof
+        meta[key] = {"formula": r.get("params") or {},
+                     "scene_id": r.get("scene_id"),
+                     "run_id": run["run_id"], "tif": r.get("tif"),
+                     "quality": "ok"}
+    # 同一期多指数统一到首指数网格
+    from .indices.utils import align_to_grid
+    order = list(arrays)
+    first = order[0]
+    for k in order[1:]:
+        p = prof_by_key[k]
+        if arrays[k].shape != arrays[first].shape or p["transform"] != prof0["transform"]:
+            arrays[k] = align_to_grid(
+                arrays[k], p["transform"], prof0["transform"],
+                (int(prof0["height"]), int(prof0["width"])),
+                fill=np.nan, resampling="bilinear")
+    common = None
+    if len(arrays) > 1:
+        common = np.logical_and.reduce([np.isfinite(a) for a in arrays.values()])
+    try:
+        report = mining.v15_zone_statistics(
+            arrays, prof0, zones, unit="m2", project=run.get("project_id"),
+            batch=run["run_id"], stats_meta=meta, common_valid=common,
+            all_touched=False)
+    except Exception as e:
+        return {"error": f"分区统计失败：{type(e).__name__}: {e}"}
+    summary = ms.summarize_zones(report, mode="exclusive")
+    out_dir = os.path.join(config.get_results_root(), "mining", "flow",
+                           run["run_id"])
+    os.makedirs(out_dir, exist_ok=True)
+    files = {}
+    jp = os.path.join(out_dir, f"zone_stats_{run['period']}.json")
+    with open(jp, "w", encoding="utf-8") as f:
+        json.dump({"report": report, "summary": summary},
+                  f, ensure_ascii=False, indent=2, default=str)
+    files["json"] = jp
+    records = report.get("records") or []
+    if records:
+        cp = os.path.join(out_dir, f"zone_stats_{run['period']}.csv")
+        keys = list(records[0].keys())
+        with open(cp, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(keys)
+            for row in records:
+                w.writerow([row.get(k) for k in keys])
+        files["csv"] = cp
+    # 复垦评价：有上一期成果时按分区生成评价摘要（缺对照/序列如实标注不可计算）
+    reclam = []
+    try:
+        prev, prev_results = _previous_run_with_results(run)
+        if prev:
+            cur_map = {str(r.get("index")): r for r in results}
+            prev_map = {str(r.get("index")): r for r in prev_results}
+            if "FVC" in cur_map and "FVC" in prev_map:
+                need = [i for i in ("FVC", "BSI") if i in cur_map and i in prev_map]
+                cur_arrs, prev_arrs = {}, {}
+                ok_align = True
+                for i in need:
+                    ca, cp = _read_tif_result(cur_map[i]["tif"])
+                    pa, pp = _read_tif_result(prev_map[i]["tif"])
+                    ca2, pa2, p2 = _align_arrays(ca, cp, pa, pp)
+                    if cur_arrs and ca2.shape != next(iter(cur_arrs.values())).shape:
+                        ok_align = False
+                        break
+                    cur_arrs[i] = ca2
+                    prev_arrs[i] = pa2
+                    prof0 = p2
+                if ok_align and "FVC" in cur_arrs:
+                    for z in zones:
+                        parcel = {
+                            "parcel_id": z.get("zone_id"),
+                            "name": z.get("zone_name"),
+                            "before": {"date": prev.get("period"),
+                                       "arrays": dict(prev_arrs)},
+                            "current": {"date": run.get("period"),
+                                        "arrays": dict(cur_arrs)},
+                            "geometry": z.get("geometry"),
+                        }
+                        try:
+                            rep = mining.v15_reclamation(parcel, prof0)
+                            inds = rep.get("indicators") or {}
+                            reclam.append({
+                                "parcel_id": z.get("zone_id"),
+                                "name": z.get("zone_name"),
+                                "before_period": prev.get("period"),
+                                "current_period": run.get("period"),
+                                "indicators": {k: {"value": v.get("value"),
+                                                   "quality_label": v.get("quality_label"),
+                                                   "reason": v.get("reason"),
+                                                   "computed": v.get("computed")}
+                                               for k, v in inds.items()},
+                                "status": rep.get("status"),
+                            })
+                        except Exception as e:
+                            reclam.append({"parcel_id": z.get("zone_id"),
+                                           "error": str(e)})
+    except Exception as e:
+        reclam.append({"error": f"复垦评价摘要生成失败：{e}"})
+    from .config import load_scenes
+    out = {
+        "report": report, "summary": summary, "files": files,
+        "zones_source": zsrc,
+        "zones": [{"zone_id": z.get("zone_id"),
+                   "zone_name": z.get("zone_name")} for z in zones],
+        "zone_count": len(zones), "record_count": len(records),
+        "common_valid_pct": (round(float(common.mean()) * 100, 2)
+                             if common is not None else 100.0),
+        "reclamation": reclam,
+        "sub_status": [{"zone_id": r.get("zone_id"),
+                        "land_type": r.get("land_type"),
+                        "status": "empty" if r.get("empty_reason") else "ok",
+                        "effective_denominator": r.get("effective_denominator")}
+                       for r in records],
+    }
+    return out
+
+
+def _patches_jsonable(patches: list) -> list:
+    from shapely.geometry import mapping as _mapping
+    out = []
+    for p in patches or []:
+        item = dict(p)
+        g = item.pop("_geom", None)
+        if g is not None and item.get("geometry") is None:
+            try:
+                item["geometry"] = _mapping(g)
+            except Exception:
+                item["geometry"] = None
+        out.append(item)
+    return out
+
+
+def _adapter_patches(ctx: dict) -> dict:
+    """图斑提取：当前期 vs 上一期运行成果（共同网格/共同有效区），保存与导出。"""
+    import numpy as np
+    run = ctx["run"]
+    cfg = run.get("config") or {}
+    proc = ctx["outputs"].get("process") or {}
+    cur_results = [r for r in proc.get("results") or []
+                   if r.get("tif") and os.path.isfile(r.get("tif"))]
+    if not cur_results:
+        return {"error": "预处理与指数步骤无成果，图斑提取无法执行"}
+    prev, prev_results = _previous_run_with_results(run)
+    if not prev:
+        return {"skip": True, "continue": True,
+                "reason": "无上一期运行成果，图斑提取缺少对比基准（跳过不计成功）",
+                "count": 0, "patches": []}
+    cur_map = {str(r.get("index")): r for r in cur_results}
+    prev_map = {str(r.get("index")): r for r in prev_results}
+    common_idx = [i for i in cur_map if i in prev_map]
+    if not common_idx:
+        return {"skip": True, "continue": True,
+                "reason": "与上一期运行无共同指数，图斑提取跳过（不计成功）",
+                "count": 0, "patches": []}
+    before, after, prof0 = {}, {}, None
+    for idx in common_idx:
+        ca, cp = _read_tif_result(cur_map[idx]["tif"])
+        pa, pp = _read_tif_result(prev_map[idx]["tif"])
+        ca2, pa2, p2 = _align_arrays(ca, cp, pa, pp)
+        if prof0 is None:
+            prof0 = p2
+        elif ca2.shape != next(iter(after.values())).shape:
+            from .indices.utils import align_to_grid
+            ca2 = align_to_grid(ca2, p2["transform"], prof0["transform"],
+                                (int(prof0["height"]), int(prof0["width"])),
+                                fill=np.nan, resampling="bilinear")
+            pa2 = align_to_grid(pa2, p2["transform"], prof0["transform"],
+                                (int(prof0["height"]), int(prof0["width"])),
+                                fill=np.nan, resampling="bilinear")
+        after[idx] = ca2
+        before[idx] = pa2
+    zones, zsrc = _project_zone_rows(run, cfg)
+    from . import mining
+    from . import mine_patches
+    out_dir = os.path.join(config.get_results_root(), "mining", "flow",
+                           run["run_id"], "patches")
+    os.makedirs(out_dir, exist_ok=True)
+    try:
+        res = mining.v15_detect_changes(
+            before, after, prof0, zones=zones or None,
+            config=cfg.get("patch_config"), project=run.get("project_id"),
+            batch=run["run_id"], out_dir=out_dir)
+    except Exception as e:
+        return {"error": f"图斑提取失败：{type(e).__name__}: {e}"}
+    patches = res.get("patches") or []
+    try:
+        patches = mine_patches.merge_stored_reviews(patches)
+    except Exception:
+        pass
+    files = {}
+    if patches:
+        try:
+            paths = mine_patches.export_patches(
+                patches, prof0, out_dir,
+                basename=f"patches_{str(run.get('period')).replace('/', '_')}",
+                formats=("gpkg", "csv"))
+            files.update(paths or {})
+        except Exception:
+            try:
+                paths = mine_patches.export_patches(
+                    patches, prof0, out_dir,
+                    basename=f"patches_{str(run.get('period')).replace('/', '_')}",
+                    formats=("csv",))
+                files.update(paths or {})
+            except Exception as e:
+                files["export_error"] = str(e)
+    jp = os.path.join(out_dir, f"patches_{str(run.get('period')).replace('/', '_')}.json")
+    with open(jp, "w", encoding="utf-8") as f:
+        json.dump({"patches": _patches_jsonable(patches),
+                   "rule_summary": res.get("rule_summary"),
+                   "disclaimer": res.get("disclaimer")},
+                  f, ensure_ascii=False, indent=2, default=str)
+    files["json"] = jp
+    t = prof0.get("transform")
+    profile_out = {"height": prof0.get("height"), "width": prof0.get("width"),
+                   "crs": str(prof0.get("crs") or ""),
+                   "transform": [float(t.a), float(t.b), float(t.c),
+                                 float(t.d), float(t.e), float(t.f)]}
+    return {"patches": _patches_jsonable(patches), "count": len(patches),
+            "files": files, "profile": profile_out, "zones_source": zsrc,
+            "previous_run_id": prev["run_id"], "previous_period": prev["period"],
+            "rule_summary": res.get("rule_summary"),
+            "disclaimer": res.get("disclaimer"),
+            "sub_status": [{"rule": k,
+                            "count": int((v or {}).get("patches",
+                                                       (v or {}).get("count", 0)) or 0),
+                            "trial": (v or {}).get("trial"),
+                            "excluded_reasons": (v or {}).get("excluded_reasons")}
+                           for k, v in (res.get("rule_summary") or {}).items()]}
 
 
 def _adapter_report(ctx: dict) -> dict:
-    """默认生成待复核报告：汇总本次运行输出到 flow_reports.create_draft。"""
+    """默认生成待复核报告：汇总本次运行真实成果（路径/运行号/摘要/下载链接）。"""
     run = ctx["run"]
     from . import flow_reports
     proc = ctx["outputs"].get("process") or {}
+    stats_out = ctx["outputs"].get("stats") or {}
+    patches_out = ctx["outputs"].get("patches") or {}
     indices = {}
     for r in proc.get("results") or []:
-        if r.get("index"):
-            indices[r["index"]] = {"tif": r.get("tif"), "scene_id": r.get("scene_id")}
+        if not r.get("index"):
+            continue
+        idx = r["index"]
+        scene = r.get("scene_id")
+        indices[idx] = {
+            "tif": r.get("tif"), "scene_id": scene,
+            "run_id": r.get("run_id"), "version_dir": r.get("version_dir"),
+            "manifest_digest": r.get("manifest_digest"),
+            "stats": r.get("stats"),
+            "download_url": (f"/api/download-result/{scene}/{idx}" if scene else None),
+            "status": "failed" if r.get("error") else "success",
+        }
+    files = {}
+    files.update(stats_out.get("files") or {})
+    files.update(patches_out.get("files") or {})
     payload = {
         "indices": indices,
         "params": run.get("params") or {},
-        "patches": (ctx["outputs"].get("patches") or {}).get("patches") or [],
-        "areas": (ctx["outputs"].get("stats") or {}).get("areas") or {},
+        "patches": patches_out.get("patches") or [],
+        "areas": stats_out.get("summary") or {},
+        "zone_records": stats_out.get("report", {}).get("records") if isinstance(
+            stats_out.get("report"), dict) else [],
+        "reclamation": stats_out.get("reclamation") or [],
+        "files": files,
+        "period_window": (run.get("config") or {}).get("period_window"),
+        "template": run.get("template"),
+        "notes": f"自动运行 {run['run_id']} 生成待复核版（期次 {run['period']}）",
     }
     rep = flow_reports.create_draft(
         run["project_id"], run["period"], payload,
         run_id=run["run_id"], template=run.get("template"),
-        note=f"自动运行 {run['run_id']} 生成待复核版")
+        note=payload["notes"])
     return {"report_id": rep["report_id"], "version": rep["version"],
-            "status": rep["status"]}
+            "status": rep["status"], "files": files,
+            "artifacts": len(indices) + len(patches_out.get("patches") or [])}
 
 
 DEFAULT_ADAPTERS = {
@@ -490,6 +1408,8 @@ DEFAULT_ADAPTERS = {
     "download": _adapter_download,
     "quality": _adapter_quality,
     "process": _adapter_process,
+    "stats": _adapter_stats,
+    "patches": _adapter_patches,
     "report": _adapter_report,
 }
 
