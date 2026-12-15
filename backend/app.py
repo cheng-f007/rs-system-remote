@@ -39,6 +39,7 @@ from .indices.pipeline import (compute_array, diff_pair, preprocess_image_path,
 from .indices.utils import (DIVERGE_RAMP, colorize, downsample_rgb, pixel_area_km2,
                             result_url, results_base, save_png, save_result)
 from . import history as hist
+from . import migrate as migrate_mod
 from . import preflight
 from . import dashboard_stats
 from . import coverage as coverage_mod
@@ -4385,6 +4386,59 @@ def api_batch_export(batch_id: str, body: dict | None = None):
         return batch_mod.export_batch(batch_id, out_dir=out_dir)
     except batch_mod.BatchError as e:
         raise HTTPException(404, str(e))
+
+
+# ---------------- V2.0 升级/备份/迁移/回退（E2E-01） ----------------
+@app.get("/api/upgrade/status")
+def api_upgrade_status():
+    """当前数据版本、是否需迁移、已有备份数"""
+    st = migrate_mod.status()
+    bdir = os.path.join(migrate_mod.DATA_DIR, migrate_mod.BACKUP_DIRNAME)
+    st["backups"] = (sorted(f for f in os.listdir(bdir) if f.endswith(".zip"))
+                     if os.path.isdir(bdir) else [])
+    return st
+
+
+@app.post("/api/upgrade/backup")
+def api_upgrade_backup(body: dict | None = None):
+    body = body or {}
+    try:
+        out = migrate_mod.backup(note=str(body.get("note") or "手动备份"))
+    except Exception as e:
+        raise HTTPException(400, f"备份失败：{e}")
+    return {"ok": True, "backup": out["backup"], "files": out["files"],
+            "manifest": out["manifest"]}
+
+
+@app.post("/api/upgrade/migrate")
+def api_upgrade_migrate(body: dict | None = None):
+    body = body or {}
+    try:
+        return migrate_mod.migrate(backup_first=bool(body.get("backup_first", True)))
+    except migrate_mod.MigrateError as e:
+        raise HTTPException(400, str(e))
+
+
+class UpgradeRollbackIn(BaseModel):
+    backup: str | None = None      # 省略时用最近一次备份
+
+
+@app.post("/api/upgrade/rollback")
+def api_upgrade_rollback(q: UpgradeRollbackIn):
+    path = q.backup or migrate_mod.latest_backup()
+    if not path:
+        raise HTTPException(400, "没有可用备份，无法回退")
+    # 只允许回退 data/backups 目录内的备份包，防止任意路径读取
+    root = os.path.abspath(migrate_mod.DATA_DIR)
+    bdir = os.path.abspath(os.path.join(root, migrate_mod.BACKUP_DIRNAME))
+    ap = os.path.abspath(path) if os.path.isabs(path) else os.path.abspath(
+        os.path.join(bdir, path))
+    if os.path.commonpath([bdir, ap]) != bdir:
+        raise HTTPException(400, "备份路径必须位于 data/backups 目录内")
+    try:
+        return migrate_mod.rollback(ap)
+    except migrate_mod.MigrateError as e:
+        raise HTTPException(400, str(e))
 
 
 # ---------------- 静态资源（必须最后注册，避免拦截 API 路由） ----------------

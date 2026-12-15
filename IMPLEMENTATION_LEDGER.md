@@ -130,7 +130,7 @@
 
 | 编号 | 场景 | 状态 | 证据 |
 |---|---|---|---|
-| E2E-01～13 | 见任务书第 14 章，逐项登记通过/未通过/受阻/未执行/不适用 | ⬜ | 待补 |
+| E2E-01～13 | 见任务书第 14 章，逐项登记通过/未通过/受阻/未执行/不适用 | ✅（10 通过 / 2 部分通过 / 1 未执行） | `E2E-验收登记-20261215.md`：E2E-01 迁移回退（`tests/test_migrate_v20.py`）、E2E-03/04/05 补充用例（`tests/test_e2e_acceptance_v20.py`）、E2E-02 真实影像证据（`docs/e2e/E2E-02-real-data-20261215.json`）；部分通过=E2E-02 在线下载、E2E-11 人工打开；未执行=E2E-13 固定机性能签认 |
 
 ---
 
@@ -156,11 +156,15 @@
 | RS-05 跨期输入校验 | 新增 `_validate_periods`：去重→核实场景存在（`missing` 列表）→成像日期必填→按日期计有效时相（同日不同景=同一时相，`same_date` 策略）→不足 2 期拒绝；`PeriodCheckError` 统一 400 响应含 `code/missing/dates/scenes_by_date`；覆盖 diff、timeseries、mining/tailings-series、mining/dump-change、eco/growth、eco/transition、eco/urban、eco/water、eco/farmland、eco/fragmentation；前端 `crossPeriodError` 同口径预检 |
 | RS-09 近似裁剪三种面积 | `geom.polygon_area_km2`（与 `parse_aoi` 同算法）；`_rect_clip` 分别写 `area_original_km2`/`area_geometry_km2` 且主面积改用实际几何；`pipeline._annotate` 落 `area_rasterized_km2`+`approx` 到 stats.json；`_rerun_process` 新历史与响应透传 `approx` 与面积并生成区分说明；历史摘要/前端结果卡明确标注「矩形近似」 |
 | 本轮测试汇总（RS 整改） | 新增 `tests/test_rs_remediation_v20.py`（16）；全量 **827 passed / 3 skipped / 0 failed**（811 → 827，+16） |
+| 升级/备份/迁移/回退（E2E-01） | 新增 `backend/migrate.py`：zip 备份 + manifest（逐文件 sha256/字节）、幂等迁移（schema_version、旧历史缺精确范围只标 `scope_precision=insufficient`「历史信息不足」不伪造面积、项目时区/归档与调度周期默认值）、回退校验摘要并清除迁移元数据；CLI `python -m backend.migrate status|backup|migrate|rollback`；4 条 `/api/upgrade/*` 路由（回退路径限定 data/backups） |
+| 真实影像缺陷修复 | Landsat C2 L2（uint16 SR/ST）在 `max_px` 降采样时 `ma.filled(np.nan)` 抛 `TypeError: Cannot convert fill_value nan to dtype uint16` → 先转 float32 再填充（`indices/utils.py`）；真实 S2B/Landsat-9 抽检通过：`docs/e2e/E2E-02-real-data-20261215.json`；回归 `tests/test_band_read_uint16_v20.py` |
+| E2E 登记 | `E2E-验收登记-20261215.md`：E2E-01～13 逐项状态/实测/证据/缺口（10 通过、2 部分通过、1 未执行）；补充 `tests/test_e2e_acceptance_v20.py`（5：质量优选三景、按需补齐与缓存复用、模板×传感器无伪 LST、注册表入口与公式变体） |
+| 本轮测试汇总（E2E） | 新增 `tests/test_migrate_v20.py`(6)、`test_e2e_acceptance_v20.py`(5)、`test_band_read_uint16_v20.py`(2)；全量 **840 passed / 3 skipped / 0 failed**（827 → 840，+13） |
 
 ## 下一项编号
-**E2E-01～13 逐项登记**（任务书第 14 章 13 个端到端场景：按通过/未通过/受阻/未执行/不适用登记证据）。
+**前端集成收尾**（模板/批处理/周期调度/流程/报告两版/升级回退等 V2.0 新路由的前端入口；分区统计筛选与导出、图斑四态复核、复垦趋势图、看板字段消费的页面核对）。
 
-前置已完成：M01~M10、RS 全项整改、模板/批处理/周期调度/流程引擎/报告两版。
+前置已完成：后端全量 840 passed；遗留人工项：E2E-02 在线检索/下载、E2E-11 阅读器/GIS 打开、E2E-13 性能签认。
 
 ## 批次完成记录
 （每批次完成后在此追加：完成时间、实测统计、遗留问题、下一批次）

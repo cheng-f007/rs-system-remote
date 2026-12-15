@@ -103,6 +103,11 @@ def read_band_grid(path: str, bbox=None, raw: bool = False, max_px=None):
                 # 像元上做 nanmean）；masked+filled 再确保整块无效时为 NaN。
                 ma = src.read(1, window=win, out_shape=out_shape,
                               resampling=Resampling.average, masked=True)
+                # 先转 float32 再 fill：uint16/int16 的 masked 数组不能直接
+                # filled(np.nan)（TypeError: Cannot convert fill_value nan to
+                # dtype uint16），Landsat C2 L2 的 SR/ST 正是 uint16。
+                if ma.dtype.kind in ("u", "i"):
+                    ma = ma.astype(np.float32)
                 arr = ma.filled(np.nan).astype(np.float32)
             tr = otr
         else:

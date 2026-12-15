@@ -1,0 +1,66 @@
+[
+  {
+    "scene_id": "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE",
+    "source": "sentinel",
+    "date": "2021-08-26",
+    "index": "NDVI",
+    "shape": [
+      632,
+      632
+    ],
+    "crs": "EPSG:32649",
+    "valid": 399424,
+    "min": -0.1775,
+    "mean": 0.2224,
+    "max": 0.7396,
+    "elapsed_s": 0.32
+  },
+  {
+    "scene_id": "S2B_MSIL1C_20210826T032539_N0500_R018_T49SCC_20230121T003248.SAFE",
+    "source": "sentinel",
+    "date": "2021-08-26",
+    "index": "NDMI",
+    "shape": [
+      632,
+      632
+    ],
+    "crs": "EPSG:32649",
+    "valid": 399424,
+    "min": -0.2552,
+    "mean": 0.0009,
+    "max": 0.5427,
+    "elapsed_s": 0.29
+  },
+  {
+    "scene_id": "LC09_L1TP_127033_20260418_20260418_02_T1",
+    "source": "landsat",
+    "date": "2026-04-18",
+    "index": "NDVI",
+    "shape": [
+      637,
+      628
+    ],
+    "crs": "EPSG:32649",
+    "valid": 263985,
+    "min": -0.5425,
+    "mean": 0.2153,
+    "max": 0.7483,
+    "elapsed_s": 0.28
+  },
+  {
+    "scene_id": "LC09_L1TP_127033_20260418_20260418_02_T1",
+    "source": "landsat",
+    "date": "2026-04-18",
+    "index": "LST",
+    "shape": [
+      637,
+      628
+    ],
+    "crs": "EPSG:32649",
+    "valid": 259058,
+    "min": 7.8778,
+    "mean": 28.9342,
+    "max": 36.1644,
+    "elapsed_s": 0.04
+  }
+]
