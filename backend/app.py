@@ -2554,7 +2554,7 @@ def api_history_delete(entry_id: str):
 # ---------------- 定时任务 ----------------
 class ScheduleIn(BaseModel):
     name: str = Field("", max_length=120)
-    kind: Literal["optical", "lutan", "insar"] = "optical"
+    kind: Literal["optical", "lutan", "insar", "project"] = "optical"
     source: Literal["sentinel", "landsat"] = "sentinel"
     bbox: list[float] | None = Field(None, max_length=4)
     days: int = Field(30, ge=1, le=3650)
@@ -2567,12 +2567,36 @@ class ScheduleIn(BaseModel):
     watch_dir: str | None = None    # 陆探一号 / InSAR 监控目录
     master_id: str | None = None    # InSAR 固定主影像
     insar_opts: dict = Field(default_factory=dict)  # InSAR 处理参数
+    # M09-01 周期调度（cycle=interval 沿用 interval_hours）
+    cycle: str = Field("interval", max_length=16)
+    tz: str = Field("Asia/Shanghai", max_length=64)
+    cycle_time: str = Field("02:00", max_length=5)
+    cycle_day: int = Field(1, ge=1, le=31)
+    cycle_weekday: int = Field(0, ge=0, le=6)
+    cycle_month: int = Field(1, ge=1, le=12)
+    interval_days: int = Field(7, ge=1, le=366)
+    anchor: str | None = None
+    catchup: bool = True
+    max_catchup: int = Field(3, ge=0, le=100)
+    paused: bool = False
+    # M09-02 项目级模板快照全链路
+    project_id: str | None = None
+    template: dict | None = None
+    flow_policy: dict = Field(default_factory=dict)
     enabled: bool = True
 
     @field_validator("auto_indices", mode="before")
     @classmethod
     def _check_indices(cls, v):
         return _validate_index_list(v)
+
+    @field_validator("cycle")
+    @classmethod
+    def _check_cycle(cls, v):
+        if v not in ("interval", "daily", "3day", "weekly", "monthly",
+                     "quarterly", "yearly", "custom"):
+            raise ValueError(f"未知周期：{v}")
+        return v
 
 
 @app.get("/api/schedules")
@@ -2583,7 +2607,16 @@ def api_schedules():
 @app.post("/api/schedules")
 def api_add_schedule(s: ScheduleIn):
     d = s.model_dump()
-    if (d.get("kind") or "optical") == "optical":
+    if (d.get("kind") or "optical") == "project":
+        tpl = d.get("template") or {}
+        if not d.get("project_id") or not tpl.get("id"):
+            raise HTTPException(400, "项目级调度需提供 project_id 与 template.id")
+        try:
+            from . import templates as _tpl
+            _tpl.get_template(tpl["id"], tpl.get("version"))
+        except Exception as e:
+            raise HTTPException(400, f"模板不存在或不可用：{e}")
+    elif (d.get("kind") or "optical") == "optical":
         if not d.get("bbox") or len(d["bbox"]) != 4:
             raise HTTPException(400, "bbox 需为 [minLon, minLat, maxLon, maxLat]")
     return sched.add_schedule(d)
@@ -2614,6 +2647,176 @@ def api_delete_schedule(sid: str):
     if not sched.delete_schedule(sid):
         raise HTTPException(404, "任务不存在")
     return {"ok": True}
+
+
+@app.post("/api/schedules/preview")
+def api_schedule_preview(body: dict):
+    """按周期配置预览未来 n 次执行时间（不落盘）。"""
+    from . import cycle as _cycle
+    try:
+        n = max(1, min(int(body.get("n", 3)), 12))
+        return {"next": _cycle.preview_next(body, n=n)}
+    except Exception as e:
+        raise HTTPException(400, f"周期配置非法：{e}")
+
+
+@app.get("/api/schedules/{sid}/preview")
+def api_schedule_preview_one(sid: str, n: int = 3):
+    out = sched.preview_schedule(sid, n=n)
+    if out is None:
+        raise HTTPException(404, "任务不存在")
+    return out
+
+
+@app.post("/api/schedules/{sid}/trigger")
+def api_schedule_trigger(sid: str):
+    it = sched.trigger_schedule(sid)
+    if not it:
+        raise HTTPException(404, "任务不存在")
+    return {"ok": True, "schedule": it}
+
+
+@app.post("/api/schedules/{sid}/pause")
+def api_schedule_pause(sid: str):
+    it = sched.pause_schedule(sid)
+    if not it:
+        raise HTTPException(404, "任务不存在")
+    return it
+
+
+@app.post("/api/schedules/{sid}/resume")
+def api_schedule_resume(sid: str):
+    it = sched.resume_schedule(sid)
+    if not it:
+        raise HTTPException(404, "任务不存在")
+    return it
+
+
+# ---------------- M09-02/03/04 自动化运行记录 ----------------
+from . import flow as flow_mod                  # noqa: E402
+from . import flow_reports as flow_reports_mod  # noqa: E402
+
+
+@app.get("/api/flow/runs")
+def api_flow_runs(project_id: str | None = None, status: str | None = None,
+                  period: str | None = None):
+    items = flow_mod.list_runs(project_id=project_id, status=status, period=period)
+    return {"items": items, "count": len(items)}
+
+
+@app.post("/api/flow/runs")
+def api_flow_create(body: dict):
+    try:
+        run = flow_mod.create_run(
+            body.get("project_id"), body.get("period"), body.get("template"),
+            cycle=body.get("cycle", "monthly"),
+            boundary_version=body.get("boundary_version"),
+            params=body.get("params"), config=body.get("config"),
+            policy=body.get("policy"), trigger="manual",
+            force=bool(body.get("force")))
+        if body.get("run", True) and run.get("status") == "pending":
+            run = flow_mod.run_flow(run["run_id"])
+        return run
+    except flow_mod.FlowError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/flow/runs/{run_id}")
+def api_flow_get(run_id: str):
+    try:
+        return flow_mod.get_run_view(run_id)
+    except flow_mod.FlowError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/api/flow/runs/{run_id}/rows")
+def api_flow_rows(run_id: str):
+    try:
+        return {"run_id": run_id, "rows": flow_mod.run_rows(run_id)}
+    except flow_mod.FlowError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/flow/runs/{run_id}/resume")
+def api_flow_resume(run_id: str):
+    try:
+        return flow_mod.resume_run(run_id)
+    except flow_mod.FlowError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/flow/runs/{run_id}/retry")
+def api_flow_retry(run_id: str):
+    try:
+        return flow_mod.retry_run(run_id)
+    except flow_mod.FlowError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/flow/runs/{run_id}/cancel")
+def api_flow_cancel(run_id: str):
+    try:
+        return flow_mod.cancel_run(run_id)
+    except flow_mod.FlowError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/flow/export")
+def api_flow_export(body: dict | None = None):
+    body = body or {}
+    out_dir = body.get("out_dir") or os.path.join(get_results_root(), "flow_exports")
+    return flow_mod.export_runs(project_id=body.get("project_id"), out_dir=out_dir)
+
+
+@app.get("/api/flow/projects/{project_id}/status")
+def api_flow_project_status(project_id: str):
+    return flow_mod.project_flow_status(project_id)
+
+
+# ---------------- M09-05 报告两版（待复核 / 确认） ----------------
+@app.get("/api/reports")
+def api_reports_list(project_id: str | None = None, period: str | None = None,
+                     status: str | None = None):
+    items = flow_reports_mod.list_reports(project_id=project_id, period=period,
+                                          status=status)
+    return {"items": items, "count": len(items)}
+
+
+@app.post("/api/reports/drafts")
+def api_reports_create_draft(body: dict):
+    try:
+        return flow_reports_mod.create_draft(
+            body.get("project_id"), body.get("period"), body.get("payload") or {},
+            run_id=body.get("run_id"), template=body.get("template"),
+            note=body.get("note", ""))
+    except flow_reports_mod.ReportError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/reports/diff")
+def api_reports_diff(a: str, b: str):
+    try:
+        return flow_reports_mod.diff_reports(a, b)
+    except flow_reports_mod.ReportError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/api/reports/{report_id}")
+def api_report_get(report_id: str):
+    try:
+        return flow_reports_mod.get_report(report_id)
+    except flow_reports_mod.ReportError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/reports/{report_id}/confirm")
+def api_report_confirm(report_id: str, body: dict | None = None):
+    body = body or {}
+    try:
+        return flow_reports_mod.confirm(report_id, reviewer=body.get("reviewer", ""),
+                                        note=body.get("note", ""))
+    except flow_reports_mod.ReportError as e:
+        raise HTTPException(400, str(e))
 
 
 # ---------------- 任务 ----------------

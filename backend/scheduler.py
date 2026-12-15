@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 
 from . import history as hist
 from . import coverage as coverage_mod
+from . import cycle as cycle_mod
 from .config import DATA_DIR, get_default_format, get_results_root, load_scenes
 from .downloader import jobs, landsat, lutan as lutan_mod, sentinel
 from .indices.pipeline import run_indices
@@ -82,6 +83,22 @@ def add_schedule(s: dict) -> dict:
         "watch_dir": s.get("watch_dir") or None,   # 监控目录（新包自动导入）
         "master_id": s.get("master_id") or None,   # InSAR 固定主影像
         "insar_opts": s.get("insar_opts") or {},   # InSAR 处理参数
+        # M09-01 周期调度：cycle=interval 时沿用 interval_hours（旧行为）
+        "cycle": s.get("cycle") or "interval",
+        "tz": s.get("tz") or "Asia/Shanghai",
+        "cycle_time": s.get("cycle_time") or "02:00",
+        "cycle_day": int(s.get("cycle_day", 1)),
+        "cycle_weekday": int(s.get("cycle_weekday", 0)),
+        "cycle_month": int(s.get("cycle_month", 1)),
+        "interval_days": int(s.get("interval_days", 7)),
+        "anchor": s.get("anchor"),
+        "catchup": bool(s.get("catchup", True)),
+        "max_catchup": int(s.get("max_catchup", 3)),
+        "paused": bool(s.get("paused", False)),
+        # M09-02 项目级模板快照全链路
+        "project_id": s.get("project_id"),
+        "template": s.get("template"),
+        "flow_policy": s.get("flow_policy") or {},
         "enabled": bool(s.get("enabled", True)),
         "created": now,
         "last_run": None,
@@ -100,12 +117,24 @@ def update_schedule(sid: str, patch: dict) -> dict | None:
         items = load_schedules()
         for it in items:
             if it["id"] == sid:
+                cycle_keys = ("cycle", "tz", "cycle_time", "cycle_day",
+                              "cycle_weekday", "cycle_month", "interval_days",
+                              "anchor")
                 for k in ("name", "kind", "source", "bbox", "days", "max_cloud",
                           "min_coverage", "limit",
                           "interval_hours", "auto_download", "auto_indices", "enabled",
-                          "watch_dir", "master_id", "insar_opts"):
+                          "watch_dir", "master_id", "insar_opts",
+                          "cycle", "tz", "cycle_time", "cycle_day", "cycle_weekday",
+                          "cycle_month", "interval_days", "anchor",
+                          "catchup", "max_catchup", "paused",
+                          "project_id", "template", "flow_policy"):
                     if k in patch and patch[k] is not None:
                         it[k] = patch[k]
+                if patch.get("paused") is True:
+                    it["paused_at"] = time.time()
+                if any(k in patch for k in cycle_keys) and "enabled" not in patch:
+                    # 改了周期配置：按新周期重算下次执行时间
+                    it["next_run"] = compute_next_run(it, time.time())
                 if patch.get("enabled") is True:
                     # RS-08：重新启用后立即设为可执行并唤醒调度器。
                     # next_run=now 使其在下一次循环中立即到期；wake() 打断 sleep(60)，
@@ -139,6 +168,159 @@ def trigger_log() -> list[dict]:
 def wake() -> None:
     """唤醒调度循环立即检查到期任务（RS-08）。"""
     _wake_event.set()
+
+
+def compute_next_run(item: dict, after_ts: float | None = None) -> float:
+    """按周期配置计算下一次执行时间（cycle=interval 沿用 interval_hours 旧行为）。"""
+    cyc = str(item.get("cycle") or "interval").strip().lower()
+    base = after_ts if after_ts is not None else time.time()
+    if cyc in ("interval", ""):
+        return base + max(float(item.get("interval_hours") or 24), 1) * 3600
+    return cycle_mod.next_run_ts(item, base)
+
+
+def preview_schedule(sid: str, n: int = 3) -> dict | None:
+    """下次执行时间预览（M09-01）。"""
+    with _lock:
+        items = load_schedules()
+    it = next((x for x in items if x["id"] == sid), None)
+    if it is None:
+        return None
+    cyc = str(it.get("cycle") or "interval")
+    return {
+        "schedule_id": sid, "name": it.get("name"), "cycle": cyc,
+        "tz": it.get("tz") or cycle_mod.DEFAULT_TZ,
+        "enabled": bool(it.get("enabled")), "paused": bool(it.get("paused")),
+        "next_run_ts": it.get("next_run"),
+        "next": cycle_mod.preview_next(it, n=max(int(n or 3), 1)),
+    }
+
+
+def trigger_schedule(sid: str) -> dict | None:
+    """手动触发一次（即使暂停/停用也立即执行这一刻）。"""
+    with _lock:
+        items = load_schedules()
+        for it in items:
+            if it["id"] == sid:
+                now = time.time()
+                it["next_run"] = now
+                it["trigger_once"] = True
+                it["enable_requested_at"] = now
+                _record_trigger("manual", sid, it.get("name"), now)
+                save_schedules(items)
+                wake()
+                return it
+    return None
+
+
+def pause_schedule(sid: str) -> dict | None:
+    """暂停：停用并记暂停时间；恢复后立即到期（30 秒内启动）。"""
+    return update_schedule(sid, {"enabled": False, "paused": True})
+
+
+def resume_schedule(sid: str) -> dict | None:
+    """恢复：重新启用（走 RS-08 立即到期 + 唤醒路径）。"""
+    return update_schedule(sid, {"enabled": True, "paused": False})
+
+
+def _project_clip(project_id: str) -> tuple[dict | None, int | None]:
+    """取项目最新边界作为裁剪上下文（monitoring > mining_right > eco_restoration > buffer）。"""
+    try:
+        from . import projects as projects_mod
+        bnds = projects_mod.list_boundaries(project_id)
+    except Exception:
+        return None, None
+    if not bnds:
+        return None, None
+    order = {"monitoring": 0, "mining_right": 1, "eco_restoration": 2, "buffer": 3}
+    bnds.sort(key=lambda b: (order.get(b.get("kind"), 9),
+                             -int(b.get("version") or 1)))
+    b = bnds[0]
+    if not b.get("geojson"):
+        return None, b.get("version")
+    clip = {"name": b.get("name") or b.get("kind"), "bbox": b.get("bbox"),
+            "area_km2": b.get("area_km2"), "geojson": b.get("geojson"),
+            "all_touched": False, "boundary_id": b.get("boundary_id"),
+            "boundary_version": b.get("version")}
+    return clip, b.get("version")
+
+
+def _run_project_flow(item: dict) -> str:
+    """M09-02：按项目 + 模板快照串联全链路（检索->优选->下载->质量->指数->统计->图斑->报告）。
+
+    自动与手动共用同一模板快照（render_template）、同一边界版本与参数：
+    带孔范围按原几何传入 clip，参数与阈值按模板快照构造，不再空传。
+    """
+    project_id = item.get("project_id")
+    tpl_ref = item.get("template") or {}
+    if not project_id or not isinstance(tpl_ref, dict) or not tpl_ref.get("id"):
+        return "项目级调度缺少 project_id 或 template"
+    from . import templates as tpl_mod
+    from . import flow
+    source = item.get("source") or "sentinel"
+    sensor = "sentinel" if source == "sentinel" else "landsat"
+    try:
+        tpl = tpl_mod.render_template(tpl_ref["id"], tpl_ref.get("version"),
+                                      sensor=sensor)
+    except Exception as e:
+        return f"模板快照渲染失败：{e}"
+    spec = tpl["spec"]
+    deps = tpl["dependencies"]
+    entries, params = [], {}
+    for r in deps.get("indices") or []:
+        if r.get("status") in ("ok", "degraded"):
+            e = r["entry"]
+            if e not in entries:
+                entries.append(e)
+            p = dict((spec.get("index_params") or {}).get(r["index"], {}))
+            if r.get("formula"):
+                p["formula"] = r["formula"]
+            params[e] = p
+    if not entries:
+        return "模板在该传感器下没有可用指数"
+    clip, bver = _project_clip(project_id)
+    bbox = (clip or {}).get("bbox") or item.get("bbox")
+    if not bbox:
+        return "项目缺少边界（bbox），无法检索"
+    th = spec.get("thresholds") or {}
+    tcfg = spec.get("time") or {}
+    cyc = item.get("cycle") or "monthly"
+    period = item.get("last_period") or cycle_mod.period_key(
+        time.time(), cyc if cyc not in ("interval", "") else "monthly",
+        item.get("tz"))
+    cfg = {
+        "bbox": bbox, "clip": clip,
+        "days": int(item.get("days") or tcfg.get("window_days") or 30),
+        "source": source, "limit": int(item.get("limit") or 10),
+        "max_cloud": float(item.get("max_cloud")
+                           if item.get("max_cloud") is not None
+                           else th.get("cloud_max", 20)),
+        "min_coverage": float(th.get("min_coverage", 80)),
+        "indices": entries, "params": params,
+        "gopts": spec.get("preprocessing") or {},
+        "format": get_default_format(source),
+    }
+    template_snap = {"id": tpl["template_id"], "version": tpl["template_version"],
+                     "spec_hash": tpl["spec_hash"],
+                     "name": tpl.get("template_name")}
+    try:
+        run = flow.create_run(project_id, period, template=template_snap,
+                              cycle=cyc, boundary_version=bver, params=params,
+                              config=cfg, policy=item.get("flow_policy") or {},
+                              trigger="schedule")
+        out = flow.run_flow(run["run_id"])
+    except Exception as e:
+        logger.exception("项目级流程启动失败")
+        return f"项目级流程失败：{type(e).__name__}: {e}"
+    _record_trigger("flow", item.get("id"), f"{project_id}@{period}", time.time())
+    if out["status"] == "skipped_duplicate":
+        return (f"期次 {period} 已有成功运行（{out.get('duplicate_of')}），"
+                "同一执行标识不重复执行")
+    msg = (f"项目级流程 {out['run_id']}（{period}）：{out['status_label']}，"
+           f"步骤 {out['summary']['success']}/{out['summary']['total']} 成功")
+    if out.get("missing"):
+        msg += f"，缺测：{out['missing']['reason']}"
+    return msg
 
 
 def delete_schedule(sid: str) -> bool:
@@ -280,6 +462,10 @@ def _run_insar_watch(item: dict) -> str:
 def _run_schedule(item: dict) -> str:
     """执行一次定时任务，按 kind 分派。返回执行摘要"""
     kind = item.get("kind") or "optical"
+    if kind == "project":
+        return _run_project_flow(item)
+    if kind == "optical" and item.get("project_id") and item.get("template"):
+        return _run_project_flow(item)
     if kind == "lutan":
         return _run_lutan_watch(item)
     if kind == "insar":
@@ -413,13 +599,36 @@ def _run_due(item: dict) -> None:
     except Exception as e:
         logger.exception("定时任务 [%s] 执行失败", item.get("name"))
         summary = f"执行失败: {type(e).__name__}: {e}"
+    now = time.time()
+    scheduled_ts = item.get("next_run") or now
     with _lock:
         items = load_schedules()
         for it in items:
             if it["id"] == item["id"]:
                 it["last_run"] = datetime.now().strftime("%Y-%m-%d %H:%M")
                 it["last_result"] = summary[:300]
-                it["next_run"] = time.time() + max(it["interval_hours"], 1) * 3600
+                it["trigger_once"] = False
+                it["last_period"] = cycle_mod.period_key(
+                    scheduled_ts, it.get("cycle") or "monthly", it.get("tz"))
+                missed = []
+                if it.get("catchup", True):
+                    try:
+                        missed = cycle_mod.missed_runs(
+                            it, scheduled_ts, now,
+                            max_catchup=int(it.get("max_catchup") or 3))
+                    except Exception:
+                        missed = []
+                if str(it.get("cycle") or "interval") not in ("", "interval"):
+                    it["next_run"] = cycle_mod.next_run_ts(it, now)
+                else:
+                    it["next_run"] = now + max(float(it.get("interval_hours") or 24),
+                                               1.0) * 3600
+                if missed:
+                    it["missed_count"] = len(missed)
+                    it["missed_periods"] = [m["period"] for m in missed]
+                    note = (f"；补跑：漏跑 {len(missed)} 期（"
+                            f"{','.join(m['period'] for m in missed)}）")
+                    it["last_result"] = ((summary or "") + note)[:300]
         save_schedules(items)
 
 
@@ -428,7 +637,8 @@ def _loop():
         try:
             now = time.time()
             due = [i for i in load_schedules()
-                   if i.get("enabled") and (i.get("next_run") or 0) <= now]
+                   if (i.get("enabled") or i.get("trigger_once"))
+                   and (i.get("next_run") or 0) <= now]
             if due:
                 # 先把 next_run 推后，避免任务还在线程池排队时被下一轮重复投递
                 with _lock:

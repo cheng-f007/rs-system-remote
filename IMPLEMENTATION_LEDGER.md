@@ -66,7 +66,7 @@
 | M04-02 | 同批同入口不同公式独立文件/图例/汇总/缓存/历史 | ✅ | indices/new_indices.py、registry.py、pipeline.py 头部 | test_new_indices_v14.py（30 用例） |
 | M04-03 | 新增指标全面接入波段规划/预览/直方图/分级/统计/差值/时序/分区/报告/下载/重跑 | ✅ | indices/new_indices.py、registry.py、pipeline.py 头部 | test_new_indices_v14.py（30 用例） |
 | M04-04 | 九套内置模板 + 自定义模板复制/编辑/保存/删除、版本化 | ✅ | `backend/templates.py`（9 内置 + 自定义版本式存储 + 校验 + 依赖预览 + 基准拟合 + 冻结 + 渲染快照）+ `app.py` `/api/templates*`（14 路由） | `tests/test_templates_v14.py`（13）：九套齐全可提交、哨兵-2 无热红外→LST/TVDI/UTFVI 不适用且 RSEI 降级三分量、Landsat 无红边→NDRE 不适用、AWEI 双公式同批复现（AWEI/AWEI_NSH）、内置只读需复制、编辑追加 v2 旧版不变且可复算、删除后指定版本可取、check_selection 不得静默跳过必选项、基准拟合统计与权重归一化、冻结后新版不改旧冻结版、渲染 hash 稳定与 overrides 校验；`test_app_routes_v15.py::test_template_routes_end_to_end` |
-| M04-05 | 批处理按期间/场景/指数/公式记录状态，多项目排队与失败子项重试 | ⬜ | 待定 | 待补 |
+| M04-05 | 批处理按期间/场景/指数/公式记录状态，多项目排队与失败子项重试 | ✅ | `backend/batch.py` + `/api/batch*`（8 路由） | `tests/test_batch_v14.py`（10）：维度状态、partial_success 计数、异常隔离、运行中取消保留已完成项、重试只跑 failed、FIFO 串行、CSV BOM+JSON 导出；`test_app_routes_v15.py::test_batch_routes_end_to_end` |
 | M05-01 | 项目标准网格与统一对齐模块，错位/不同 CRS 配准或阻断 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
 | M05-02 | 连续/分类分别重采样，记录原始与输出分辨率方法 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
 | M05-03 | 跨传感器 PIF/直方图匹配、共同有效区、TOA/BOA 阻止差值 | ✅ | geom.py/normalize.py/rsei.py/quality.py | test_quality_v14.py（45 用例） |
@@ -115,11 +115,11 @@
 
 | 编号 | 任务摘要 | 状态 | 实现位置 | 测试/证据 |
 |---|---|---|---|---|
-| M09-01 | 项目级月/季/年/自定义周期，业务时区、月底闰年、暂停恢复补跑 | ⬜ | 待定 | 待补 |
-| M09-02 | 按项目快照串联全链路，修正只取最新景与参数为空 | ⬜ | 待定 | 待补 |
-| M09-03 | 每步输入输出/耗时/状态/失败原因/重试，断点恢复与幂等 | ⬜ | 待定 | 待补 |
-| M09-04 | 候选替换/时间扩展/缺测处置/并发内存磁盘预算 | ⬜ | 待定 | 待补 |
-| M09-05 | 待复核版与确认版报告，两版关联与变更日志，禁止覆盖确认成果 | ⬜ | 待定 | 待补 |
+| M09-01 | 项目级月/季/年/自定义周期，业务时区、月底闰年、暂停恢复补跑 | ✅ | `backend/cycle.py` + `scheduler.py` 周期字段/预览/触发/暂停恢复/补跑 | `tests/test_cycle_v20.py`（10）：十种周期、Asia/Shanghai 时区、闰年与月末夹取且设定日不降级、`period_key`、`missed_runs` 补跑截断 |
+| M09-02 | 按项目快照串联全链路，修正只取最新景与参数为空 | ✅ | `backend/flow.py`（执行标识 `ex_`+sha256[:24]、八步状态机、预算/并发闸门、`seq` 稳定排序）+ `scheduler._run_project_flow` | `tests/test_flow_v20.py`（14）、`tests/test_schedule_m09_v20.py`（8）：模板快照进入 cfg、带孔边界原样 clip 与 boundary_version、同快照重复跳过、无边界报原因 |
+| M09-03 | 每步输入输出/耗时/状态/失败原因/重试，断点恢复与幂等 | ✅ | `flow.resume_run`/`retry_run`/`cancel_run`、`_write_run` 取消合并、`_mark_downstream` | `tests/test_flow_v20.py`：断点恢复跳过已完成、失败重试、取消保留已完成、幂等跳过 |
+| M09-04 | 候选替换/时间扩展/缺测处置/并发内存磁盘预算 | ✅ | `flow._try_replace`/`_rebind_and_rerun`、`DEFAULT_POLICY`、`_adapter_budget`、搜索窗口 `max_expand_days` | `tests/test_flow_v20.py`：磁盘预算不足 paused、并发上限阻塞第二 run、候选替换受 `max_replace` 限制、缺测降级策略 |
+| M09-05 | 待复核版与确认版报告，两版关联与变更日志，禁止覆盖确认成果 | ✅ | `backend/flow_reports.py`（draft/confirmed、`parent_id`/`supersedes`/`superseded_by`、`diff_payload`）+ `/api/reports*`（5 路由） | `tests/test_flow_reports_v20.py`（5）：同期重跑独立版本不动确认版、`superseded_by` 链、diff 定位图斑/指数/参数/面积、确认版拒绝修改 |
 | RS-10 | 模型不可用原因细分（未安装/动态库/权重缺失/推理异常）与最小自检 | ✅ | `eco/ml.py`:_classify_lgb_error/diagnose_lightgbm；`buildings.py`:_classify_sam_exception/diagnose_sam | `tests/test_diagnostics_v20.py`（21 用例，四类原因 + 探测异常归类） |
 | RS-11 | 空间/随机验证分列，激活条件与真实版本号修正，版本唯一后缀 | ✅ | `eco/ml.py`:plan_validation/_new_version_id/VALIDATION_LABELS/ptr_active_matches | `tests/test_diagnostics_v20.py`（样本/类别不足降级、严格模式拒退化、版本唯一后缀、两次训练激活一致） |
 | RS-12 | 看板成功率分母与业务时区日统计准确 | ✅ | `dashboard_stats.py`:`business_day`/`compute_summary`/`dashboard_payload` | `tests/test_dashboard_stats_v20.py`（7 用例）；终态分母、取消/中断不计成功、UTC+8 边界 00:30/07:59/08:00 |
@@ -146,11 +146,20 @@
 | 测试 | 新增 `tests/test_app_routes_v15.py`（36 用例）+ `test_l1c_regression.py` 红边用例（+7）；全量 **749 passed / 3 skipped / 0 failed** |
 | M04-04 模板层 | `backend/templates.py`：9 内置模板只读、自定义模板版本追加（v1→v2，旧版永不变）、copy/update/delete(保留版本)/restore、`validate_template`、按传感器依赖预览（RSEI 三分量降级 / NDRE 无红边不适用）、`check_selection` 防静默跳过必选、`fit_baseline`（分位统计+权重归一）、`freeze_template`、`render_template` 快照（spec_hash 16 位）；14 条 `/api/templates*` 路由；测试 13+1 |
 | M04-05 批处理 | `backend/batch.py`：子项按 项目/期间/场景/指数/公式 记录状态；单 worker FIFO 串行队列（多项目排队）；`cancel_batch` 运行中取消保留已完成项；`retry_failed` 只重置 failed（成功项与产物不动）；`export_batch` CSV(BOM)+JSON；并发写入合并取消标志防止覆盖取消；8 条 `/api/batch*` 路由；测试 10+1 |
-| 本轮测试汇总 | 全量 **774 passed / 3 skipped / 0 failed**（749 → 774，+25） |
+| M09-01 周期调度 | `backend/cycle.py`：`cycle` 十种周期（interval/daily/3day/weekly/monthly/quarterly/yearly/custom）、业务时区 Asia/Shanghai（zoneinfo 失败回退固定偏移）、`next_run_ts`/`preview_next`、`period_key`、`missed_runs` 补跑（截断标 `truncated`）；月底/闰年夹取但设定日不降级；`scheduler` 增 `compute_next_run`/`preview_schedule`/`trigger_schedule`/`pause_schedule`/`resume_schedule`、`last_period`/`missed_count` 记录 |
+| M09-02 流程引擎 | `backend/flow.py`：执行标识 `ex_`+sha256[:24]（同执行标识已成功→`skipped_duplicate`，`force` 则新 run 并关联 `previous_run_id`）；八步状态机 search→select→download→quality→process→stats→patches→report；`seq` 单调序号保证列表倒序稳定；磁盘预算不足→paused、并发上限→queued；下载命中场景库→cached |
+| M09-03 断点恢复 | `flow.resume_run`/`retry_run`/`cancel_run`：已完成步骤跳过、失败步骤重跑、下游步骤标 `blocked_by`；取消写入合并避免覆盖 |
+| M09-04 候选替换与调度串联 | `_try_replace`+`_rebind_and_rerun`（候选替换上限 `max_replace`、降级策略 `on_missing`）；`scheduler._run_project_flow`：模板 `render_template` 快照（spec_hash、参数/阈值/公式）→ 项目边界（带孔原样 clip + `boundary_version`）→ `flow.create_run(trigger="schedule")` |
+| M09-05 报告两版 | `backend/flow_reports.py`：draft/confirmed 两版、`parent_id`/`supersedes`/`superseded_by`、`change_log`（含 `diff_payload` 定位指数/参数/图斑/面积）；已确认报告不可覆盖（`ReportError`）；5 条 `/api/reports*` 路由 |
+| 本轮测试汇总（M09） | 新增 `tests/test_cycle_v20.py`(10)、`test_flow_v20.py`(14)、`test_flow_reports_v20.py`(5)、`test_schedule_m09_v20.py`(8)；全量 **811 passed / 3 skipped / 0 failed**（774 → 811，+37） |
 
 ## 下一项编号
-**V2.0 / M09-01～05**（周期调度全链路：项目级周期与业务时区、模板快照串联、逐步状态与断点恢复、候选/预算策略、待复核版/确认版报告）—— 待启动。
-前置：`scheduler.py` 已有 RS-08 唤醒机制（Event + enable_requested_at）、`templates.render_template` 提供快照指纹可供执行标识去重、`batch.py` 提供逐项状态机可复用于调度步骤记录。
+**RS-02 / RS-05 / RS-09 三项整改**（任务书第 13 章「必须整改项」）
+- RS-02：`requirements.txt` 未声明 `pyproj`，`buildings.py` 顶层 `from pyproj import Geod, Transformer`；缺启动前 import 预检；缺基础版/含模型版两条安装测试。
+- RS-05：`api_diff` 仅拒 `scene_a == scene_b`，未做服务端场景存在性/去重/有效时相数校验与缺失列表；`/api/timeseries` 同类问题。
+- RS-09：`_rect_clip` 只用原多边形 `area_km2` 回填，未分别存「原范围面积/实际几何面积/栅格化面积」；近似标识未透传 stats.json 与导出。
+
+后续：E2E-01～13 逐项登记。
 
 ## 批次完成记录
 （每批次完成后在此追加：完成时间、实测统计、遗留问题、下一批次）
