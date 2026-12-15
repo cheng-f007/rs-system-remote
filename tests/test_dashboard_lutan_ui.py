@@ -9,16 +9,20 @@ APP = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend" / "style.css").read_text(encoding="utf-8")
 
 
-def test_nav_has_five_groups():
-    for g in ["概览", "数据获取", "分析处理", "专题应用", "系统管理"]:
+def test_nav_has_six_groups():
+    # V2.0 新增「项目管理」分组（项目与边界 / 智能选景）
+    for g in ["概览", "项目管理", "数据获取", "分析处理", "专题应用", "系统管理"]:
         assert f'data-sep="{g}"' in HTML, f"缺少分组 {g}"
-    assert HTML.count('class="rail-sep"') == 5
+    assert HTML.count('class="rail-sep"') == 6
 
 
-def test_nav_has_12_tabs_and_panels():
-    tabs = set(re.findall(r'data-tab="([a-z]+)"', HTML))
+def test_nav_has_20_tabs_and_panels():
+    tabs = set(re.findall(r'data-tab="([a-z0-9]+)"', HTML))
     expected = {"dashboard", "download", "lutan", "process", "series", "insar",
-                "buildings", "mining", "eco", "schedule", "history", "settings"}
+                "buildings", "mining", "eco", "schedule", "history", "settings",
+                # V2.0 工作台
+                "projects", "selection", "templates", "batch", "flow", "upgrade",
+                "miningv15"}
     assert tabs == expected, f"tab 不匹配: {tabs ^ expected}"
     for t in expected:
         assert f'id="tab-{t}"' in HTML, f"缺少 panel #{t}"

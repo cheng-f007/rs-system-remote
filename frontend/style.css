@@ -1521,3 +1521,23 @@ label.chk:has(> .doc-btn) { display: flex; align-items: center; flex-wrap: wrap;
 @media (max-width: 900px) {
   #tab-buildings .map-wrap { height: 52vh; }
 }
+
+/* ---------- V2.0 工作台（项目/选景/模板/批处理/流程/升级） ---------- */
+.v2-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.v2-kvs { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin: 8px 0; }
+.v2-kv { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.v2-kv b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+.v2-kv span { font-size: 14px; color: var(--text); word-break: break-all; }
+.v2-pre { max-height: 260px; overflow: auto; background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; }
+.v2-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--border); background: var(--panel2); }
+.v2-pill.ok, .v2-pill.confirmed, .v2-pill.success { color: #34d399; border-color: #34d39966; }
+.v2-pill.warn, .v2-pill.degraded, .v2-pill.partial_success, .v2-pill.running { color: #fbbf24; border-color: #fbbf2466; }
+.v2-pill.err, .v2-pill.failed, .v2-pill.blocked, .v2-pill.not_applicable, .v2-pill.cancelled { color: #f87171; border-color: #f8717166; }
+.v2-table-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+#tab-projects textarea, #tab-selection textarea, #tab-templates textarea, #tab-batch textarea, #tab-flow textarea {
+  width: 100%; box-sizing: border-box; font-family: Consolas, monospace; font-size: 12px;
+  background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+}
+#tab-selection > .results-block > textarea { margin: 6px 0; }

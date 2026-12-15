@@ -19,6 +19,16 @@
       <span>数据看板</span>
     </button>
 
+    <div class="rail-sep" data-sep="项目管理">项目管理</div>
+    <button class="tab" role="tab" aria-selected="false" data-tab="projects" title="项目与边界">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 6.5 10 3l7.5 3.5v7L10 17l-7.5-3.5z"/><path d="M2.5 6.5 10 10l7.5-3.5M10 10v7"/></svg>
+      <span>项目与边界</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="selection" title="智能选景">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 4h14l-5.5 7v5l-3-1.5V11z"/></svg>
+      <span>智能选景</span>
+    </button>
+
     <div class="rail-sep" data-sep="数据获取">数据获取</div>
     <button class="tab" role="tab" aria-selected="false" data-tab="download" title="检索下载">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5 17 17"/><path d="M9 6.5v5M6.8 9.2 9 11.4l2.2-2.2"/></svg>
@@ -57,6 +67,24 @@
       <span>建筑提取</span>
     </button>
 
+    <button class="tab" role="tab" aria-selected="false" data-tab="templates" title="监测模板">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>
+      <span>监测模板</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="batch" title="批处理">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="4" width="15" height="4" rx="1"/><rect x="2.5" y="11" width="15" height="4" rx="1"/><path d="M5.5 6h.01M5.5 13h.01"/></svg>
+      <span>批处理</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="flow" title="流程与报告">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="4" cy="5" r="1.6"/><circle cx="4" cy="15" r="1.6"/><circle cx="16" cy="10" r="1.6"/><path d="M5.6 5.6 14.4 9.2M5.6 14.4l8.8-3.6"/></svg>
+      <span>流程与报告</span>
+    </button>
+
+    <button class="tab" role="tab" aria-selected="false" data-tab="miningv15" title="矿山业务">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 16h14M4 16V9l4 2V8l4 2V7l4 2v7"/><path d="M8 12v4M12 12v4"/></svg>
+      <span>矿山业务</span>
+    </button>
+
     <div class="rail-sep" data-sep="系统管理">系统管理</div>
     <button class="tab" role="tab" aria-selected="false" data-tab="schedule" title="自动任务">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 5.5V10l3 2"/></svg>
@@ -69,6 +97,10 @@
     <button class="tab" role="tab" aria-selected="false" data-tab="settings" title="设置">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M17.5 10h-2.2M4.7 10H2.5M15.5 4.5l-1.6 1.6M6.1 13.9l-1.6 1.6M15.5 15.5l-1.6-1.6M6.1 6.1 4.5 4.5"/></svg>
       <span>设置</span>
+    </button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="upgrade" title="升级维护">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5"/><path d="M4 13v2.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>
+      <span>升级维护</span>
     </button>
   </nav>
   <div class="rail-foot">
@@ -1185,6 +1217,421 @@
       </div>
     </div>
   </section>
+
+  <!-- ============ 项目管理（V2.0 M01） ============ -->
+  <section id="tab-projects" class="panel" role="tabpanel">
+    <div class="settings-box">
+      <h3>新建项目</h3>
+      <p class="hint">项目是监测工作的顶层容器：保存矿名/编号/坐标系/周期/默认模板，并挂载四类边界与功能分区（版本化保存，历史任务可回溯旧版本）。</p>
+      <div class="form grid2">
+        <label>矿名 <input id="v2-p-name" placeholder="如：袁大滩煤矿"></label>
+        <label>项目编号 <input id="v2-p-number" placeholder="唯一编号，如 YDT-2026"></label>
+        <label>矿种 <input id="v2-p-mineral" placeholder="如：煤炭"></label>
+        <label>坐标系 <input id="v2-p-crs" placeholder="默认 EPSG:4326"></label>
+        <label>业务时区 <input id="v2-p-tz" placeholder="默认 Asia/Shanghai"></label>
+        <label>默认周期 <input id="v2-p-cycle" placeholder="如 monthly"></label>
+      </div>
+      <button id="v2-p-create" class="btn primary" type="button">＋ 创建项目</button>
+      <span id="v2-p-status" class="status" aria-live="polite"></span>
+    </div>
+
+    <div class="results-block">
+      <h3>项目列表</h3>
+      <div class="table-wrap"><table id="v2-p-table"></table></div>
+    </div>
+
+    <div class="results-block">
+      <h3>当前项目详情 <span id="v2-p-current" class="hint"></span></h3>
+      <div id="v2-p-summary" class="v2-kvs"></div>
+      <div class="form grid2">
+        <label>边界类型 <select id="v2-b-kind"></select></label>
+        <label>边界名称 <input id="v2-b-name" placeholder="如：采矿权范围 2026"></label>
+        <label>边界文件（SHP/ZIP/GeoJSON/KML） <input type="file" id="v2-b-file"></label>
+        <label>边界 GeoJSON（粘贴） <textarea id="v2-b-geojson" rows="2" placeholder='{"type":"Polygon","coordinates":[...]}'></textarea></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-b-add" class="btn" type="button">＋ 添加边界（文件）</button>
+        <button id="v2-b-add-inline" class="btn ghost" type="button">＋ 添加边界（粘贴 GeoJSON）</button>
+        <span id="v2-b-status" class="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap"><table id="v2-b-table"></table></div>
+    </div>
+
+    <div class="results-block">
+      <h3>功能分区</h3>
+      <div class="form grid2">
+        <label>分区类型 <select id="v2-z-type"></select></label>
+        <label>分区名称 <input id="v2-z-name"></label>
+        <label style="grid-column:1/-1">分区 GeoJSON（粘贴） <textarea id="v2-z-geojson" rows="2"></textarea></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-z-add" class="btn" type="button">＋ 添加分区</button>
+        <span id="v2-z-status" class="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap"><table id="v2-z-table"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ 智能选景（V2.0 M02） ============ -->
+  <section id="tab-selection" class="panel" role="tabpanel">
+    <div class="settings-box">
+      <h3>评分权重</h3>
+      <p class="hint">六项评分权重与阈值保存在 data/selection_scoring.json；硬条件（如 NDVI 必需 red/nir 波段）缺失直接排除，不参与加权。</p>
+      <div class="form grid2" id="v2-s-weights"></div>
+      <div class="form grid2">
+        <label>专题 <select id="v2-s-topic">
+          <option value="ndvi">NDVI / FVC</option>
+          <option value="ndmi">NDMI</option>
+          <option value="ndwi">NDWI</option>
+          <option value="rsei">RSEI</option>
+        </select></label>
+        <label>日期容差（天） <input type="number" id="v2-s-date-tol" min="1" max="365"></label>
+        <label>物候窗口（天） <input type="number" id="v2-s-pheno" min="1" max="180"></label>
+        <label>最低覆盖度 % <input type="number" id="v2-s-cov" min="0" max="100"></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-s-save" class="btn primary" type="button">保存评分配置</button>
+        <span id="v2-s-status" class="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="results-block">
+      <h3>候选评分</h3>
+      <p class="hint">粘贴候选数组 JSON（每项含 product_id、cloud、coverage、date 等字段），可先预筛再排序；结果含逐项得分与拒绝原因。</p>
+      <textarea id="v2-s-cands" rows="5" placeholder='[{"product_id":"A","cloud":5,"coverage":98,"date":"2026-08-01"}]'></textarea>
+      <div class="v2-row">
+        <button id="v2-s-prescreen" class="btn" type="button">预筛</button>
+        <button id="v2-s-rank" class="btn primary" type="button">排序评分</button>
+        <span id="v2-s-cand-status" class="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap"><table id="v2-s-table"></table></div>
+    </div>
+
+    <div class="results-block">
+      <h3>人工指定</h3>
+      <p class="hint">人工指定必须填写理由并留痕，可从备选顺序中替换自动排序结果。</p>
+      <div class="form grid2">
+        <label>产品编号 <input id="v2-o-pid"></label>
+        <label>理由 <input id="v2-o-reason"></label>
+        <label>指定名次（可选） <input type="number" id="v2-o-rank" min="1"></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-o-save" class="btn" type="button">提交人工指定</button>
+        <span id="v2-o-status" class="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap"><table id="v2-o-table"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ 监测模板（V2.0 M04-04） ============ -->
+  <section id="tab-templates" class="panel" role="tabpanel">
+    <div class="results-block">
+      <h3>模板列表</h3>
+      <p class="hint">九套内置模板只读，可复制为自定义模板；更新追加版本、旧版保留，删除后可按版本恢复或读取。</p>
+      <div class="v2-row">
+        <button id="v2-t-refresh" class="btn small ghost" type="button">↻ 刷新</button>
+        <label class="chk"><input type="checkbox" id="v2-t-include-del"> 含已删除</label>
+        <span id="v2-t-status" class="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap"><table id="v2-t-table"></table></div>
+    </div>
+
+    <div class="results-block">
+      <h3>模板详情与预览 <span id="v2-t-current" class="hint"></span></h3>
+      <div class="form grid2">
+        <label>版本 <select id="v2-t-version"></select></label>
+        <label>传感器 <select id="v2-t-sensor">
+          <option value="sentinel">哨兵-2（无热红外）</option>
+          <option value="landsat">Landsat 8/9（含热红外、无红边）</option>
+        </select></label>
+        <label>期间 <input id="v2-t-period" placeholder="如 2026-Q3"></label>
+        <label>校验指数（逗号分隔） <input id="v2-t-check-indices" placeholder="如 NDVI,NDRE,RSEI"></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-t-preview" class="btn" type="button">依赖预览</button>
+        <button id="v2-t-check" class="btn" type="button">选择校验</button>
+        <button id="v2-t-render" class="btn" type="button">渲染快照</button>
+        <button id="v2-t-freeze" class="btn" type="button">冻结版本</button>
+        <span id="v2-t-op-status" class="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap"><table id="v2-t-dep-table"></table></div>
+      <pre id="v2-t-json" class="v2-pre"></pre>
+    </div>
+
+    <div class="settings-box">
+      <h3>新建自定义模板</h3>
+      <p class="hint">粘贴模板定义 JSON（含 id/name/required_indices 等字段），可先校验再创建。</p>
+      <textarea id="v2-t-new-json" rows="6" placeholder='{"id":"my_template","name":"自定义模板","sensors":["sentinel"],"outputs":["stats"],"time":{"cycle":"monthly"},"required_indices":["NDVI"]}'></textarea>
+      <label>备注 <input id="v2-t-new-note"></label>
+      <div class="v2-row">
+        <button id="v2-t-validate" class="btn ghost" type="button">校验</button>
+        <button id="v2-t-create" class="btn primary" type="button">创建模板</button>
+        <span id="v2-t-new-status" class="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 批处理（V2.0 M04-05） ============ -->
+  <section id="tab-batch" class="panel" role="tabpanel">
+    <div class="settings-box">
+      <h3>新建批处理</h3>
+      <p class="hint">按项目 × 期间 × 指数展开子项，单队列串行执行；失败子项可单独重试，取消保留已完成项。</p>
+      <div class="form grid2">
+        <label>批名称 <input id="v2-bt-name" placeholder="如：Q3 全矿监测"></label>
+        <label>项目编号 <input id="v2-bt-project" placeholder="留空表示不绑定项目"></label>
+        <label>期间（逗号分隔） <input id="v2-bt-periods" placeholder="2026-07,2026-08"></label>
+        <label>指数（逗号分隔） <input id="v2-bt-indices" placeholder="NDVI,NDMI"></label>
+        <label style="grid-column:1/-1">各期场景映射 JSON（可选） <textarea id="v2-bt-scenes" rows="2" placeholder='{"2026-07":["S2A_..."],"2026-08":["S2B_..."]}'></textarea></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="v2-bt-run" checked> 创建后立即入队执行</label>
+      <div class="v2-row">
+        <button id="v2-bt-create" class="btn primary" type="button">＋ 创建批处理</button>
+        <span id="v2-bt-status" class="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="results-block">
+      <h3>批处理列表</h3>
+      <div class="v2-row">
+        <button id="v2-bt-refresh" class="btn small ghost" type="button">↻ 刷新</button>
+      </div>
+      <div id="v2-bt-queue" class="hint"></div>
+      <div class="table-wrap"><table id="v2-bt-table"></table></div>
+    </div>
+
+    <div class="results-block">
+      <h3>子项明细 <span id="v2-bt-current" class="hint"></span></h3>
+      <div class="table-wrap"><table id="v2-bt-rows"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ 流程与报告（V2.0 M09） ============ -->
+  <section id="tab-flow" class="panel" role="tabpanel">
+    <div class="settings-box">
+      <h3>周期调度（M09-01/02）</h3>
+      <p class="hint">按业务时区定义日/3天/周/月/季/年/自定义周期；项目级任务到期按模板快照串联全链路，可选补跑漏跑期次。月底/闰年自动夹取当月合法日。</p>
+      <div class="form grid2">
+        <label>任务名称 <input id="v2-sc-name" placeholder="如：袁大滩月度监测"></label>
+        <label>任务类型 <select id="v2-sc-kind">
+          <option value="project">项目级全链路（模板快照）</option>
+          <option value="optical">光学检索 + 指数</option>
+        </select></label>
+        <label>项目编号 <input id="v2-sc-project" placeholder="项目级必填"></label>
+        <label>模板 ID <input id="v2-sc-template" placeholder="项目级必填，如 veg_restoration"></label>
+        <label>周期 <select id="v2-sc-cycle">
+          <option value="monthly">每月</option><option value="quarterly">每季</option>
+          <option value="yearly">每年</option><option value="weekly">每周</option>
+          <option value="3day">每 3 天</option><option value="daily">每天</option>
+          <option value="custom">自定义间隔天</option><option value="interval">按小时间隔</option>
+        </select></label>
+        <label>业务时区 <input id="v2-sc-tz" value="Asia/Shanghai"></label>
+        <label>执行时刻（HH:MM） <input id="v2-sc-time" value="02:00"></label>
+        <label>日（1-31，月/季/年用） <input type="number" id="v2-sc-day" value="1" min="1" max="31"></label>
+        <label>星期（0=周一） <input type="number" id="v2-sc-weekday" value="0" min="0" max="6"></label>
+        <label>间隔天数（custom） <input type="number" id="v2-sc-idays" value="7" min="1" max="366"></label>
+        <label>回看天数 <input type="number" id="v2-sc-days" value="30" min="1" max="3650"></label>
+        <label>最大云量 % <input type="number" id="v2-sc-cloud" value="20"></label>
+        <label>最低覆盖度 % <input type="number" id="v2-sc-cov" value="100"></label>
+        <label>bbox（optical 必填，逗号分隔） <input id="v2-sc-bbox" placeholder="110.5,39.2,110.6,39.3"></label>
+        <label class="chk" style="align-self:end"><input type="checkbox" id="v2-sc-catchup" checked> 补跑漏跑期次</label>
+        <label class="chk" style="align-self:end"><input type="checkbox" id="v2-sc-paused"> 创建后暂停</label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-sc-add" class="btn primary" type="button">＋ 添加周期任务</button>
+        <button id="v2-sc-refresh" class="btn small ghost" type="button">↻ 刷新</button>
+        <span id="v2-sc-status" class="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap"><table id="v2-sc-table"></table></div>
+      <pre id="v2-sc-out" class="v2-pre"></pre>
+    </div>
+
+    <div class="settings-box">
+      <h3>发起项目流程</h3>
+      <p class="hint">按项目模板快照串联 检索→选景→下载→质量→处理→统计→图斑→报告 八步；同一快照重复执行自动跳过，支持断点恢复与重试。</p>
+      <div class="form grid2">
+        <label>项目编号 <input id="v2-f-project" placeholder="如 P0001"></label>
+        <label>期间 <input id="v2-f-period" placeholder="如 2026-09"></label>
+        <label>模板 ID <input id="v2-f-template" placeholder="如 veg_restoration"></label>
+        <label>周期 <select id="v2-f-cycle">
+          <option value="monthly">monthly</option>
+          <option value="quarterly">quarterly</option>
+          <option value="yearly">yearly</option>
+          <option value="weekly">weekly</option>
+          <option value="custom">custom</option>
+        </select></label>
+        <label class="chk" style="align-self:end"><input type="checkbox" id="v2-f-force"> 强制新建（忽略同快照去重）</label>
+        <label class="chk" style="align-self:end"><input type="checkbox" id="v2-f-now" checked> 立即执行</label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-f-create" class="btn primary" type="button">▶ 创建并执行</button>
+        <button id="v2-f-refresh" class="btn small ghost" type="button">↻ 刷新列表</button>
+        <button id="v2-f-export" class="btn small ghost" type="button">导出运行记录</button>
+        <span id="v2-f-status" class="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="results-block">
+      <h3>流程运行</h3>
+      <div class="table-wrap"><table id="v2-f-table"></table></div>
+    </div>
+
+    <div class="results-block">
+      <h3>运行详情 <span id="v2-f-current" class="hint"></span></h3>
+      <div id="v2-f-summary" class="v2-kvs"></div>
+      <div class="v2-row">
+        <button id="v2-f-resume" class="btn" type="button">断点恢复</button>
+        <button id="v2-f-retry" class="btn" type="button">重试失败步骤</button>
+        <button id="v2-f-cancel" class="btn ghost" type="button">取消</button>
+      </div>
+      <div class="table-wrap"><table id="v2-f-steps"></table></div>
+    </div>
+
+    <div class="results-block">
+      <h3>报告（待复核 / 确认版）</h3>
+      <p class="hint">待复核版可反复重生成；确认版不可覆盖，重跑生成新版本并与旧确认版关联，差异可逐项定位。</p>
+      <div class="form grid2">
+        <label>项目编号 <input id="v2-r-project" placeholder="如 P0001"></label>
+        <label>期间 <input id="v2-r-period" placeholder="如 2026-09"></label>
+        <label>备注 <input id="v2-r-note" placeholder="报告说明"></label>
+        <label>报告载荷 JSON（可选） <textarea id="v2-r-payload" rows="2" placeholder='{"indices":{"NDVI":{...}}}'></textarea></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-r-create" class="btn primary" type="button">＋ 生成待复核版</button>
+        <button id="v2-r-refresh" class="btn small ghost" type="button">↻ 刷新</button>
+        <span id="v2-r-status" class="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap"><table id="v2-r-table"></table></div>
+      <div class="form grid2">
+        <label>版本对比 A（报告 ID） <input id="v2-r-diff-a"></label>
+        <label>版本对比 B（报告 ID） <input id="v2-r-diff-b"></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-r-diff" class="btn" type="button">对比差异</button>
+      </div>
+      <pre id="v2-r-diff-out" class="v2-pre"></pre>
+    </div>
+  </section>
+
+  <!-- ============ 矿山业务（V2.0 M06/M07/M08 + M10） ============ -->
+  <section id="tab-miningv15" class="panel" role="tabpanel">
+    <div class="settings-box">
+      <h3>分区统计（M06）</h3>
+      <p class="hint">按项目分区对多期指数做面积与统计量汇总（几何/栅格/有效/无效/共同有效面积）；可同时导出 XLSX/CSV/SHP/GPKG。</p>
+      <div class="form grid2">
+        <label>项目编号 <input id="v2-mz-project" placeholder="如 P0001"></label>
+        <label>统计单位 <select id="v2-mz-unit">
+          <option value="m2">平方米</option><option value="km2">平方千米</option><option value="mu">亩</option>
+        </select></label>
+        <label>汇总方式 <select id="v2-mz-summary">
+          <option value="exclusive">互斥汇总</option><option value="independent">独立统计</option>
+        </select></label>
+        <label>是否导出 <input type="checkbox" id="v2-mz-export"></label>
+        <label style="grid-column:1/-1">期次与指数 specs JSON
+          <textarea id="v2-mz-specs" rows="3" placeholder='[{"period":"2026-09","scene_id":"S2A_...","indices":["NDVI","BSI"]}]'></textarea>
+        </label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-mz-run" class="btn primary" type="button">计算分区统计</button>
+        <span id="v2-mz-status" class="status" aria-live="polite"></span>
+      </div>
+      <pre id="v2-mz-out" class="v2-pre"></pre>
+    </div>
+
+    <div class="results-block">
+      <h3>变化图斑（M07）</h3>
+      <p class="hint">两期差值提取候选图斑（仅线索，不自动判违规）；复核四态：待复核 / 确认 / 驳回 / 需现场核查，修改轨迹全程留痕。</p>
+      <div class="form grid2">
+        <label>项目编号 <input id="v2-mp-project" placeholder="可选，用于按分区约束"></label>
+        <label>前期场景 ID <input id="v2-mp-before" placeholder="before scene_id"></label>
+        <label>后期场景 ID <input id="v2-mp-after" placeholder="after scene_id"></label>
+        <label>指数（逗号分隔） <input id="v2-mp-indices" value="NDVI,BSI"></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-mp-detect" class="btn primary" type="button">提取图斑</button>
+        <button id="v2-mp-export" class="btn ghost" type="button">导出图斑</button>
+        <span id="v2-mp-status" class="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap"><table id="v2-mp-table"></table></div>
+      <div class="form grid2">
+        <label>复核图斑 ID <input id="v2-mp-pid"></label>
+        <label>复核动作 <select id="v2-mp-action">
+          <option value="confirmed">确认</option>
+          <option value="rejected">驳回</option>
+          <option value="field_check">需现场核查</option>
+          <option value="pending">退回待复核</option>
+        </select></label>
+        <label>复核理由 <input id="v2-mp-reason"></label>
+        <label>复核人 <input id="v2-mp-reviewer"></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-mp-review" class="btn" type="button">提交复核</button>
+        <span id="v2-mp-review-status" class="status"></span>
+      </div>
+      <pre id="v2-mp-out" class="v2-pre"></pre>
+    </div>
+
+    <div class="results-block">
+      <h3>复垦评价（M08）</h3>
+      <p class="hint">复垦地块七项指标、等级趋势与序列状态（恢复后再退化/持续改善）；条件不足的指标写明原因，不编造数值。</p>
+      <div class="form grid2">
+        <label>地块编号 <input id="v2-mr-parcel" placeholder="parcel_id"></label>
+        <label>地块名称 <input id="v2-mr-name"></label>
+        <label>复垦实施日期 <input id="v2-mr-date" type="date"></label>
+        <label>指数（逗号分隔） <input id="v2-mr-indices" value="FVC,BSI"></label>
+        <label>前期场景 ID <input id="v2-mr-before" placeholder="before"></label>
+        <label>后期场景 ID <input id="v2-mr-current" placeholder="current"></label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-mr-eval" class="btn primary" type="button">评价</button>
+        <button id="v2-mr-trend" class="btn ghost" type="button">趋势数据</button>
+        <span id="v2-mr-status" class="status" aria-live="polite"></span>
+      </div>
+      <pre id="v2-mr-out" class="v2-pre"></pre>
+    </div>
+
+    <div class="results-block">
+      <h3>制图与归档（M10）</h3>
+      <p class="hint">专题图（六类）、可编辑 Word/PDF 报告、GIS 成果打包与整批归档；参数为 JSON，按后端 reporting 接口结构传入。</p>
+      <div class="form grid2">
+        <label>操作类型 <select id="v2-mt-kind">
+          <option value="map">专题图（map）</option>
+          <option value="report">监测报告（report）</option>
+          <option value="gis-bundle">GIS 成果包（gis-bundle）</option>
+          <option value="archive">整批归档（archive）</option>
+        </select></label>
+        <label>标题 <input id="v2-mt-title" placeholder="如：袁大滩 2026Q3 监测专题图"></label>
+        <label style="grid-column:1/-1">请求载荷 JSON
+          <textarea id="v2-mt-payload" rows="4" placeholder='{"rasters":[{"path":"..."}],"kind":"single","paper":"A4","orientation":"landscape"}'></textarea>
+        </label>
+      </div>
+      <div class="v2-row">
+        <button id="v2-mt-run" class="btn primary" type="button">执行</button>
+        <button id="v2-mt-archives" class="btn ghost" type="button">列出归档</button>
+        <span id="v2-mt-status" class="status" aria-live="polite"></span>
+      </div>
+      <pre id="v2-mt-out" class="v2-pre"></pre>
+    </div>
+  </section>
+
+  <!-- ============ 升级维护（V2.0） ============ -->
+  <section id="tab-upgrade" class="panel" role="tabpanel">
+    <div class="settings-box">
+      <h3>数据升级与备份</h3>
+      <p class="hint">升级前自动备份 data 目录并生成逐文件摘要清单；迁移幂等可重复执行；回退会校验备份摘要，仅允许 data/backups 内的备份包。</p>
+      <div id="v2-u-status" class="v2-kvs"></div>
+      <div class="v2-row">
+        <button id="v2-u-refresh" class="btn small ghost" type="button">↻ 刷新状态</button>
+        <button id="v2-u-backup" class="btn" type="button">创建备份</button>
+        <button id="v2-u-migrate" class="btn primary" type="button">执行迁移</button>
+      </div>
+      <label>备注 <input id="v2-u-note" placeholder="备份备注"></label>
+      <label style="margin-top:8px;display:block">回退备份包 <select id="v2-u-backups"></select></label>
+      <div class="v2-row">
+        <button id="v2-u-rollback" class="btn ghost" type="button">回退到所选备份</button>
+        <span id="v2-u-op-status" class="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- 目录选择弹窗 -->
@@ -1266,5 +1713,6 @@
 <script src="param-docs.js"></script>
 <script src="app.js"></script>
 <script src="eco.js"></script>
+<script src="v2.js"></script>
 </body>
 </html>

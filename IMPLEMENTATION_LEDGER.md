@@ -160,11 +160,16 @@
 | 真实影像缺陷修复 | Landsat C2 L2（uint16 SR/ST）在 `max_px` 降采样时 `ma.filled(np.nan)` 抛 `TypeError: Cannot convert fill_value nan to dtype uint16` → 先转 float32 再填充（`indices/utils.py`）；真实 S2B/Landsat-9 抽检通过：`docs/e2e/E2E-02-real-data-20261215.json`；回归 `tests/test_band_read_uint16_v20.py` |
 | E2E 登记 | `E2E-验收登记-20261215.md`：E2E-01～13 逐项状态/实测/证据/缺口（10 通过、2 部分通过、1 未执行）；补充 `tests/test_e2e_acceptance_v20.py`（5：质量优选三景、按需补齐与缓存复用、模板×传感器无伪 LST、注册表入口与公式变体） |
 | 本轮测试汇总（E2E） | 新增 `tests/test_migrate_v20.py`(6)、`test_e2e_acceptance_v20.py`(5)、`test_band_read_uint16_v20.py`(2)；全量 **840 passed / 3 skipped / 0 failed**（827 → 840，+13） |
+| 前端集成（V2.0 工作台） | 新增 `frontend/v2.js` + `index.html` 7 个新标签/面板：项目与边界（M01：项目 CRUD/切换/复制/归档/恢复/删除前 impact 确认、四类边界文件导入与 GeoJSON 粘贴、分区与摘要）；智能选景（M02：六项权重保存、预筛/排序、人工指定带理由）；监测模板（M04-04：列表/版本/删除恢复/复制、按传感器依赖预览、选择校验、渲染快照、冻结、自定义模板校验创建）；批处理（M04-05：创建入队/队列状态/明细/开始/取消/重试/导出）；流程与报告（M09：周期调度 10 种周期+预览/触发/暂停/恢复/删除、项目流程发起/详情/恢复/重试/取消/导出、报告两版生成/确认/diff）；升级维护（状态/备份/迁移/回退二次确认）；矿山业务（M06 分区统计+导出、M07 图斑提取/四态复核/导出、M08 复垦评价+趋势、M10 制图/报告/GIS 包/归档）；样式 `style.css` 追加 `.v2-*`；测试 `tests/test_frontend_v2_ui.py`（10：标签面板配对、脚本顺序、路由覆盖、安全转义、破坏性操作确认、传感器/复核状态取值一致、静态服务可达） |
+| 本轮测试汇总（前端 V2.0） | 同步更新 `test_dashboard_lutan_ui.py` 导航断言（6 分组 / 20 标签）；全量 **850 passed / 3 skipped / 0 failed**（840 → 850，+10） |
 
 ## 下一项编号
-**前端集成收尾**（模板/批处理/周期调度/流程/报告两版/升级回退等 V2.0 新路由的前端入口；分区统计筛选与导出、图斑四态复核、复垦趋势图、看板字段消费的页面核对）。
+**交付收尾（非代码阻塞）**
+1. GitHub 推送：本地待推提交需经 `socks5h://127.0.0.1:10808` 代理并一次性注入 classic PAT（`feature/mine-monitoring-v12` → `origin/main`）。
+2. 人工验收项：E2E-02 在线检索/下载、E2E-11 Word/Excel/GIS 阅读器打开核对、E2E-13 固定测试机性能签认。
+3. 真实 `data/` 迁移演练：先 `python -m backend.migrate backup` 再 `migrate`，必要时 `rollback`。
 
-前置已完成：后端全量 840 passed；遗留人工项：E2E-02 在线检索/下载、E2E-11 阅读器/GIS 打开、E2E-13 性能签认。
+前置已完成：后端全量接口与测试、V2.0 全部前端入口（7 个新页面）、E2E-01～13 登记。
 
 ## 批次完成记录
 （每批次完成后在此追加：完成时间、实测统计、遗留问题、下一批次）
