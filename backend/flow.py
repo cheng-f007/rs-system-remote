@@ -1579,6 +1579,34 @@ def _adapter_stats(ctx: dict) -> dict:
                     prof0 = p2
                 if ok_align and "FVC" in cur_arrs:
                     for z in zones:
+                        # R4-02：项目分区（WGS84）投影到成果网格坐标系后再做复垦掩膜与指标，导出记录同一口径
+                        zg = z.get("geometry")
+                        zg_proj, zg_reproj, zg_mask_px = zg, False, None
+                        _rc = prof0.get("crs")
+                        raster_crs_txt = (_rc.to_string() if hasattr(_rc, "to_string")
+                                          else (str(_rc).strip() if _rc else ""))
+                        if zg is not None and raster_crs_txt:
+                            try:
+                                from pyproj import CRS as _CRS, Transformer as _Tr
+                                from shapely import transform as _shp_tr
+                                _src = _CRS.from_user_input("EPSG:4326")
+                                _dst = _CRS.from_user_input(raster_crs_txt)
+                                if not _src.equals(_dst):
+                                    _tr = _Tr.from_crs(_src, _dst, always_xy=True)
+
+                                    def _fn(coords, _tr=_tr):
+                                        x, y = _tr.transform(coords[:, 0], coords[:, 1])
+                                        return np.column_stack([x, y])
+
+                                    zg_proj = _shp_tr(zg, _fn)
+                                    zg_reproj = True
+                            except Exception:
+                                zg_proj, zg_reproj = zg, False
+                        if zg_proj is not None:
+                            try:
+                                zg_mask_px = int(ms.rasterize_zone({"geometry": zg_proj}, prof0).sum())
+                            except Exception:
+                                zg_mask_px = None
                         parcel = {
                             "parcel_id": z.get("zone_id"),
                             "project": run.get("project_id"),
@@ -1588,7 +1616,13 @@ def _adapter_stats(ctx: dict) -> dict:
                                        "arrays": dict(prev_arrs)},
                             "current": {"date": run.get("period"),
                                         "arrays": dict(cur_arrs)},
-                            "geometry": z.get("geometry"),
+                            "geometry": zg_proj,
+                            "scope": {"mode": "zone", "zone_id": z.get("zone_id"),
+                                      "geometry_source": "zone_geometry",
+                                      "geometry_crs": "EPSG:4326" if zg is not None else None,
+                                      "raster_crs": raster_crs_txt or None,
+                                      "reprojected": bool(zg_reproj),
+                                      "mask_pixels": zg_mask_px},
                         }
                         try:
                             rep = mining.v15_reclamation(parcel, prof0)
@@ -1600,7 +1634,11 @@ def _adapter_stats(ctx: dict) -> dict:
                                 "name": z.get("zone_name"),
                                 "scope_mode": "zone",
                                 "scope": {"mode": "zone", "zone_id": z.get("zone_id"),
-                                          "geometry_source": "zone_geometry"},
+                                          "geometry_source": "zone_geometry",
+                                          "geometry_crs": "EPSG:4326" if zg is not None else None,
+                                          "raster_crs": raster_crs_txt or None,
+                                          "reprojected": bool(zg_reproj),
+                                          "mask_pixels": zg_mask_px},
                                 "before_period": prev.get("period"),
                                 "current_period": run.get("period"),
                                 "indicators": {k: {"value": v.get("value"),

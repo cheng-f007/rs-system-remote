@@ -1,0 +1,252 @@
+{
+  "base": "http://127.0.0.1:8902",
+  "started": "2026-12-16 13:23:25",
+  "mode": "native_page_controls_only",
+  "steps": [
+    {
+      "step": "进入矿山业务页，复垦表单与场景候选由页面原生加载",
+      "ok": true,
+      "detail": {
+        "scene_options": [
+          "SAMPLE_P1",
+          "SAMPLE_P2",
+          "SAMPLE_P3",
+          "SAMPLE_P4",
+          "SAMPLE_CTRL"
+        ],
+        "screenshot": "docs/e2e/round5_ui_evidence/01_mining_reclamation_form.png"
+      }
+    },
+    {
+      "step": "缺项目编号：页面原生校验阻断，未发出评价请求",
+      "ok": true,
+      "detail": {
+        "status": "按项目分区评价时须填写项目编号",
+        "evaluate_requests": 0,
+        "screenshot": "docs/e2e/round5_ui_evidence/02_missing_project_error.png"
+      }
+    },
+    {
+      "step": "缺分区编号：页面原生校验阻断，未发出评价请求",
+      "ok": true,
+      "detail": {
+        "status": "按项目分区评价时须填写分区编号",
+        "evaluate_requests": 0
+      }
+    },
+    {
+      "step": "正常分区：页面提交 scope=zone + 项目 + 分区，200 且 256 像元",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "request_body_subset": {
+          "scope": "zone",
+          "project_id": "P12c55b0e3f",
+          "zone_id": "Zb3e58e0d90",
+          "parcel_id": "R-UI-ZONE"
+        },
+        "scope_mode": "zone",
+        "mask_pixels": 256,
+        "fvc_increment": 68.75,
+        "headers": {
+          "X-RS-Scope-Mode": "zone",
+          "X-RS-Scope-Source": "explicit",
+          "X-RS-Scope-Mask-Pixels": "256"
+        },
+        "table_rows": [
+          "指标\t数值\t质量\t说明",
+          "FVC 增量\t68.75 百分点\t可靠\t",
+          "植被恢复面积\t66808.785 m2\t可靠\t",
+          "裸土减少面积\t66808.785 m2\t可靠\t",
+          "生态质量变化\t无法计算\t不可计算\tRSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+          "相对恢复水平\t0.688 差值(0~1)/比值\t可靠\t",
+          "恢复稳定性\t无法计算\t证据不足\t有效观测 0 期 < 最低 3 期，证据不足",
+          "二次退化面积\t无法计算\t不可计算\t缺少恢复后连续观测，无法判定二次退化"
+        ],
+        "screenshot": "docs/e2e/round5_ui_evidence/03_zone_success.png"
+      }
+    },
+    {
+      "step": "明确全区：页面主动选择 scope=full，200 且标注 explicit_full_extent",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "request_body_subset": {
+          "scope": "full",
+          "project_id": "P12c55b0e3f",
+          "zone_id": null,
+          "parcel_id": "R-UI-FULL"
+        },
+        "scope_mode": "full_extent",
+        "scope": {
+          "mode": "full_extent",
+          "project_id": "P12c55b0e3f",
+          "zone_id": null,
+          "zone_name": null,
+          "requested_zone": null,
+          "parcel_id": "R-UI-FULL",
+          "geometry_source": "explicit_full_extent",
+          "explicit_full_extent": true,
+          "legacy_unscoped": false,
+          "requested_scope": "full",
+          "compat_source": "explicit",
+          "legacy_inferred": false,
+          "geometry_crs": null,
+          "raster_crs": "EPSG:4326",
+          "reprojected": false
+        },
+        "fvc_increment": 68.75,
+        "headers": {
+          "X-RS-Scope-Mode": "full_extent",
+          "X-RS-Scope-Source": "explicit"
+        },
+        "table_rows": [
+          "指标\t数值\t质量\t说明",
+          "FVC 增量\t68.75 百分点\t可靠\t",
+          "植被恢复面积\t66808.785 m2\t可靠\t",
+          "裸土减少面积\t66808.785 m2\t可靠\t",
+          "生态质量变化\t无法计算\t不可计算\tRSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+          "相对恢复水平\t0.688 差值(0~1)/比值\t可靠\t",
+          "恢复稳定性\t无法计算\t证据不足\t有效观测 0 期 < 最低 3 期，证据不足",
+          "二次退化面积\t无法计算\t不可计算\t缺少恢复后连续观测，无法判定二次退化"
+        ],
+        "screenshot": "docs/e2e/round5_ui_evidence/04_full_success.png"
+      }
+    },
+    {
+      "step": "页面评价请求计数与异常检查",
+      "ok": true,
+      "detail": {
+        "evaluate_requests": 2,
+        "bad_responses": [],
+        "console_errors": []
+      }
+    }
+  ],
+  "cases": {
+    "missing_project": {
+      "status": "按项目分区评价时须填写项目编号",
+      "request_sent": false,
+      "screenshot": "docs/e2e/round5_ui_evidence/02_missing_project_error.png"
+    },
+    "missing_zone": {
+      "status": "按项目分区评价时须填写分区编号",
+      "request_sent": false
+    },
+    "zone_success": {
+      "request": {
+        "scope": "zone",
+        "project_id": "P12c55b0e3f",
+        "zone_id": "Zb3e58e0d90",
+        "parcel_id": "R-UI-ZONE",
+        "indices": [
+          "FVC",
+          "BSI"
+        ]
+      },
+      "status": 200,
+      "scope_mode": "zone",
+      "scope": {
+        "mode": "zone",
+        "project_id": "P12c55b0e3f",
+        "zone_id": "Zb3e58e0d90",
+        "zone_name": "一号采坑",
+        "requested_zone": "Zb3e58e0d90",
+        "parcel_id": "R-UI-ZONE",
+        "geometry_source": "zone_geometry",
+        "explicit_full_extent": false,
+        "legacy_unscoped": false,
+        "requested_scope": "zone",
+        "compat_source": "explicit",
+        "legacy_inferred": false,
+        "geometry_crs": "EPSG:4326",
+        "raster_crs": "EPSG:4326",
+        "reprojected": false,
+        "mask_pixels": 256,
+        "mask_area_m2": 97176.4141
+      },
+      "mask_pixels": 256,
+      "fvc_increment": 68.75,
+      "headers": {
+        "X-RS-Scope-Mode": "zone",
+        "X-RS-Scope-Source": "explicit",
+        "X-RS-Scope-Mask-Pixels": "256"
+      },
+      "table_rows": [
+        "指标\t数值\t质量\t说明",
+        "FVC 增量\t68.75 百分点\t可靠\t",
+        "植被恢复面积\t66808.785 m2\t可靠\t",
+        "裸土减少面积\t66808.785 m2\t可靠\t",
+        "生态质量变化\t无法计算\t不可计算\tRSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+        "相对恢复水平\t0.688 差值(0~1)/比值\t可靠\t",
+        "恢复稳定性\t无法计算\t证据不足\t有效观测 0 期 < 最低 3 期，证据不足",
+        "二次退化面积\t无法计算\t不可计算\t缺少恢复后连续观测，无法判定二次退化"
+      ],
+      "screenshot": "docs/e2e/round5_ui_evidence/03_zone_success.png"
+    },
+    "full_success": {
+      "request": {
+        "scope": "full",
+        "project_id": "P12c55b0e3f",
+        "zone_id": null,
+        "parcel_id": "R-UI-FULL",
+        "indices": [
+          "FVC",
+          "BSI"
+        ]
+      },
+      "status": 200,
+      "scope_mode": "full_extent",
+      "scope": {
+        "mode": "full_extent",
+        "project_id": "P12c55b0e3f",
+        "zone_id": null,
+        "zone_name": null,
+        "requested_zone": null,
+        "parcel_id": "R-UI-FULL",
+        "geometry_source": "explicit_full_extent",
+        "explicit_full_extent": true,
+        "legacy_unscoped": false,
+        "requested_scope": "full",
+        "compat_source": "explicit",
+        "legacy_inferred": false,
+        "geometry_crs": null,
+        "raster_crs": "EPSG:4326",
+        "reprojected": false
+      },
+      "fvc_increment": 68.75,
+      "headers": {
+        "X-RS-Scope-Mode": "full_extent",
+        "X-RS-Scope-Source": "explicit"
+      },
+      "table_rows": [
+        "指标\t数值\t质量\t说明",
+        "FVC 增量\t68.75 百分点\t可靠\t",
+        "植被恢复面积\t66808.785 m2\t可靠\t",
+        "裸土减少面积\t66808.785 m2\t可靠\t",
+        "生态质量变化\t无法计算\t不可计算\tRSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+        "相对恢复水平\t0.688 差值(0~1)/比值\t可靠\t",
+        "恢复稳定性\t无法计算\t证据不足\t有效观测 0 期 < 最低 3 期，证据不足",
+        "二次退化面积\t无法计算\t不可计算\t缺少恢复后连续观测，无法判定二次退化"
+      ],
+      "screenshot": "docs/e2e/round5_ui_evidence/04_full_success.png"
+    }
+  },
+  "fail": [],
+  "evaluate_requests": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8902/api/mining/v15/reclamation/evaluate",
+      "body": "{\"project_id\":\"P12c55b0e3f\",\"parcel_id\":\"R-UI-ZONE\",\"name\":\"页面验收-一号采坑\",\"implementation_date\":\"2025-04-15\",\"indices\":[\"FVC\",\"BSI\"],\"before\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"after\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"current\":{\"scene_id\":\"SAMPLE_P4\",\"date\":\"2025-04-10\"},\"scope\":\"zone\",\"zone_id\":\"Zb3e58e0d90\",\"control\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"}}"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8902/api/mining/v15/reclamation/evaluate",
+      "body": "{\"project_id\":\"P12c55b0e3f\",\"parcel_id\":\"R-UI-FULL\",\"name\":\"页面验收-一号采坑\",\"implementation_date\":\"2025-04-15\",\"indices\":[\"FVC\",\"BSI\"],\"before\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"after\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"current\":{\"scene_id\":\"SAMPLE_P4\",\"date\":\"2025-04-10\"},\"scope\":\"full\",\"control\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"}}"
+    }
+  ],
+  "bad_responses": [],
+  "console_errors": [],
+  "ok": true,
+  "finished": "2026-12-16 13:23:27"
+}

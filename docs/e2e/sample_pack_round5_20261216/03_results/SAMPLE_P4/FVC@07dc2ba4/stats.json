@@ -1,0 +1,201 @@
+{
+  "scene_id": "SAMPLE_P4",
+  "index": "FVC",
+  "scene_date": "2025-04-10",
+  "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4\\FVC.tif",
+  "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4",
+  "preview_fs": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4\\FVC_preview.png",
+  "preview": "/api/result-image/SAMPLE_P4/FVC/preview",
+  "stats": {
+    "min": 0.0,
+    "max": 0.9792,
+    "mean": 0.918,
+    "std": 0.237,
+    "p2": 0.0,
+    "p50": 0.9792,
+    "p98": 0.9792,
+    "valid_pct": 100.0,
+    "valid_px": 256,
+    "area_km2": 0.097
+  },
+  "pixel_area_km2": 0.00037751,
+  "legend": {
+    "vmin": 0,
+    "vmax": 1,
+    "ramp": "veg"
+  },
+  "hist": {
+    "edges": [
+      0.0,
+      0.0417,
+      0.0833,
+      0.125,
+      0.1667,
+      0.2083,
+      0.25,
+      0.2917,
+      0.3333,
+      0.375,
+      0.4167,
+      0.4583,
+      0.5,
+      0.5417,
+      0.5833,
+      0.625,
+      0.6667,
+      0.7083,
+      0.75,
+      0.7917,
+      0.8333,
+      0.875,
+      0.9167,
+      0.9583,
+      1.0
+    ],
+    "counts": [
+      16,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      240
+    ]
+  },
+  "class_preview": "/api/result-image/SAMPLE_P4/FVC/class",
+  "classes": [
+    {
+      "label": "低覆盖 <20%",
+      "count": 16,
+      "pct": 6.2,
+      "area_km2": 0.006
+    },
+    {
+      "label": "中低 20-40%",
+      "count": 0,
+      "pct": 0.0,
+      "area_km2": 0.0
+    },
+    {
+      "label": "中 40-60%",
+      "count": 0,
+      "pct": 0.0,
+      "area_km2": 0.0
+    },
+    {
+      "label": "中高 60-80%",
+      "count": 0,
+      "pct": 0.0,
+      "area_km2": 0.0
+    },
+    {
+      "label": "高覆盖 >80%",
+      "count": 240,
+      "pct": 93.8,
+      "area_km2": 0.091
+    }
+  ],
+  "class_colors": [
+    "#D73027",
+    "#F46D43",
+    "#FDAE61",
+    "#A6D96A",
+    "#1A9850"
+  ],
+  "sym_symbology_json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\03_results\\__stage__\\P9fb2a2afd9\\run_20261216_132826_0d11\\SAMPLE_P4\\FVC@07dc2ba4\\FVC_symbology.json",
+  "sym_class_tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4\\FVC_class.tif",
+  "sym_clr": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4\\FVC.clr",
+  "sym_qml": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4\\FVC_class.qml",
+  "sym_lyrx": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4\\FVC_class.lyrx",
+  "symbology": {
+    "lyrx": "/api/result-file/SAMPLE_P4/FVC/FVC_class.lyrx",
+    "qml": "/api/result-file/SAMPLE_P4/FVC/FVC_class.qml",
+    "clr": "/api/result-file/SAMPLE_P4/FVC/FVC.clr",
+    "class_tif": "/api/result-file/SAMPLE_P4/FVC/FVC_class.tif",
+    "json": "/api/result-file/SAMPLE_P4/FVC/FVC_symbology.json"
+  },
+  "ndvi_soil": 0.05,
+  "ndvi_veg": 0.85,
+  "endmember_mode": "fixed",
+  "mask_strategy": "none",
+  "params": {
+    "endmember": "fixed",
+    "soil": 0.05,
+    "veg": 0.85
+  },
+  "quality": {
+    "level": "ok",
+    "warnings": []
+  },
+  "preprocess": {
+    "mode": "product",
+    "level": "L2",
+    "mode_label": "沿用产品自带反射率（不做额外处理）",
+    "auto": false,
+    "selection_source": "manual",
+    "recommend": {
+      "level": "L2",
+      "source": "sentinel",
+      "mode": "product",
+      "method": "6s",
+      "mode_label": "沿用产品自带反射率（不做额外处理）",
+      "method_label": "6S 辐射传输（专业：逐像元反演 + 气溶胶自反演）",
+      "reason": "L2 产品已由官方完成辐射定标与大气校正，默认沿用产品地表反射率；如需残余校正，可取消自动匹配后手动选择。",
+      "basis": "产品级别 L2（地表反射率）",
+      "sixs_available": true,
+      "auto": true
+    },
+    "level_basis": "产品级别 L2（地表反射率）",
+    "applied": false,
+    "method": "6s",
+    "method_label": "6S 辐射传输（专业：逐像元反演 + 气溶胶自反演）",
+    "pct": 1.0,
+    "alpha": 1.3,
+    "vis": 23.0,
+    "atmo": "mls",
+    "atmo_label": "Mid-Latitude Summer 中纬夏季",
+    "aerosol": "rural",
+    "aerosol_label": "Rural 乡村/山地",
+    "elev": 0.0,
+    "aod": null,
+    "aod_mode": "L2 不反演（仅诊断）",
+    "wv": null,
+    "sixs": null,
+    "sun_elevation": null,
+    "meta_source": "内置系数",
+    "bands": {
+      "red": {
+        "gain": 0.0001,
+        "bias": -0.1,
+        "method": "BOA 反射率 ρ=(DN+offset)/10000",
+        "level": "L2",
+        "coef_source": "内置"
+      },
+      "nir": {
+        "gain": 0.0001,
+        "bias": -0.1,
+        "method": "BOA 反射率 ρ=(DN+offset)/10000",
+        "level": "L2",
+        "coef_source": "内置"
+      }
+    }
+  },
+  "run_id": "run_20261216_132826_0d11"
+}

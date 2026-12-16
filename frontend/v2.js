@@ -1293,15 +1293,16 @@
       try { body.geometry = JSON.parse(geoTxt); }
       catch (e) { throw new Error("评价范围几何不是合法 JSON：" + e.message); }
       body.scope = "geometry";
+      const geoCrs = ((q("#v2-mr-geo-crs") || {}).value || "").trim();
+      if (geoCrs) body.geometry_crs = geoCrs;
     } else {
-      const zid = zoneId || (projId ? parcelId : "");
-      if (projId && !zid) throw new Error("按项目分区评价时须填写分区编号");
-      if (projId) {
-        body.scope = "zone";
-        body.zone_id = zid;
-      } else if (zoneId) {
-        body.zone_id = zoneId;
-      }
+      // R4-02：新页面分区模式始终显式传 scope/project_id/zone_id，缺参前端即提示，不省略范围参数
+      if (!projId) throw new Error("按项目分区评价时须填写项目编号");
+      const zid = zoneId || parcelId;
+      if (!zid) throw new Error("按项目分区评价时须填写分区编号");
+      body.scope = "zone";
+      body.project_id = projId;
+      body.zone_id = zid;
     }
     if (ctrl) {
       const c = { scene_id: ctrl, date: sceneDateOf(ctrl) };
@@ -1310,6 +1311,8 @@
         try { c.geojson = JSON.parse(geoTxt); }
         catch (e) { throw new Error("对照区几何不是合法 JSON：" + e.message); }
       }
+      const cCrs = ((q("#v2-mr-control-crs") || {}).value || "").trim();
+      if (cCrs) c.geometry_crs = cCrs;
       body.control = c;
     }
     const seriesSel = q("#v2-mr-series");

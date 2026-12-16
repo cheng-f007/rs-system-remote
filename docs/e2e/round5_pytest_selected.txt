@@ -1,0 +1,10 @@
+........................................................................ [ 75%]
+.......................                                                  [100%]
+============================== warnings summary ===============================
+tests/test_review_f04_align.py::test_f04_dump_change_aligns_offset_grids_no_false_expansion
+tests/test_review_f04_align.py::test_f04_dump_change_aligns_offset_grids_no_false_expansion
+  G:\rs_system\_review_work\round5\acceptance_copy\backend\indices\pipeline.py:1079: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    tr_a = profile_a["transform"] * Affine.translation(c0, r0)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+95 passed, 2 warnings in 32.21s

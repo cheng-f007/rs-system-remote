@@ -1,0 +1,127 @@
+{
+  "generated": "2026-12-16",
+  "round": "五轮 R4-02 复垦范围整改",
+  "suite_under_review": "tests/test_r4_scope.py（交接包附件，原样放入隔离副本与仓库 tests/，SHA-256 243311866e8f82a3bcd9b6af8b798834bf01ffe7b98dfef37b79b5a650e4298f，未修改任何断言、未绕过应用入口）",
+  "baseline_handoff": {
+    "label": "交接包《新增三例实测日志.txt》原始输出",
+    "result": "3 failed in 1.17s",
+    "failures": [
+      "test_r4_utm_zone[geometry]：EPSG:32650 16×16 影像，WGS84 左半 GeoJSON 显式几何 → 400 评价范围为空：与当前影像网格无重叠像元",
+      "test_r4_utm_zone[zone]：同上，WGS84 左半项目分区 → 400 评价范围为空：与当前影像网格无重叠像元",
+      "test_r4_missing_scope：scope=zone+parcel_id 省略项目/分区/几何 → 200、scope_mode=full_extent_legacy、fvc_increment=-14.0625"
+    ],
+    "log_copied": "docs/e2e/round5_pytest_handoff_3failed.txt"
+  },
+  "baseline_isolated_copy": {
+    "label": "隔离副本 acceptance_copy（复验基线 3886d04 代码 + 原样 tests/test_r4_scope.py）复现",
+    "command": "python -m pytest tests/test_r4_scope.py -q --tb=short --basetemp=G:/rs_system/_review_work/round5/pytest_tmp_r4_baseline",
+    "result": "3 failed in 2.01s",
+    "log": "docs/e2e/round5_pytest_baseline.txt"
+  },
+  "fixed_new_tests": {
+    "label": "修复后交接包新增三例（隔离副本 acceptance_copy）",
+    "command": "python -m pytest tests/test_r4_scope.py -q --tb=short --basetemp=G:/rs_system/_review_work/round5/pytest_tmp_r5_fixed",
+    "result": "3 passed in 1.92s",
+    "log": "docs/e2e/round5_pytest_fixed.txt",
+    "cases": [
+      "test_r4_utm_zone[geometry]：WGS84 左半显式几何投影到 EPSG:32650 网格，mask_pixels=128，FVC 增量 0",
+      "test_r4_utm_zone[zone]：WGS84 左半项目分区投影到 EPSG:32650 网格，mask_pixels=128，FVC 增量 0",
+      "test_r4_missing_scope：scope=zone 缺 project/zone 返回 400"
+    ]
+  },
+  "extra_tests": {
+    "label": "本轮补测 tests/test_round5_extra.py（4 函数）＋交接包三例",
+    "command": "python -m pytest tests/test_r4_scope.py tests/test_round5_extra.py -q --tb=short --basetemp=G:/rs_system/_review_work/round5/pytest_tmp_r5_extra",
+    "result": "7 passed in 4.28s",
+    "log": "docs/e2e/round5_pytest_extra.txt",
+    "cases": [
+      "test_r5_utm_zone_and_hole：EPSG:32650 左半分区/显式几何/带孔 128→124 像元、增量 0；投影坐标+geometry_crs 声明；范围外空区 400",
+      "test_r5_utm_control_area：对照区 WGS84/投影坐标两种声明，相对恢复水平≈0、control_mean=current_mean；对照区空区 400",
+      "test_r5_crs_insufficient：影像无 CRS 400、裸投影坐标 400（提示 geometry_crs）、无法识别 CRS 400、正确声明后 200/128/0",
+      "test_r5_scope_explicit_trace_and_legacy：scope=zone 缺 project/zone 400、不存在分区 404、scope=geometry 缺 geometry 400、非法 scope 400；显式 zone/full/geometry 响应头与 compat_source=explicit；旧版无 scope 请求标记 legacy_unscoped/legacy_inferred 且结果正确"
+    ]
+  },
+  "selected_regression": {
+    "label": "V01~V07 + 原五例 + 正向 + 样包 + 相关回归（14 个文件）",
+    "tests": [
+      "tests/test_v22_extra.py",
+      "tests/test_acceptance_20261216.py",
+      "tests/test_acceptance_positive_20261216.py",
+      "tests/test_round2_round2pack_20261216.py",
+      "tests/test_review_f04_align.py",
+      "tests/test_review_f05_download_quality.py",
+      "tests/test_review_f07_flow_chain.py",
+      "tests/test_review_f08_reporting.py",
+      "tests/test_flow_v20.py",
+      "tests/test_flow_reports_v20.py",
+      "tests/test_mine_business_v15.py",
+      "tests/test_migrate_v20.py",
+      "tests/test_r3_business.py",
+      "tests/test_round4_extra.py"
+    ],
+    "command": "python -m pytest <上述14个文件> -q --tb=short --basetemp=G:/rs_system/_review_work/round5/pytest_tmp_r5_sel",
+    "result": "95 passed, 2 warnings in 32.21s",
+    "log": "docs/e2e/round5_pytest_selected.txt"
+  },
+  "full_regression": {
+    "label": "完整回归（隔离副本 acceptance_copy，含交接包三例与本轮补测四函数）",
+    "command": "python -m pytest tests -q --tb=short --basetemp=G:/rs_system/_review_work/round5/pytest_tmp_full",
+    "result": "926 passed, 6 skipped, 49 warnings in 187.55s (0:03:07)",
+    "skipped": [
+      "tests/test_gf.py 3 例（合成 GF 产品/场景未生成）",
+      "tests/test_buildings_sam.py 2 例（副本无 models/ 权重，模块级 skipif）",
+      "tests/test_worldcover_ab.py 1 例（无端到端指数 TIF）"
+    ],
+    "log": "docs/e2e/round5_pytest_full.txt"
+  },
+  "external_verifier_record": {
+    "label": "交接包《项目回归分组记录.txt》独立核验环境（非本机）",
+    "result": "1 failed 837 passed 1 skipped（选测分组）",
+    "failures": [
+      "tests/test_buildings_sam.py::test_extract_detects_buildings_and_rejects_vegetation：RuntimeError: SAM 依赖的动态库加载失败（Windows 常见：缺 Visual C++ 2015-2022 运行库、torch/CUDA 版本不匹配、PATH 未配置）"
+    ],
+    "skipped": [
+      "tests/test_worldcover_ab.py（结果目录无指数 TIF，未跑端到端）"
+    ],
+    "note": "该记录来自独立核验环境，与本机全量回归（926 passed / 6 skipped / 0 failed）环境不同，不互相替代；对应 R4-04 目标机排查项，本机补测见 docs/e2e/round4_sam_test.txt 与 docs/e2e/round5_pytest_full.txt。",
+    "source_copy": "G:/rs_system/_review_work/round5/handoff/项目回归分组记录.txt"
+  },
+  "batches": [
+    {
+      "batch": "二轮独立核验原批次（2026-12-16 交接）",
+      "result": "806 例：803 passed / 2 failed / 1 skipped"
+    },
+    {
+      "batch": "上轮复验整改批次（2026-12-15，5223953）",
+      "result": "889 passed / 3 skipped / 0 failed"
+    },
+    {
+      "batch": "二轮整改批次（2026-12-16，5af4637）",
+      "result": "906 passed / 3 skipped / 0 failed"
+    },
+    {
+      "batch": "三轮整改批次（2026-12-16，f45bed3，含 tests/test_v22_extra.py 7 例）",
+      "result": "910 passed / 6 skipped / 0 failed（201.18s）"
+    },
+    {
+      "batch": "四轮 R3 整改批次（2026-12-16，含 tests/test_r3_business.py 4 例 + tests/test_round4_extra.py 5 例）",
+      "result": "919 passed / 6 skipped / 0 failed（178.53s）"
+    },
+    {
+      "batch": "五轮 R4-02 整改批次（2026-12-16，含 tests/test_r4_scope.py 3 例 + tests/test_round5_extra.py 4 例）",
+      "result": "926 passed / 6 skipped / 0 failed（187.55s）"
+    }
+  ],
+  "isolation": {
+    "work_root": "G:/rs_system/_review_work/round5",
+    "copy": "G:/rs_system/_review_work/round5/acceptance_copy",
+    "basetemp": [
+      "G:/rs_system/_review_work/round5/pytest_tmp_r4_baseline",
+      "G:/rs_system/_review_work/round5/pytest_tmp_r5_fixed",
+      "G:/rs_system/_review_work/round5/pytest_tmp_r5_extra",
+      "G:/rs_system/_review_work/round5/pytest_tmp_r5_sel",
+      "G:/rs_system/_review_work/round5/pytest_tmp_full"
+    ],
+    "note": "所有测试在隔离副本中新建独立临时目录执行；故障模拟（无 CRS、改写 EPSG:32650 波段、带孔分区）仅作用于临时合成产物，未改动生产 data/ 与历史样包。基线复现在同一副本修复前执行，修复日志覆盖后重跑。"
+  }
+}

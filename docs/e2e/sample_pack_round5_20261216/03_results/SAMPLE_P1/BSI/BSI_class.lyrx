@@ -1,0 +1,268 @@
+{
+  "type": "CIMLayerDocument",
+  "layerDefinitions": [
+    {
+      "id": "{F1025157-4396-476D-BE58-69B21F2638DD}",
+      "type": "CIMRasterLayer",
+      "name": "BSI",
+      "layerType": "ArcGISSRasterLayer",
+      "dataConnection": {
+        "type": "CIMStandardDataConnection",
+        "workspaceConnectionString": "",
+        "dataset": "BSI_class.tif",
+        "datasetType": "esriDTRasterDataset",
+        "workspaceType": "CIMWorkspaceTypeFileSystem"
+      },
+      "visibility": true,
+      "displayCacheType": "Permanent",
+      "maxScale": 0,
+      "minScale": 0,
+      "blendMode": "Normal",
+      "colorizer": {
+        "type": "CIMRasterClassifyColorizer",
+        "classificationField": "",
+        "classificationMethod": "CIMClassificationMethodManual",
+        "breakCount": 9,
+        "colorRamp": {
+          "type": "CIMLinearContinuousColorRamp",
+          "colorSpace": {
+            "type": "CIMsRGBColorSpace"
+          },
+          "fromColor": {
+            "type": "CIMRGBColor",
+            "r": 255,
+            "g": 248,
+            "b": 188,
+            "alphaValue": 100
+          },
+          "toColor": {
+            "type": "CIMRGBColor",
+            "r": 149,
+            "g": 0,
+            "b": 38,
+            "alphaValue": 100
+          }
+        },
+        "breaks": [
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": -3.4028234663852886e+38,
+            "upperBound": -0.45999999999999996,
+            "label": "-0.6 - -0.46",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 255,
+                    "g": 248,
+                    "b": 188,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": -0.45999999999999996,
+            "upperBound": -0.32,
+            "label": "-0.46 - -0.32",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 254,
+                    "g": 236,
+                    "b": 157,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": -0.32,
+            "upperBound": -0.18000000000000005,
+            "label": "-0.32 - -0.18",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 254,
+                    "g": 222,
+                    "b": 128,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": -0.18000000000000005,
+            "upperBound": -0.040000000000000036,
+            "label": "-0.18 - -0.04",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 254,
+                    "g": 199,
+                    "b": 99,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": -0.040000000000000036,
+            "upperBound": 0.09999999999999998,
+            "label": "-0.04 - 0.1",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 253,
+                    "g": 172,
+                    "b": 73,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": 0.09999999999999998,
+            "upperBound": 0.23999999999999988,
+            "label": "0.1 - 0.24",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 253,
+                    "g": 146,
+                    "b": 62,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": 0.23999999999999988,
+            "upperBound": 0.3799999999999999,
+            "label": "0.24 - 0.38",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 245,
+                    "g": 95,
+                    "b": 44,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": 0.3799999999999999,
+            "upperBound": 0.5199999999999999,
+            "label": "0.38 - 0.52",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 227,
+                    "g": 44,
+                    "b": 33,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": 0.5199999999999999,
+            "upperBound": 0.66,
+            "label": "0.52 - 0.66",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 191,
+                    "g": 2,
+                    "b": 37,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "noDataColor": {
+          "type": "CIMRGBColor",
+          "r": 205,
+          "g": 205,
+          "b": 205,
+          "alphaValue": 100
+        },
+        "resampling": "CIMResamplingNearestNeighbor"
+      }
+    }
+  ],
+  "version": "3.0.0",
+  "build": 33358
+}

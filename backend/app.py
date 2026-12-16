@@ -4253,31 +4253,133 @@ def api_v15_export_patches(body: dict):
         raise HTTPException(400, f"图斑导出失败：{e}")
 
 
+def _crs_text(crs) -> str:
+    """CRS 转字符串（兼容 rasterio CRS / pyproj CRS / 字符串 / None）。"""
+    if crs is None:
+        return ""
+    if hasattr(crs, "to_string"):
+        try:
+            return crs.to_string().strip()
+        except Exception:
+            pass
+    return str(crs).strip()
+
+
+def _crs_from_text(txt: str):
+    from pyproj import CRS
+    try:
+        return CRS.from_user_input(str(txt))
+    except Exception:
+        return None
+
+
+def _same_crs(a, b) -> bool:
+    ca, cb = _crs_from_text(a), _crs_from_text(b)
+    if ca is None or cb is None:
+        return False
+    try:
+        return bool(ca.equals(cb))
+    except Exception:
+        return False
+
+
+def _geom_declared_crs(obj) -> str:
+    """读取 GeoJSON 内声明的 CRS（GeoJSON 2008 crs 成员或自定义 crs 字段）。"""
+    if isinstance(obj, dict):
+        c = obj.get("crs")
+        if isinstance(c, dict):
+            props = c.get("properties") if isinstance(c.get("properties"), dict) else c
+            nm = props.get("name") or props.get("code")
+            if nm:
+                return str(nm).strip()
+        elif isinstance(c, str) and c.strip():
+            return c.strip()
+    return ""
+
+
+def _project_geom_to_grid(geom, src_crs, dst_crs, label="评价范围"):
+    """把范围几何从输入坐标系投影到影像网格坐标系。
+
+    GeoJSON 默认按 WGS84（EPSG:4326）解释；坐标超出经纬度范围而声明为经纬度时明确阻断，
+    影像或几何缺少坐标系依据时给出可操作提示，不猜测坐标系。
+    返回 (投影后几何, 是否发生投影)。
+    """
+    from pyproj import Transformer
+    from shapely import transform as _shp_transform
+    dst_txt = _crs_text(dst_crs)
+    if not dst_txt:
+        raise HTTPException(
+            400, f"影像缺少坐标系信息（CRS），无法将{label}投影到影像网格；请为影像补充 CRS 或改用带坐标系的影像")
+    dst = _crs_from_text(dst_txt)
+    if dst is None:
+        raise HTTPException(
+            400, f"影像坐标系无法识别（CRS={dst_txt}），无法将{label}投影到影像网格；请检查影像 CRS 定义")
+    src_txt = str(src_crs or "").strip()
+    src = _crs_from_text(src_txt) if src_txt else None
+    if src is None:
+        detail = f"坐标系无法识别（CRS={src_txt}）" if src_txt else "缺少坐标系信息（CRS）"
+        raise HTTPException(
+            400, f"{label}{detail}，无法投影到影像网格（{dst_txt}）；GeoJSON 默认按 WGS84（EPSG:4326）解释，"
+                 f"投影坐标请通过 geometry_crs 明确指定（如 EPSG:32650）")
+    if src.is_geographic:
+        b = [float(v) for v in geom.bounds]
+        if b and (b[0] < -180.5 or b[2] > 180.5 or b[1] < -90.5 or b[3] > 90.5):
+            raise HTTPException(
+                400, f"{label}坐标超出经纬度范围（疑似投影坐标）而声明为 {src_txt}；"
+                     f"请通过 geometry_crs 指定正确坐标系（如 EPSG:32650），或按 WGS84 经纬度重新提供")
+    if src.equals(dst):
+        return geom, False
+    tr = Transformer.from_crs(src, dst, always_xy=True)
+
+    def _fn(coords):
+        x, y = tr.transform(coords[:, 0], coords[:, 1])
+        return np.column_stack([x, y])
+
+    return _shp_transform(geom, _fn), True
+
+
 @app.post("/api/mining/v15/reclamation/evaluate")
-def api_v15_reclamation(body: dict):
+def api_v15_reclamation(body: dict, response: Response = None):
     """M08-01/02：复垦地块七项指标；条件不足的指标写明原因，不编造数值。
 
     所有期次（before/after/current/series）一次性读入并对齐到同一标准网格，
-    再交给复垦评价，避免各期各自取网格导致错位。
+    再交给复垦评价，避免各期各自取网格导致错位。范围几何统一投影到影像网格坐标系后
+    再用于预检、掩膜、指标计算、对照区与导出。
     """
     gopts, params = _split_options(body.get("options"))
     clip = _resolve_clip(body.get("clip"))
     need = list(body.get("indices") or ["FVC", "BSI"])
 
-    # R3-03：范围模式必须明确——合法分区 / 显式几何 / 明确全区（scope=full）。
-    # 指定分区无法解析（不存在、跨项目）时明确报错，绝不默认对全图生成地块指标。
+    # R3-03 / R4-02：范围模式必须明确——合法分区 / 显式几何 / 明确全区（scope=full）。
+    # 显式 scope=zone 严格校验项目与分区，缺参直接阻断；未带 scope 的旧请求按参数推断并标注 legacy。
+    from shapely.geometry import shape as _shp_shape
+    from shapely.geometry import box as _shp_box
+
     project_id = str(body.get("project_id") or body.get("project") or "").strip()
     zone_req = str(body.get("zone_id") or "").strip()
     parcel_id_req = str(body.get("parcel_id") or "").strip()
-    scope_req = str(body.get("scope") or body.get("range_mode") or "").strip().lower()
-    full_extent = bool(body.get("full_extent")) or scope_req in (
-        "full", "all", "full_extent", "全区")
+    scope_raw = str(body.get("scope") or body.get("range_mode") or "").strip()
+    scope_l = scope_raw.lower()
     geometry_raw = body.get("geometry") or body.get("geojson")
-    if scope_req in ("geometry", "explicit", "explicit_geometry", "geojson") \
-            and not geometry_raw:
-        raise HTTPException(400, "范围模式为显式几何时必须提供 geometry")
+    geom_crs_in = str(body.get("geometry_crs") or body.get("geojson_crs")
+                      or body.get("crs") or "").strip()
+    zone_scope = {"zone", "parcel", "分区", "地块"}
+    geom_scope = {"geometry", "explicit", "explicit_geometry", "geojson", "几何"}
+    full_scope = {"full", "all", "full_extent", "全区"}
+    if scope_l and scope_l not in (zone_scope | geom_scope | full_scope):
+        raise HTTPException(
+            400, f"不支持的范围模式 scope={scope_raw}；可选 zone（项目分区）/ geometry（显式几何）/ full（明确全区）")
+    scope_req = ("zone" if scope_l in zone_scope else
+                 "geometry" if scope_l in geom_scope else
+                 "full" if scope_l in full_scope else "")
+    if bool(body.get("full_extent")) and scope_req not in ("", "full"):
+        raise HTTPException(400, "full_extent=true 与所选范围模式冲突；请仅使用 scope=full 或 scope=zone/geometry 之一")
+    full_extent = bool(body.get("full_extent")) or scope_req == "full"
+    if scope_req == "geometry" and not geometry_raw:
+        raise HTTPException(400, "范围模式为显式几何（scope=geometry）时必须提供 geometry")
     if full_extent and (zone_req or geometry_raw):
         raise HTTPException(400, "明确全区模式（scope=full）不能同时指定分区或几何")
+
     zones_map = []
     if project_id:
         try:
@@ -4286,92 +4388,115 @@ def api_v15_reclamation(body: dict):
                                   "type": z.get("type"), "version": z.get("version")})
         except Exception:
             zones_map = []
-    zone_sel = zone_req or (
-        parcel_id_req if (project_id and parcel_id_req and not geometry_raw
-                          and scope_req not in ("geometry", "explicit",
-                                                "explicit_geometry", "geojson"))
-        else "")
-    zone_meta = None
-    if not full_extent and zone_sel:
-        if not project_id:
-            raise HTTPException(400, f"指定分区 {zone_sel} 需同时提供 project_id 以核对分区归属")
-        all_zones = projects_mod.list_zones(project_id, active_only=False)
-        zone_meta = next((z for z in all_zones
-                          if str(z.get("zone_id")) == zone_sel), None)
-        if zone_meta is None:
-            other = None
-            try:
-                for p in projects_mod.list_projects() or []:
-                    pid2 = p.get("project_id")
-                    if not pid2 or pid2 == project_id:
-                        continue
-                    zz = next((z for z in projects_mod.list_zones(pid2, active_only=False)
-                               if str(z.get("zone_id")) == zone_sel), None)
-                    if zz:
-                        other = (pid2, zz)
-                        break
-            except Exception:
-                other = None
-            if other:
-                raise HTTPException(
-                    409, f"指定分区 {zone_sel} 属于项目 {other[0]}，与请求项目 "
-                         f"{project_id} 不一致（跨项目分区不可用）")
-            raise HTTPException(
-                404, f"指定分区不存在或不属于项目 {project_id}：{zone_sel}；"
-                     f"如确需全图统计请显式设置 scope=full")
 
-    from shapely.geometry import shape as _shp_shape
-    geom_obj = None
+    def _lookup_zone(pid, zsel):
+        if not pid:
+            raise HTTPException(400, f"指定分区 {zsel} 需同时提供 project_id 以核对分区归属")
+        all_zones = projects_mod.list_zones(pid, active_only=False)
+        zm = next((z for z in all_zones if str(z.get("zone_id")) == zsel), None)
+        if zm is not None:
+            return zm
+        other = None
+        try:
+            for p in projects_mod.list_projects() or []:
+                pid2 = p.get("project_id")
+                if not pid2 or pid2 == pid:
+                    continue
+                zz = next((z for z in projects_mod.list_zones(pid2, active_only=False)
+                           if str(z.get("zone_id")) == zsel), None)
+                if zz:
+                    other = (pid2, zz)
+                    break
+        except Exception:
+            other = None
+        if other:
+            raise HTTPException(
+                409, f"指定分区 {zsel} 属于项目 {other[0]}，与请求项目 {pid} 不一致（跨项目分区不可用）")
+        raise HTTPException(
+            404, f"指定分区不存在或不属于项目 {pid}：{zsel}；如确需全图统计请显式设置 scope=full")
+
+    zone_meta = None
+    zone_raw = None
+    zone_source_crs = ""
+    explicit_raw = None
+    explicit_source_crs = ""
+    if geometry_raw:
+        try:
+            explicit_raw = _shp_shape(geometry_raw)
+        except Exception as e:
+            raise HTTPException(400, f"评价范围几何解析失败：{e}")
+        explicit_source_crs = geom_crs_in or _geom_declared_crs(geometry_raw) or "EPSG:4326"
+
     scope_mode = "full_extent"
     geometry_source = "explicit_full_extent"
     if full_extent:
         scope_mode, geometry_source = "full_extent", "explicit_full_extent"
-    elif zone_meta is not None:
+    elif scope_req == "zone":
+        if not project_id:
+            raise HTTPException(
+                400, "范围模式为按项目分区（scope=zone）时必须提供 project_id 与 zone_id，不能省略范围参数按全图计算")
+        zsel = zone_req or parcel_id_req
+        if not zsel:
+            raise HTTPException(
+                400, "范围模式为按项目分区（scope=zone）时必须提供 zone_id（项目分区编号），不能省略范围参数按全图计算")
+        if geometry_raw:
+            raise HTTPException(400, "范围模式 zone 仅按项目分区计算；如需提交显式几何请改用 scope=geometry")
+        zone_meta = _lookup_zone(project_id, zsel)
         scope_mode, geometry_source = "zone", "zone_geometry"
+    elif scope_req == "geometry":
+        if zone_req:
+            raise HTTPException(400, "范围模式 geometry 不能同时指定 zone_id；如需按项目分区请改用 scope=zone")
+        scope_mode, geometry_source = "explicit_geometry", "explicit_geometry"
+    else:
+        # 旧版兼容：未显式给 scope，按参数推断，单独标注 legacy_inferred / legacy_unscoped 便于区分追踪
+        if geometry_raw:
+            if zone_req:
+                zone_meta = _lookup_zone(project_id, zone_req)
+                scope_mode, geometry_source = "zone", "zone_geometry"
+            else:
+                scope_mode, geometry_source = "explicit_geometry", "explicit_geometry"
+        else:
+            zsel = zone_req or (parcel_id_req if (project_id and parcel_id_req) else "")
+            if zsel:
+                zone_meta = _lookup_zone(project_id, zsel)
+                scope_mode, geometry_source = "zone", "zone_geometry"
+            elif project_id:
+                raise HTTPException(
+                    400, "缺少评价范围：请指定项目分区 zone_id、显式 geometry 或显式全区 scope=full")
+            # 兼容旧调用仅传地块标签（无项目/无分区/无几何）：按全图，明确标注 legacy 并可追踪
+            else:
+                scope_mode, geometry_source = "full_extent_legacy", "legacy_unscoped_full_extent"
+
+    if zone_meta is not None:
         zg = zone_meta.get("geojson")
         if zg:
-            zgeom = _shp_shape(zg)
-            if geometry_raw:
-                try:
-                    g = _shp_shape(geometry_raw)
-                    same = (zgeom.is_valid and g.is_valid and
-                            zgeom.symmetric_difference(g).area
-                            <= max(1e-12, zgeom.area * 1e-6))
-                except Exception:
-                    same = False
-                if not same:
-                    raise HTTPException(
-                        400, "显式几何与指定分区几何不一致，请仅传其一或改用 scope=geometry")
-                geom_obj = g
-                geometry_source = "zone_and_explicit_geometry_consistent"
-            else:
-                geom_obj = zgeom
+            try:
+                zone_raw = _shp_shape(zg)
+            except Exception as e:
+                raise HTTPException(400, f"项目分区几何解析失败：{e}")
+            zone_source_crs = str(zone_meta.get("crs") or _geom_declared_crs(zg) or "EPSG:4326").strip()
         elif zone_meta.get("bbox"):
-            from shapely.geometry import box as _shp_box
-            geom_obj = _shp_box(*[float(v) for v in zone_meta["bbox"]])
+            zone_raw = _shp_box(*[float(v) for v in zone_meta["bbox"]])
+            zone_source_crs = str(zone_meta.get("crs") or "EPSG:4326").strip()
             geometry_source = "zone_bbox"
         else:
-            raise HTTPException(400, f"分区 {zone_sel} 缺少可用几何/外包框，无法确定评价范围")
-    elif geometry_raw:
-        scope_mode, geometry_source = "explicit_geometry", "explicit_geometry"
-        geom_obj = _shp_shape(geometry_raw)
-    else:
-        if project_id:
-            raise HTTPException(
-                400, "缺少评价范围：请指定项目分区 zone_id、显式 geometry 或显式全区 scope=full")
-        # 兼容旧页面仅传地块标签（无项目/无分区/无几何）的独立调用：仍按全图，
-        # 但明确标注为 legacy，不等同于“指定分区无效后回退全图”。
-        scope_mode, geometry_source = "full_extent_legacy", "legacy_unscoped_full_extent"
-    if geom_obj is not None:
+            raise HTTPException(400, f"分区 {zone_meta.get('zone_id')} 缺少可用几何/外包框，无法确定评价范围")
+
+    for _label, _g in (("评价范围", explicit_raw), ("项目分区几何", zone_raw)):
+        if _g is None:
+            continue
         try:
-            if bool(geom_obj.is_empty) or float(geom_obj.area) <= 0:
+            if bool(_g.is_empty) or float(_g.area) <= 0:
                 raise HTTPException(400, "评价范围为空（几何为空或面积为 0），无法计算地块指标")
-            if not bool(geom_obj.is_valid):
+            if not bool(_g.is_valid):
                 raise HTTPException(400, "评价范围几何无效（自相交或无效多边形），请修正后重试")
         except HTTPException:
             raise
         except Exception as e:
             raise HTTPException(400, f"评价范围几何无效：{e}")
+
+    compat_source = ("explicit" if scope_req else
+                     "legacy_unscoped" if scope_mode == "full_extent_legacy" else "legacy_inferred")
     scope_info = {
         "mode": scope_mode,
         "project_id": project_id or None,
@@ -4382,6 +4507,13 @@ def api_v15_reclamation(body: dict):
         "geometry_source": geometry_source,
         "explicit_full_extent": bool(full_extent),
         "legacy_unscoped": scope_mode == "full_extent_legacy",
+        "requested_scope": scope_raw or None,
+        "compat_source": compat_source,
+        "legacy_inferred": compat_source == "legacy_inferred",
+        "geometry_crs": (zone_source_crs if (zone_raw is not None and explicit_raw is None)
+                         else explicit_source_crs or None) if (zone_raw is not None or explicit_raw is not None) else None,
+        "raster_crs": None,
+        "reprojected": False,
     }
 
     # 先收集全部期次规格，一次 _load_rasters 统一网格
@@ -4398,6 +4530,47 @@ def api_v15_reclamation(body: dict):
     specs = [{"period": label, "scene_id": sp["scene_id"], "indices": need}
              for _key, label, sp in jobs]
     arrays, prof0, _meta = _load_rasters(specs, body.get("bbox"), params, gopts, clip)
+
+    # R4-02：把 WGS84 项目分区/显式 GeoJSON 统一投影到影像网格坐标系，再做预检、掩膜与指标计算
+    raster_crs_txt = _crs_text(prof0.get("crs"))
+    scope_info["raster_crs"] = raster_crs_txt or None
+    geom_obj = None
+    if zone_raw is not None or explicit_raw is not None:
+        zone_proj = explicit_proj = None
+        reproj_any = False
+        if zone_raw is not None:
+            zone_proj, r1 = _project_geom_to_grid(zone_raw, zone_source_crs, raster_crs_txt, "项目分区几何")
+            reproj_any = reproj_any or r1
+        if explicit_raw is not None:
+            explicit_proj, r2 = _project_geom_to_grid(explicit_raw, explicit_source_crs, raster_crs_txt, "评价范围几何")
+            reproj_any = reproj_any or r2
+        if zone_proj is not None and explicit_proj is not None:
+            area_ref = max(float(zone_proj.area), 1e-9)
+            try:
+                same = bool(zone_proj.is_valid and explicit_proj.is_valid and
+                            zone_proj.symmetric_difference(explicit_proj).area
+                            <= max(1e-6, area_ref * 1e-5))
+            except Exception:
+                same = False
+            if not same:
+                raise HTTPException(
+                    400, "显式几何与指定分区几何不一致（已投影到影像网格比较），请仅传其一或改用 scope=geometry")
+            if scope_mode == "zone":
+                geometry_source = "zone_and_explicit_geometry_consistent"
+                geom_obj = zone_proj
+            else:
+                geom_obj = explicit_proj
+        elif zone_proj is not None:
+            geom_obj = zone_proj
+        else:
+            geom_obj = explicit_proj
+        if geom_obj is None or geom_obj.is_empty or float(geom_obj.area) <= 0:
+            raise HTTPException(400, "评价范围为空（投影后几何为空或面积为 0），无法计算地块指标")
+        if not bool(geom_obj.is_valid):
+            raise HTTPException(400, "评价范围几何无效（投影后自相交或无效多边形），请修正后重试")
+        scope_info["reprojected"] = bool(reproj_any)
+        scope_info["geometry_source"] = geometry_source
+        scope_info["geometry_crs"] = explicit_source_crs if explicit_proj is not None else zone_source_crs
 
     def _entry(label, spec):
         return {"date": spec.get("date"), "arrays": {
@@ -4428,30 +4601,65 @@ def api_v15_reclamation(body: dict):
         c_arrays, c_prof, _cm = _load_rasters(c_specs, ctrl_body.get("bbox") or body.get("bbox"),
                                              params, gopts, None)
         from .indices.utils import align_to_grid
+        from rasterio.warp import reproject as _rw_reproject, Resampling as _RWResampling
+        c_crs_txt = _crs_text(c_prof.get("crs"))
+        c_crs_diff = bool(c_crs_txt and raster_crs_txt and not _same_crs(c_crs_txt, raster_crs_txt))
+        if bool(c_crs_txt) != bool(raster_crs_txt):
+            raise HTTPException(
+                400, "对照区影像与主影像坐标系信息不一致（一方缺少 CRS），无法可靠对齐；请补充影像 CRS 或改用同坐标系影像")
         ctrl_arrs = {}
         for k in need:
             kk = k.upper()
             arr = c_arrays[(ctrl_label, kk)]
-            if arr.shape != (int(prof0["height"]), int(prof0["width"])) or \
+            if c_crs_diff:
+                # 对照区与主影像坐标系不同：按 CRS 重投影到主影像网格
+                dst = np.full((int(prof0["height"]), int(prof0["width"])), np.nan, dtype="float32")
+                _rw_reproject(
+                    source=np.asarray(arr, dtype="float32"), destination=dst,
+                    src_transform=c_prof["transform"], src_crs=c_crs_txt,
+                    dst_transform=prof0["transform"], dst_crs=raster_crs_txt,
+                    src_nodata=np.nan, dst_nodata=np.nan, resampling=_RWResampling.bilinear)
+                arr = dst
+            elif arr.shape != (int(prof0["height"]), int(prof0["width"])) or \
                     c_prof.get("transform") != prof0.get("transform"):
                 arr = align_to_grid(arr, c_prof["transform"], prof0["transform"],
                                     (int(prof0["height"]), int(prof0["width"])),
                                     fill=np.nan, resampling="bilinear")
             ctrl_arrs[kk] = arr
+        ctrl_info = {"geometry_crs": None, "raster_crs": raster_crs_txt or None,
+                     "reprojected": False, "mask_pixels": None}
         cgj = ctrl_body.get("geojson") or ctrl_body.get("geometry")
         if cgj:
-            from shapely.geometry import shape as _shp_shape
             from . import mine_stats as _ms
-            mask = _ms.rasterize_zone({"geometry": _shp_shape(cgj)}, prof0,
+            try:
+                cg_raw = _shp_shape(cgj)
+            except Exception as e:
+                raise HTTPException(400, f"对照区几何解析失败：{e}")
+            if cg_raw.is_empty or float(cg_raw.area) <= 0:
+                raise HTTPException(400, "对照区范围为空（几何为空或面积为 0），无法计算相对恢复水平")
+            if not cg_raw.is_valid:
+                raise HTTPException(400, "对照区几何无效（自相交或无效多边形），请修正后重试")
+            c_src = str(ctrl_body.get("geometry_crs") or ctrl_body.get("crs")
+                        or _geom_declared_crs(cgj) or "EPSG:4326").strip()
+            # R4-02：对照区几何与评价范围同一口径，先投影到影像网格坐标系再掩膜
+            cg_proj, c_reproj = _project_geom_to_grid(cg_raw, c_src, raster_crs_txt, "对照区几何")
+            mask = _ms.rasterize_zone({"geometry": cg_proj}, prof0,
                                       bool(ctrl_body.get("all_touched", False)))
+            n_ctrl = int(mask.sum())
+            if n_ctrl == 0:
+                raise HTTPException(
+                    400, "对照区范围为空：与影像网格无重叠像元，无法计算相对恢复水平；请检查对照区几何或坐标系")
             for kk in list(ctrl_arrs):
                 a = np.asarray(ctrl_arrs[kk], float).copy()
                 a[~mask] = np.nan
                 ctrl_arrs[kk] = a
+            ctrl_info.update({"geometry_crs": c_src, "reprojected": bool(c_reproj),
+                              "mask_pixels": n_ctrl})
         parcel["control"] = {"date": ctrl_body.get("date"),
                              "scene_id": ctrl_body["scene_id"],
                              "arrays": ctrl_arrs,
-                             "matches": bool(ctrl_body.get("matches", True))}
+                             "matches": bool(ctrl_body.get("matches", True)),
+                             **ctrl_info}
     elif ctrl_body:
         parcel["control"] = ctrl_body
     if body.get("rsei"):
@@ -4466,9 +4674,15 @@ def api_v15_reclamation(body: dict):
             zmask = _rfeatures.rasterize(
                 [(_shp_mapping(geom_obj), 1)], out_shape=shape,
                 transform=prof0["transform"], fill=0, dtype="uint8").astype(bool)
-            if int(zmask.sum()) == 0:
+            n_mask = int(zmask.sum())
+            if n_mask == 0:
                 raise HTTPException(400, "评价范围为空：与当前影像网格无重叠像元，无法计算地块指标")
-            scope_info["mask_pixels"] = int(zmask.sum())
+            scope_info["mask_pixels"] = n_mask
+            try:
+                scope_info["mask_area_m2"] = round(
+                    n_mask * float(mining.pixel_area_m2(prof0)), 4)
+            except Exception:
+                scope_info["mask_area_m2"] = None
         except HTTPException:
             raise
         except Exception as e:
@@ -4491,9 +4705,45 @@ def api_v15_reclamation(body: dict):
         "geometry_source": scope_info["geometry_source"],
         "explicit_full_extent": bool(full_extent),
         "mask_pixels": scope_info.get("mask_pixels"),
+        "mask_area_m2": scope_info.get("mask_area_m2"),
+        "geometry_crs": scope_info.get("geometry_crs"),
+        "raster_crs": scope_info.get("raster_crs"),
+        "reprojected": scope_info.get("reprojected"),
+        "compat_source": scope_info.get("compat_source"),
     }
     rep["scope"] = scope_info
     rep["scope_mode"] = scope_info["mode"]
+    if isinstance(parcel.get("control"), dict) and parcel["control"].get("scene_id") \
+            and isinstance(parcel["control"].get("arrays"), dict):
+        _c = parcel["control"]
+        rep["control_scope"] = {
+            "scene_id": _c.get("scene_id"), "date": _c.get("date"),
+            "geometry_crs": _c.get("geometry_crs"), "raster_crs": _c.get("raster_crs"),
+            "reprojected": bool(_c.get("reprojected")),
+            "mask_pixels": _c.get("mask_pixels"),
+            "matches": bool(_c.get("matches", True)),
+        }
+    # R4-02：范围口径可追踪（响应头 + 日志），区分显式请求与旧版兼容推断
+    if response is not None:
+        try:
+            response.headers["X-RS-Scope-Mode"] = str(scope_info.get("mode") or "")
+            response.headers["X-RS-Scope-Source"] = str(scope_info.get("compat_source") or "")
+            response.headers["X-RS-Scope-Crs"] = str(scope_info.get("raster_crs") or "")
+            if scope_info.get("mask_pixels") is not None:
+                response.headers["X-RS-Scope-Mask-Pixels"] = str(scope_info["mask_pixels"])
+        except Exception:
+            pass
+    try:
+        logger.info(
+            "reclamation scope: mode=%s source=%s requested=%s project=%s zone=%s "
+            "geometry_crs=%s raster_crs=%s reprojected=%s mask_pixels=%s",
+            scope_info.get("mode"), scope_info.get("compat_source"),
+            scope_info.get("requested_scope"), project_id or "-",
+            scope_info.get("zone_id") or "-", scope_info.get("geometry_crs") or "-",
+            scope_info.get("raster_crs") or "-", scope_info.get("reprojected"),
+            scope_info.get("mask_pixels"))
+    except Exception:
+        pass
     # 趋势数据（有年度序列时随评价一并返回，前端直接绘图）
     try:
         trend = mining.v15_trend_data(rep, parcel)

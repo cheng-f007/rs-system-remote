@@ -1599,13 +1599,15 @@
         <label>地块名称 <input id="v2-mr-name" placeholder="如 一号排土场东侧"></label>
         <label>复垦实施日期 <input id="v2-mr-date" type="date"></label>
         <label>指数（逗号分隔） <input id="v2-mr-indices" value="FVC,BSI"></label>
-        <label style="grid-column:1/-1">评价范围几何（GeoJSON，范围模式=显式几何时必填，可含内环）
+        <label style="grid-column:1/-1">评价范围几何（GeoJSON，范围模式=显式几何时必填，可含内环；默认 WGS84 经纬度）
           <input id="v2-mr-geo" placeholder='{"type":"Polygon","coordinates":[[...]]}'></label>
+        <label>评价范围坐标系（GeoJSON 默认 WGS84） <input id="v2-mr-geo-crs" placeholder="可空，如 EPSG:32650"></label>
         <label>前期场景（复垦前） <select id="v2-mr-before"></select></label>
         <label>中期场景（复垦后） <select id="v2-mr-after"></select></label>
         <label>当前场景 <select id="v2-mr-current"></select></label>
         <label>对照区场景（矿界外自然植被） <select id="v2-mr-control"></select></label>
         <label>对照区几何（GeoJSON，可留空） <input id="v2-mr-control-geo" placeholder='可选：{"type":"Polygon","coordinates":[...]}'></label>
+        <label>对照区坐标系（默认 WGS84） <input id="v2-mr-control-crs" placeholder="可空，如 EPSG:32650"></label>
         <label style="grid-column:1/-1">年度序列场景（按住 Ctrl 可多选，至少 2 期用于恢复稳定性/二次退化/趋势）
           <select id="v2-mr-series" multiple size="3" style="width:100%"></select>
         </label>

@@ -1,0 +1,119 @@
+{
+  "project": "P9fb2a2afd9",
+  "boundary": {
+    "boundary_id": "B937c963243",
+    "version": 1,
+    "effective_date": "2025-01-01"
+  },
+  "periods": [
+    {
+      "period": "2025-01",
+      "run_id": "run_20261216_132826_a29e",
+      "status": "partial",
+      "scene_id": "SAMPLE_P1",
+      "baseline": {
+        "target_run_id": "run_20261216_132826_a29e",
+        "target_period": "2025-01",
+        "target_period_end": "2025-01-31",
+        "target_imaging_dates": [
+          "2025-01-10"
+        ],
+        "target_boundary_version": 1,
+        "target_boundary_retrospective": false,
+        "baseline_run_id": null,
+        "baseline_period": null,
+        "baseline_period_end": "",
+        "baseline_imaging_dates": [],
+        "baseline_boundary_version": null,
+        "baseline_boundary_retrospective": false
+      },
+      "review_confirmed_area": null
+    },
+    {
+      "period": "2025-03",
+      "run_id": "run_20261216_132826_6db5",
+      "status": "success",
+      "scene_id": "SAMPLE_P3",
+      "baseline": {
+        "target_run_id": "run_20261216_132826_6db5",
+        "target_period": "2025-03",
+        "target_period_end": "2025-03-31",
+        "target_imaging_dates": [
+          "2025-03-10"
+        ],
+        "target_boundary_version": 1,
+        "target_boundary_retrospective": false,
+        "baseline_run_id": "run_20261216_132826_a29e",
+        "baseline_period": "2025-01",
+        "baseline_period_end": "2025-01-31",
+        "baseline_imaging_dates": [
+          "2025-01-10"
+        ],
+        "baseline_boundary_version": 1,
+        "baseline_boundary_retrospective": false
+      },
+      "review_confirmed_area": null
+    },
+    {
+      "period": "2025-04",
+      "run_id": "run_20261216_132826_0d11",
+      "status": "success",
+      "scene_id": "SAMPLE_P4",
+      "baseline": {
+        "target_run_id": "run_20261216_132826_0d11",
+        "target_period": "2025-04",
+        "target_period_end": "2025-04-30",
+        "target_imaging_dates": [
+          "2025-04-10"
+        ],
+        "target_boundary_version": 1,
+        "target_boundary_retrospective": false,
+        "baseline_run_id": "run_20261216_132826_6db5",
+        "baseline_period": "2025-03",
+        "baseline_period_end": "2025-03-31",
+        "baseline_imaging_dates": [
+          "2025-03-10"
+        ],
+        "baseline_boundary_version": 1,
+        "baseline_boundary_retrospective": false
+      },
+      "review_confirmed_area": null
+    },
+    {
+      "period": "2025-02",
+      "run_id": "run_20261216_132827_9489",
+      "status": "success",
+      "scene_id": "SAMPLE_P2",
+      "baseline": {
+        "target_run_id": "run_20261216_132827_9489",
+        "target_period": "2025-02",
+        "target_period_end": "2025-02-28",
+        "target_imaging_dates": [
+          "2025-02-10"
+        ],
+        "target_boundary_version": 1,
+        "target_boundary_retrospective": false,
+        "baseline_run_id": "run_20261216_132826_a29e",
+        "baseline_period": "2025-01",
+        "baseline_period_end": "2025-01-31",
+        "baseline_imaging_dates": [
+          "2025-01-10"
+        ],
+        "baseline_boundary_version": 1,
+        "baseline_boundary_retrospective": false
+      },
+      "review_confirmed_area": {
+        "confirmed_area": 24294.1035,
+        "counts": {
+          "pending": 0,
+          "confirmed": 1,
+          "rejected": 0,
+          "field_check": 0
+        },
+        "rejected_excluded_area": 0,
+        "unit": "m2",
+        "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。"
+      }
+    }
+  ]
+}

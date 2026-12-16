@@ -1,0 +1,647 @@
+{
+  "pack": "docs/e2e/sample_pack_round5_20261216",
+  "generated_at": "2026-12-16 13:28:30",
+  "ok": true,
+  "problems": [],
+  "manifest_files": 306,
+  "manifest_mismatches": [],
+  "open_check": {
+    "total": 306,
+    "opened": 306,
+    "failed": 0,
+    "failed_files": []
+  },
+  "runs": [
+    {
+      "period": "2025-01",
+      "run_id": "run_20261216_132826_a29e",
+      "status": "partial",
+      "indices": {
+        "NDVI": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_a29e/SAMPLE_P1/NDVI/NDVI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": -0.085145,
+          "mean_zone_table": -0.085145,
+          "mean_expected": -0.085145,
+          "match": true
+        },
+        "FVC": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_a29e/SAMPLE_P1/FVC@07dc2ba4/FVC.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.244792,
+          "mean_zone_table": 0.244792,
+          "mean_expected": 0.244792,
+          "match": true
+        },
+        "BSI": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_a29e/SAMPLE_P1/BSI/BSI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.24,
+          "mean_zone_table": 0.24,
+          "mean_expected": 0.24,
+          "match": true
+        }
+      }
+    },
+    {
+      "period": "2025-02",
+      "run_id": "run_20261216_132827_9489",
+      "status": "success",
+      "indices": {
+        "NDVI": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132827_9489/SAMPLE_P2/NDVI/NDVI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.221014,
+          "mean_zone_table": 0.221014,
+          "mean_expected": 0.221014,
+          "match": true
+        },
+        "FVC": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132827_9489/SAMPLE_P2/FVC@07dc2ba4/FVC.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.489583,
+          "mean_zone_table": 0.489583,
+          "mean_expected": 0.489583,
+          "match": true
+        },
+        "BSI": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132827_9489/SAMPLE_P2/BSI/BSI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": -0.04,
+          "mean_zone_table": -0.04,
+          "mean_expected": -0.04,
+          "match": true
+        }
+      }
+    },
+    {
+      "period": "2025-03",
+      "run_id": "run_20261216_132826_6db5",
+      "status": "success",
+      "indices": {
+        "NDVI": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_6db5/SAMPLE_P3/NDVI/NDVI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.527174,
+          "mean_zone_table": 0.527174,
+          "mean_expected": 0.527174,
+          "match": true
+        },
+        "FVC": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_6db5/SAMPLE_P3/FVC@07dc2ba4/FVC.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.734375,
+          "mean_zone_table": 0.734375,
+          "mean_expected": 0.734375,
+          "match": true
+        },
+        "BSI": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_6db5/SAMPLE_P3/BSI/BSI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": -0.32,
+          "mean_zone_table": -0.32,
+          "mean_expected": -0.32,
+          "match": true
+        }
+      }
+    },
+    {
+      "period": "2025-04",
+      "run_id": "run_20261216_132826_0d11",
+      "status": "success",
+      "indices": {
+        "NDVI": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_0d11/SAMPLE_P4/NDVI/NDVI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.756793,
+          "mean_zone_table": 0.756793,
+          "mean_expected": 0.756793,
+          "match": true
+        },
+        "FVC": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_0d11/SAMPLE_P4/FVC@07dc2ba4/FVC.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.917969,
+          "mean_zone_table": 0.917969,
+          "mean_expected": 0.917969,
+          "match": true
+        },
+        "BSI": {
+          "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_0d11/SAMPLE_P4/BSI/BSI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": -0.53,
+          "mean_zone_table": -0.53,
+          "mean_expected": -0.53,
+          "match": true
+        }
+      }
+    }
+  ],
+  "index_check": {
+    "2025-01": {
+      "NDVI": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_a29e/SAMPLE_P1/NDVI/NDVI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": -0.085145,
+        "mean_zone_table": -0.085145,
+        "mean_expected": -0.085145,
+        "match": true
+      },
+      "FVC": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_a29e/SAMPLE_P1/FVC@07dc2ba4/FVC.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.244792,
+        "mean_zone_table": 0.244792,
+        "mean_expected": 0.244792,
+        "match": true
+      },
+      "BSI": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_a29e/SAMPLE_P1/BSI/BSI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.24,
+        "mean_zone_table": 0.24,
+        "mean_expected": 0.24,
+        "match": true
+      }
+    },
+    "2025-02": {
+      "NDVI": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132827_9489/SAMPLE_P2/NDVI/NDVI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.221014,
+        "mean_zone_table": 0.221014,
+        "mean_expected": 0.221014,
+        "match": true
+      },
+      "FVC": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132827_9489/SAMPLE_P2/FVC@07dc2ba4/FVC.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.489583,
+        "mean_zone_table": 0.489583,
+        "mean_expected": 0.489583,
+        "match": true
+      },
+      "BSI": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132827_9489/SAMPLE_P2/BSI/BSI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": -0.04,
+        "mean_zone_table": -0.04,
+        "mean_expected": -0.04,
+        "match": true
+      }
+    },
+    "2025-03": {
+      "NDVI": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_6db5/SAMPLE_P3/NDVI/NDVI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.527174,
+        "mean_zone_table": 0.527174,
+        "mean_expected": 0.527174,
+        "match": true
+      },
+      "FVC": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_6db5/SAMPLE_P3/FVC@07dc2ba4/FVC.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.734375,
+        "mean_zone_table": 0.734375,
+        "mean_expected": 0.734375,
+        "match": true
+      },
+      "BSI": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_6db5/SAMPLE_P3/BSI/BSI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": -0.32,
+        "mean_zone_table": -0.32,
+        "mean_expected": -0.32,
+        "match": true
+      }
+    },
+    "2025-04": {
+      "NDVI": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_0d11/SAMPLE_P4/NDVI/NDVI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.756793,
+        "mean_zone_table": 0.756793,
+        "mean_expected": 0.756793,
+        "match": true
+      },
+      "FVC": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_0d11/SAMPLE_P4/FVC@07dc2ba4/FVC.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.917969,
+        "mean_zone_table": 0.917969,
+        "mean_expected": 0.917969,
+        "match": true
+      },
+      "BSI": {
+        "tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_0d11/SAMPLE_P4/BSI/BSI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": -0.53,
+        "mean_zone_table": -0.53,
+        "mean_expected": -0.53,
+        "match": true
+      }
+    }
+  },
+  "exports": [
+    "GIS成果包_2025-04.zip",
+    "专题图_NDVI_2025-04.pdf",
+    "专题图_NDVI_2025-04.png",
+    "分区统计_2025-04.csv",
+    "分区统计_2025-04.json",
+    "分区统计_2025-04.xlsx",
+    "变化图斑_2025-04.csv",
+    "变化图斑_2025-04.gpkg",
+    "变化图斑_2025-04.json",
+    "各期基准边界影像图斑归档对照.json",
+    "复垦评价_2025-04.json",
+    "对比图_NDVI_2025-01_2025-04.pdf",
+    "对比图_NDVI_2025-01_2025-04.png",
+    "整批归档_2025-04.zip",
+    "监测报告_2025-04_确认版.docx",
+    "监测报告_2025-04_确认版.pdf"
+  ],
+  "report_check": {
+    "pdf": true,
+    "docx": true,
+    "zip": true,
+    "reclamation_json": true,
+    "pdf_bytes": 113375,
+    "docx_bytes": 3870,
+    "pdf_header": "%PDF-",
+    "pdf_sha256": "3ab588255ef92be99f65d9a0ffacc7ebd14a58f247d969e8273c0e11d03c94a9",
+    "docx_sha256": "fe656a674568188bf0f3bbebed20ce60eab701534fd512c5890e4a9f1a096aab"
+  },
+  "archive_check": {
+    "path": "docs/e2e/sample_pack_round5_20261216/04_exports/整批归档_2025-04.zip",
+    "entries": [
+      {
+        "name": "10监测报告/二轮四期样包矿 · 2025-04 监测报告（已确认 v1）_r_20261216_132826_d24c.docx",
+        "bytes": 3870
+      },
+      {
+        "name": "10监测报告/二轮四期样包矿 · 2025-04 监测报告（已确认 v1）_r_20261216_132826_d24c.pdf",
+        "bytes": 113375
+      },
+      {
+        "name": "08专题地图/二轮样包 NDVI 单期图_2025-04.png",
+        "bytes": 194649
+      },
+      {
+        "name": "08专题地图/二轮样包 NDVI 对比图_2025-01_2025-04.png",
+        "bytes": 265405
+      },
+      {
+        "name": "05监测分区统计/zone_stats_2025-04.csv",
+        "bytes": 1055
+      },
+      {
+        "name": "05监测分区统计/分区统计_2025-04.xlsx",
+        "bytes": 2765
+      },
+      {
+        "name": "07变化图斑/patches_2025-04.csv",
+        "bytes": 860
+      },
+      {
+        "name": "07变化图斑/patches_2025-04.json",
+        "bytes": 5778
+      },
+      {
+        "name": "06多期变化分析/复垦评价_2025-04.json",
+        "bytes": 13707
+      },
+      {
+        "name": "11数据质量及处理记录/二轮样包_GIS成果_2025-04_22.zip",
+        "bytes": 7039
+      },
+      {
+        "name": "07变化图斑/patches_2025-04.gpkg",
+        "bytes": 98304
+      },
+      {
+        "name": "03遥感指数成果/NDVI.tif",
+        "bytes": 1602
+      },
+      {
+        "name": "03遥感指数成果/FVC.tif",
+        "bytes": 1598
+      },
+      {
+        "name": "03遥感指数成果/BSI.tif",
+        "bytes": 1609
+      },
+      {
+        "name": "manifest.json",
+        "bytes": 3596
+      }
+    ],
+    "mismatches": [],
+    "archive_manifest": {
+      "project_id": "P9fb2a2afd9",
+      "period": "2025-04",
+      "archive_mode": "full_batch",
+      "report_id": null,
+      "file_count": 14
+    },
+    "pdf_matches_export": true,
+    "docx_matches_export": true,
+    "reclamation_matches_export": true,
+    "pdf_sha256": "3ab588255ef92be99f65d9a0ffacc7ebd14a58f247d969e8273c0e11d03c94a9",
+    "docx_sha256": "fe656a674568188bf0f3bbebed20ce60eab701534fd512c5890e4a9f1a096aab"
+  },
+  "reclamation_check": {
+    "project": "P9fb2a2afd9",
+    "parcel_id": "R-ROUND2-01",
+    "zone_mapping": {
+      "project": "P9fb2a2afd9",
+      "parcel_id": "R-ROUND2-01",
+      "zone_id": "Za57403461b",
+      "zone_name": "一号采坑",
+      "mapped": true,
+      "zones": [
+        {
+          "zone_id": "Za57403461b",
+          "zone_name": "一号采坑",
+          "type": "pit",
+          "version": 1
+        }
+      ],
+      "mode": "zone",
+      "geometry_source": "zone_geometry",
+      "explicit_full_extent": false,
+      "mask_pixels": 256,
+      "mask_area_m2": 97176.4141,
+      "geometry_crs": "EPSG:4326",
+      "raster_crs": "EPSG:4326",
+      "reprojected": false,
+      "compat_source": "legacy_inferred"
+    },
+    "scope_mode": "zone",
+    "valid": true
+  },
+  "consistency_checks": [
+    {
+      "name": "n01_backfill_baseline_is_january",
+      "passed": true
+    },
+    {
+      "name": "n01_all_baselines_strictly_earlier",
+      "passed": true
+    },
+    {
+      "name": "n02_boundary_effective_all_periods",
+      "passed": true
+    },
+    {
+      "name": "n02_imaging_dates_recorded",
+      "passed": true
+    },
+    {
+      "name": "n03_all_results_have_manifest",
+      "passed": true
+    },
+    {
+      "name": "fvc_mean_monotonic_across_four_periods",
+      "passed": true
+    },
+    {
+      "name": "n05_feb_reviewed",
+      "passed": true
+    },
+    {
+      "name": "n05_april_patches_independent_pending",
+      "passed": true
+    },
+    {
+      "name": "report_confirmed_status",
+      "passed": true
+    },
+    {
+      "name": "report_no_pending_in_confirmed_text",
+      "passed": true
+    },
+    {
+      "name": "report_contains_batch_id",
+      "passed": true
+    },
+    {
+      "name": "reclamation_has_project_and_parcel",
+      "passed": true
+    },
+    {
+      "name": "archive_full_delivery_categories",
+      "passed": true
+    },
+    {
+      "name": "archive_delivery_file_types",
+      "passed": true
+    },
+    {
+      "name": "archive_confirmed_pdf_matches_export",
+      "passed": true
+    },
+    {
+      "name": "archive_confirmed_docx_matches_export",
+      "passed": true
+    },
+    {
+      "name": "archive_reclamation_json_matches_export",
+      "passed": true
+    },
+    {
+      "name": "archive_manifest_matches_project_period",
+      "passed": true
+    }
+  ],
+  "failed_consistency_checks": [],
+  "round5_scope_check": {
+    "pack": "docs/e2e/sample_pack_round5_20261216",
+    "checks": {
+      "zone_id": "Za57403461b",
+      "geometry_source_crs": "EPSG:4326",
+      "geometry_crs_declared": "EPSG:4326",
+      "raster_crs_actual": "EPSG:4326",
+      "reprojected_overall": false,
+      "independent_mask_pixels": 256,
+      "export_mask_pixels": 256,
+      "independent_pixel_area_m2": 379.5954,
+      "independent_mask_area_m2": 97176.4141,
+      "export_mask_area_m2": 97176.4141,
+      "fvc_before_tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_a29e/SAMPLE_P1/FVC@07dc2ba4/FVC.tif",
+      "fvc_current_tif": "03_results/__runs__/P9fb2a2afd9/run_20261216_132826_0d11/SAMPLE_P4/FVC@07dc2ba4/FVC.tif",
+      "independent_fvc_before_mean": 0.244792,
+      "independent_fvc_before_pixels": 256,
+      "independent_fvc_current_mean": 0.917969,
+      "independent_fvc_current_pixels": 256,
+      "independent_fvc_increment": 67.3177,
+      "export_fvc_increment": 67.3177,
+      "export_detail": {
+        "before_mean": 0.244792,
+        "current_mean": 0.917969
+      },
+      "checks": {
+        "mask_pixels_match": true,
+        "mask_area_match": true,
+        "raster_crs_match": true,
+        "reprojected_match": true,
+        "fvc_increment_match": true
+      },
+      "control_relative_check": {
+        "control_scope": {
+          "scene_id": "SAMPLE_CTRL",
+          "date": "2025-04-10",
+          "geometry_crs": "EPSG:4326",
+          "raster_crs": "EPSG:4326",
+          "reprojected": false,
+          "mask_pixels": 128,
+          "matches": true
+        },
+        "relative_recovery_level_value": -0.061198,
+        "expected_from_means": -0.061198,
+        "ratio": 0.9375,
+        "checks": {
+          "relative_formula_match": true,
+          "control_scope_consistent": true
+        }
+      },
+      "legacy_trace": {
+        "compat_source": "legacy_inferred",
+        "legacy_inferred": true,
+        "legacy_unscoped": false,
+        "requested_scope": null,
+        "explicit_full_extent": false,
+        "note": "样包构建器沿用旧调用（不带 scope），应标记 legacy_inferred 且仍按分区模式解析；显式请求为 explicit"
+      }
+    },
+    "problems": [],
+    "export_scope": {
+      "file": "docs/e2e/sample_pack_round5_20261216/04_exports/复垦评价_2025-04.json",
+      "scope": {
+        "mode": "zone",
+        "project_id": "P9fb2a2afd9",
+        "zone_id": "Za57403461b",
+        "zone_name": "一号采坑",
+        "requested_zone": "Za57403461b",
+        "parcel_id": "R-ROUND2-01",
+        "geometry_source": "zone_geometry",
+        "explicit_full_extent": false,
+        "legacy_unscoped": false,
+        "requested_scope": null,
+        "compat_source": "legacy_inferred",
+        "legacy_inferred": true,
+        "geometry_crs": "EPSG:4326",
+        "raster_crs": "EPSG:4326",
+        "reprojected": false,
+        "mask_pixels": 256,
+        "mask_area_m2": 97176.4141
+      },
+      "zone_mapping": {
+        "project": "P9fb2a2afd9",
+        "parcel_id": "R-ROUND2-01",
+        "zone_id": "Za57403461b",
+        "zone_name": "一号采坑",
+        "mapped": true,
+        "zones": [
+          {
+            "zone_id": "Za57403461b",
+            "zone_name": "一号采坑",
+            "type": "pit",
+            "version": 1
+          }
+        ],
+        "mode": "zone",
+        "geometry_source": "zone_geometry",
+        "explicit_full_extent": false,
+        "mask_pixels": 256,
+        "mask_area_m2": 97176.4141,
+        "geometry_crs": "EPSG:4326",
+        "raster_crs": "EPSG:4326",
+        "reprojected": false,
+        "compat_source": "legacy_inferred"
+      },
+      "control_scope": {
+        "scene_id": "SAMPLE_CTRL",
+        "date": "2025-04-10",
+        "geometry_crs": "EPSG:4326",
+        "raster_crs": "EPSG:4326",
+        "reprojected": false,
+        "mask_pixels": 128,
+        "matches": true
+      }
+    },
+    "ok": true
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "generated": "2026-12-16 13:22:27",
+  "raster": {
+    "crs": "EPSG:32650",
+    "transform": [
+      500000,
+      10,
+      0,
+      4420000,
+      0,
+      -10
+    ],
+    "shape": [
+      16,
+      16
+    ],
+    "pixel_m": 10,
+    "pixel_area_m2": 100.0
+  },
+  "inputs": {
+    "left_zone_wgs84": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            117.0,
+            39.93010856507781
+          ],
+          [
+            117.00093625657973,
+            39.930108561297835
+          ],
+          [
+            117.00093623694084,
+            39.92866697521228
+          ],
+          [
+            117.0,
+            39.92866697899206
+          ],
+          [
+            117.0,
+            39.93010856507781
+          ]
+        ]
+      ]
+    },
+    "left_hole_wgs84": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            117.0,
+            39.93010856507781
+          ],
+          [
+            117.00093625657973,
+            39.930108561297835
+          ],
+          [
+            117.00093623694084,
+            39.92866697521228
+          ],
+          [
+            117.0,
+            39.92866697899206
+          ],
+          [
+            117.0,
+            39.93010856507781
+          ]
+        ],
+        [
+          [
+            117.00023406291749,
+            39.92974816835382
+          ],
+          [
+            117.00046812583494,
+            39.92974816764509
+          ],
+          [
+            117.00046812706242,
+            39.92992836589177
+          ],
+          [
+            117.00023406353121,
+            39.9299283666005
+          ],
+          [
+            117.00023406291749,
+            39.92974816835382
+          ]
+        ]
+      ]
+    }
+  },
+  "cases": {
+    "geometry": {
+      "status": 200,
+      "ok": true,
+      "request_scope": "geometry",
+      "request_zone_id": null,
+      "api": {
+        "mask_pixels": 128,
+        "mask_area_m2": 12800.0,
+        "fvc_increment": 0.0,
+        "fvc_detail": {
+          "before_mean": 0.0,
+          "current_mean": 0.0
+        },
+        "scope": {
+          "mode": "explicit_geometry",
+          "project_id": "P5d1f2032a3",
+          "zone_id": null,
+          "zone_name": null,
+          "requested_zone": null,
+          "parcel_id": "R-GEO",
+          "geometry_source": "explicit_geometry",
+          "explicit_full_extent": false,
+          "legacy_unscoped": false,
+          "requested_scope": "geometry",
+          "compat_source": "explicit",
+          "legacy_inferred": false,
+          "geometry_crs": "EPSG:4326",
+          "raster_crs": "EPSG:32650",
+          "reprojected": true,
+          "mask_pixels": 128,
+          "mask_area_m2": 12800.0
+        },
+        "headers": {
+          "X-RS-Scope-Mode": "explicit_geometry",
+          "X-RS-Scope-Source": "explicit",
+          "X-RS-Scope-Mask-Pixels": "128"
+        }
+      },
+      "independent": {
+        "polygon_area_m2": 12800.0,
+        "intersection_area_m2": 12800.0,
+        "mask_pixels": 128,
+        "expected_pixels_from_area": 128.0,
+        "fvc_before_mean": 0.0,
+        "fvc_after_mean": 0.0,
+        "fvc_delta_recomputed": 0.0
+      },
+      "mask_image": "docs/e2e/round5_scope_mask_geometry.png",
+      "mask_image_sha256": "0f764d34d927be3e163ecddc1121c4a2b2e1bb6c37ac97fe80d880405383ab4b"
+    },
+    "zone": {
+      "status": 200,
+      "ok": true,
+      "request_scope": "zone",
+      "request_zone_id": "Z5a644410e1",
+      "api": {
+        "mask_pixels": 128,
+        "mask_area_m2": 12800.0,
+        "fvc_increment": 0.0,
+        "fvc_detail": {
+          "before_mean": 0.0,
+          "current_mean": 0.0
+        },
+        "scope": {
+          "mode": "zone",
+          "project_id": "P5d1f2032a3",
+          "zone_id": "Z5a644410e1",
+          "zone_name": "左半无变化区",
+          "requested_zone": "Z5a644410e1",
+          "parcel_id": null,
+          "geometry_source": "zone_geometry",
+          "explicit_full_extent": false,
+          "legacy_unscoped": false,
+          "requested_scope": "zone",
+          "compat_source": "explicit",
+          "legacy_inferred": false,
+          "geometry_crs": "EPSG:4326",
+          "raster_crs": "EPSG:32650",
+          "reprojected": true,
+          "mask_pixels": 128,
+          "mask_area_m2": 12800.0
+        },
+        "headers": {
+          "X-RS-Scope-Mode": "zone",
+          "X-RS-Scope-Source": "explicit",
+          "X-RS-Scope-Mask-Pixels": "128"
+        }
+      },
+      "independent": {
+        "polygon_area_m2": 12800.0,
+        "intersection_area_m2": 12800.0,
+        "mask_pixels": 128,
+        "expected_pixels_from_area": 128.0,
+        "fvc_before_mean": 0.0,
+        "fvc_after_mean": 0.0,
+        "fvc_delta_recomputed": 0.0
+      },
+      "mask_image": "docs/e2e/round5_scope_mask_zone.png",
+      "mask_image_sha256": "0f764d34d927be3e163ecddc1121c4a2b2e1bb6c37ac97fe80d880405383ab4b"
+    },
+    "hole": {
+      "status": 200,
+      "ok": true,
+      "request_scope": "zone",
+      "request_zone_id": "Zc8cd722290",
+      "api": {
+        "mask_pixels": 124,
+        "mask_area_m2": 12400.0,
+        "fvc_increment": 0.0,
+        "fvc_detail": {
+          "before_mean": 0.0,
+          "current_mean": 0.0
+        },
+        "scope": {
+          "mode": "zone",
+          "project_id": "P5d1f2032a3",
+          "zone_id": "Zc8cd722290",
+          "zone_name": "左半带孔区",
+          "requested_zone": "Zc8cd722290",
+          "parcel_id": null,
+          "geometry_source": "zone_geometry",
+          "explicit_full_extent": false,
+          "legacy_unscoped": false,
+          "requested_scope": "zone",
+          "compat_source": "explicit",
+          "legacy_inferred": false,
+          "geometry_crs": "EPSG:4326",
+          "raster_crs": "EPSG:32650",
+          "reprojected": true,
+          "mask_pixels": 124,
+          "mask_area_m2": 12400.0
+        },
+        "headers": {
+          "X-RS-Scope-Mode": "zone",
+          "X-RS-Scope-Source": "explicit",
+          "X-RS-Scope-Mask-Pixels": "124"
+        }
+      },
+      "independent": {
+        "polygon_area_m2": 12400.0,
+        "intersection_area_m2": 12400.0,
+        "mask_pixels": 124,
+        "expected_pixels_from_area": 124.0,
+        "fvc_before_mean": 0.0,
+        "fvc_after_mean": 0.0,
+        "fvc_delta_recomputed": 0.0
+      },
+      "mask_image": "docs/e2e/round5_scope_mask_hole.png",
+      "mask_image_sha256": "996a117ff9e2be8bbb08443722f7b50269e9797db82178d0c1e911ff151b19ce"
+    },
+    "control": {
+      "status": 200,
+      "ok": true,
+      "relative_recovery_level": {
+        "key": "relative_recovery_level",
+        "label": "相对恢复水平",
+        "formula": "当前均值 − 对照均值；比值=当前/对照（对照=0 不输出比值）",
+        "periods": [
+          "2025-02-10",
+          "外围自然植被对照"
+        ],
+        "unit": "差值(0~1)/比值",
+        "effective_denominator": 128,
+        "computed": true,
+        "value": 0.0,
+        "detail": {
+          "control_mean": 0.0,
+          "ratio": null,
+          "ratio_reason": "对照均值为 0，不输出比值"
+        },
+        "quality_label": "可靠",
+        "reason": null
+      },
+      "control_scope": {
+        "scene_id": "F07_BEFORE",
+        "date": "2025-01-10",
+        "geometry_crs": "EPSG:4326",
+        "raster_crs": "EPSG:32650",
+        "reprojected": true,
+        "mask_pixels": 128,
+        "matches": true
+      }
+    },
+    "missing_scope": {
+      "status": 400,
+      "ok": true,
+      "body": {
+        "detail": "范围模式为按项目分区（scope=zone）时必须提供 project_id 与 zone_id，不能省略范围参数按全图计算"
+      },
+      "headers": {
+        "X-RS-Scope-Source": null
+      }
+    },
+    "explicit_full": {
+      "status": 200,
+      "ok": true,
+      "scope_mode": "full_extent",
+      "mask_pixels": null,
+      "fvc_increment": -14.0625,
+      "headers": {
+        "X-RS-Scope-Mode": "full_extent",
+        "X-RS-Scope-Source": "explicit"
+      }
+    }
+  },
+  "all_ok": true
+}

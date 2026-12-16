@@ -1,0 +1,25 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_________________________ test_r4_utm_zone[geometry] __________________________
+tests\test_r4_scope.py:36: in test_r4_utm_zone
+    assert r.status_code==200,r.text[:180]
+E   AssertionError: {"detail":"评价范围为空：与当前影像网格无重叠像元，无法计算地块指标"}
+E   assert 400 == 200
+E    +  where 400 = <Response [400 Bad Request]>.status_code
+___________________________ test_r4_utm_zone[zone] ____________________________
+tests\test_r4_scope.py:36: in test_r4_utm_zone
+    assert r.status_code==200,r.text[:180]
+E   AssertionError: {"detail":"评价范围为空：与当前影像网格无重叠像元，无法计算地块指标"}
+E   assert 400 == 200
+E    +  where 400 = <Response [400 Bad Request]>.status_code
+____________________________ test_r4_missing_scope ____________________________
+tests\test_r4_scope.py:44: in test_r4_missing_scope
+    assert r.status_code in (400,404,422),(r.status_code,r.json().get('scope_mode'),r.json().get('indicators',{}).get('fvc_increment',{}).get('value'))
+E   AssertionError: (200, 'full_extent_legacy', -14.0625)
+E   assert 200 in (400, 404, 422)
+E    +  where 200 = <Response [200 OK]>.status_code
+=========================== short test summary info ===========================
+FAILED tests/test_r4_scope.py::test_r4_utm_zone[geometry] - AssertionError: {...
+FAILED tests/test_r4_scope.py::test_r4_utm_zone[zone] - AssertionError: {"det...
+FAILED tests/test_r4_scope.py::test_r4_missing_scope - AssertionError: (200, ...
+3 failed in 1.17s

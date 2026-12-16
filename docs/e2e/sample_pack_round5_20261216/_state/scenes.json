@@ -1,0 +1,97 @@
+[
+  {
+    "scene_id": "SAMPLE_P1",
+    "name": "SAMPLE_P1",
+    "product_id": "SAMPLE_P1",
+    "source": "sentinel",
+    "date": "2025-01-10",
+    "cloud": 0.0,
+    "root": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P1",
+    "bands": {
+      "blue": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P1\\blue.tif",
+      "green": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P1\\green.tif",
+      "red": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P1\\red.tif",
+      "nir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P1\\nir.tif",
+      "swir1": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P1\\swir1.tif",
+      "swir2": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P1\\swir2.tif",
+      "scl": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P1\\scl.tif"
+    },
+    "has_thermal": false
+  },
+  {
+    "scene_id": "SAMPLE_P2",
+    "name": "SAMPLE_P2",
+    "product_id": "SAMPLE_P2",
+    "source": "sentinel",
+    "date": "2025-02-10",
+    "cloud": 0.0,
+    "root": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P2",
+    "bands": {
+      "blue": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P2\\blue.tif",
+      "green": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P2\\green.tif",
+      "red": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P2\\red.tif",
+      "nir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P2\\nir.tif",
+      "swir1": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P2\\swir1.tif",
+      "swir2": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P2\\swir2.tif",
+      "scl": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P2\\scl.tif"
+    },
+    "has_thermal": false
+  },
+  {
+    "scene_id": "SAMPLE_P3",
+    "name": "SAMPLE_P3",
+    "product_id": "SAMPLE_P3",
+    "source": "sentinel",
+    "date": "2025-03-10",
+    "cloud": 0.0,
+    "root": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P3",
+    "bands": {
+      "blue": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P3\\blue.tif",
+      "green": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P3\\green.tif",
+      "red": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P3\\red.tif",
+      "nir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P3\\nir.tif",
+      "swir1": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P3\\swir1.tif",
+      "swir2": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P3\\swir2.tif",
+      "scl": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P3\\scl.tif"
+    },
+    "has_thermal": false
+  },
+  {
+    "scene_id": "SAMPLE_P4",
+    "name": "SAMPLE_P4",
+    "product_id": "SAMPLE_P4",
+    "source": "sentinel",
+    "date": "2025-04-10",
+    "cloud": 0.0,
+    "root": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P4",
+    "bands": {
+      "blue": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P4\\blue.tif",
+      "green": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P4\\green.tif",
+      "red": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P4\\red.tif",
+      "nir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P4\\nir.tif",
+      "swir1": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P4\\swir1.tif",
+      "swir2": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P4\\swir2.tif",
+      "scl": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_P4\\scl.tif"
+    },
+    "has_thermal": false
+  },
+  {
+    "scene_id": "SAMPLE_CTRL",
+    "name": "SAMPLE_CTRL",
+    "product_id": "SAMPLE_CTRL",
+    "source": "sentinel",
+    "date": "2025-04-10",
+    "cloud": 0.0,
+    "root": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_CTRL",
+    "bands": {
+      "blue": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_CTRL\\blue.tif",
+      "green": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_CTRL\\green.tif",
+      "red": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_CTRL\\red.tif",
+      "nir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_CTRL\\nir.tif",
+      "swir1": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_CTRL\\swir1.tif",
+      "swir2": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_CTRL\\swir2.tif",
+      "scl": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216\\02_scenes\\bands_SAMPLE_CTRL\\scl.tif"
+    },
+    "has_thermal": false
+  }
+]

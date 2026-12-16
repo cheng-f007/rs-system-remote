@@ -1,0 +1,2 @@
+2026-12-16 13:28:29,629 INFO [rs-system] reclamation scope: mode=zone source=legacy_inferred requested=None project=P9fb2a2afd9 zone=Za57403461b geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+{"ok": true, "out": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round5_20261216", "files": 306, "open_failed": 0, "checks_failed": [], "seconds": 5.37}

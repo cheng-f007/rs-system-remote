@@ -1,0 +1,746 @@
+{
+  "generated": "2026-12-16T13:33:30",
+  "mode": "read-only（不写回任何历史样包/生产 data，不重算历史产物）",
+  "production_data": {
+    "dir": "data",
+    "exists": true,
+    "projects": 1,
+    "zones": 0,
+    "boundaries": 0,
+    "zone_projects": [],
+    "scenes": 8,
+    "history_records": 18,
+    "reclamation_history_records": 0,
+    "results_entries": [
+      "summary_20261202_152529.csv",
+      "summary_20261202_152927.csv"
+    ],
+    "results_has_run_dirs": false,
+    "flow_runs_exists": false,
+    "reports_exists": false,
+    "tasks": {
+      "total": 32,
+      "kinds": {
+        "process": 22,
+        "download": 5,
+        "buildings": 4,
+        "eco_ml_train": 1
+      },
+      "reclamation_related": 0
+    },
+    "conclusion": "生产 data/ 无 flow_runs/reports 运行库，results 下无运行目录，history 无复垦评价记录，tasks 无复垦任务，zones 为空：不存在需要标记或重算的历史复垦批次。"
+  },
+  "historical_sample_packs": [
+    {
+      "pack": "docs/e2e/sample_pack_20261215",
+      "label": "一轮基线样包（范围机制上线前）",
+      "exists": true,
+      "reclamation_exports": [
+        "docs/e2e/sample_pack_20261215/04_exports/复垦评价_2025-03.json"
+      ],
+      "export_keys": [
+        "parcel_id",
+        "project",
+        "validation",
+        "indicators",
+        "unit",
+        "disclaimer",
+        "trend"
+      ],
+      "scope_mode": null,
+      "scope": null,
+      "zone_mapping": null,
+      "fvc_increment": {
+        "value": 48.9583,
+        "effective_denominator": 256,
+        "detail": {
+          "before_mean": 0.244792,
+          "current_mean": 0.734375
+        }
+      },
+      "crs_trace_fields_present": {
+        "scope.geometry_crs": false,
+        "scope.raster_crs": false,
+        "scope.reprojected": false,
+        "scope.compat_source": false,
+        "zone_mapping.mask_pixels": false,
+        "zone_mapping.mask_area_m2": false
+      },
+      "scene_tif_count": 28,
+      "scene_raster_crs_set": [
+        "EPSG:4326"
+      ],
+      "zones_in_state": [
+        {
+          "zone_id": "Zd43a1cea75",
+          "project_id": "Pe76d049efd",
+          "name": "一号采坑",
+          "has_geojson": true
+        }
+      ],
+      "zone_id_checked": null,
+      "independent_recheck": null,
+      "reclamation_export_sha256": "26725255089b55eaac19cc0ad43f9455d8b6d908ce59c82f0a806e03146d94d2",
+      "unchanged_during_audit": true,
+      "classification": "legacy_pre_zone_scope",
+      "affected_assessment": "范围参数/分区字段上线前导出：无 project/zone/scope 字段，有效分母 256=整幅 16×16 影像，不存在分区投影或 scope 回退问题；仅列出，不重算。"
+    },
+    {
+      "pack": "docs/e2e/sample_pack_round2_20261216",
+      "label": "二轮四期样包（范围机制上线前）",
+      "exists": true,
+      "reclamation_exports": [
+        "docs/e2e/sample_pack_round2_20261216/04_exports/复垦评价_2025-04.json"
+      ],
+      "export_keys": [
+        "parcel_id",
+        "project",
+        "validation",
+        "indicators",
+        "unit",
+        "disclaimer",
+        "trend"
+      ],
+      "scope_mode": null,
+      "scope": null,
+      "zone_mapping": null,
+      "fvc_increment": {
+        "value": 67.3177,
+        "effective_denominator": 256,
+        "detail": {
+          "before_mean": 0.244792,
+          "current_mean": 0.917969
+        }
+      },
+      "crs_trace_fields_present": {
+        "scope.geometry_crs": false,
+        "scope.raster_crs": false,
+        "scope.reprojected": false,
+        "scope.compat_source": false,
+        "zone_mapping.mask_pixels": false,
+        "zone_mapping.mask_area_m2": false
+      },
+      "scene_tif_count": 35,
+      "scene_raster_crs_set": [
+        "EPSG:4326"
+      ],
+      "zones_in_state": [
+        {
+          "zone_id": "Zedb5abf026",
+          "project_id": "Peefae7a6f3",
+          "name": "一号采坑",
+          "has_geojson": true
+        }
+      ],
+      "zone_id_checked": null,
+      "independent_recheck": null,
+      "reclamation_export_sha256": "af31495689076abc89d18f87c86c44675ae66ff0f4411a9c69d28da36baa27f3",
+      "unchanged_during_audit": true,
+      "classification": "legacy_pre_zone_scope",
+      "affected_assessment": "范围参数/分区字段上线前导出：无 project/zone/scope 字段，有效分母 256=整幅 16×16 影像，不存在分区投影或 scope 回退问题；仅列出，不重算。"
+    },
+    {
+      "pack": "docs/e2e/sample_pack_round3_20261216",
+      "label": "三轮 R3-03 首版分区样包",
+      "exists": true,
+      "reclamation_exports": [
+        "docs/e2e/sample_pack_round3_20261216/04_exports/复垦评价_2025-04.json"
+      ],
+      "export_keys": [
+        "parcel_id",
+        "project",
+        "zone_id",
+        "validation",
+        "indicators",
+        "unit",
+        "disclaimer",
+        "parcel",
+        "zone_mapping",
+        "trend"
+      ],
+      "scope_mode": null,
+      "scope": null,
+      "zone_mapping": {
+        "project": "P0a67797e47",
+        "parcel_id": "R-ROUND2-01",
+        "zone_id": "Z214b5790bf",
+        "zone_name": "一号采坑",
+        "mapped": true,
+        "zones": [
+          {
+            "zone_id": "Z214b5790bf",
+            "zone_name": "一号采坑",
+            "type": "pit",
+            "version": 1
+          }
+        ]
+      },
+      "fvc_increment": {
+        "value": 67.3177,
+        "effective_denominator": 256,
+        "detail": {
+          "before_mean": 0.244792,
+          "current_mean": 0.917969
+        }
+      },
+      "crs_trace_fields_present": {
+        "scope.geometry_crs": false,
+        "scope.raster_crs": false,
+        "scope.reprojected": false,
+        "scope.compat_source": false,
+        "zone_mapping.mask_pixels": false,
+        "zone_mapping.mask_area_m2": false
+      },
+      "scene_tif_count": 35,
+      "scene_raster_crs_set": [
+        "EPSG:4326"
+      ],
+      "zones_in_state": [
+        {
+          "zone_id": "Z214b5790bf",
+          "project_id": "P0a67797e47",
+          "name": "一号采坑",
+          "has_geojson": true
+        }
+      ],
+      "zone_id_checked": "Z214b5790bf",
+      "zone_geometry_crs_declared": "EPSG:4326",
+      "independent_recheck": {
+        "raster_used": "docs/e2e/sample_pack_round3_20261216/03_results/__runs__/P0a67797e47/run_20261216_113354_beb6/SAMPLE_P4/FVC@07dc2ba4/FVC.tif",
+        "raster_crs": "EPSG:4326",
+        "zone_reprojected": false,
+        "mask_pixels_independent": 256,
+        "reported_denominator": 256,
+        "reported_mask_pixels": null,
+        "mask_matches_denominator": true,
+        "crs_consistent": true,
+        "fvc_mean_masked_on_last_fvc_tif": 0.917969,
+        "fvc_mean_note": "仅只读核对最近一期 FVC 掩膜均值；历史增量为两期差值，本次不重算历史产物。"
+      },
+      "reclamation_export_sha256": "891ed5ab74463955aedf6f4d808e0c8cc3dfd711dafc392130be0f36c081198c",
+      "unchanged_during_audit": true,
+      "classification": "legacy_zone_mapping_only",
+      "affected_assessment": "分区映射字段首版（仅 zone_mapping.mapped，无 mode/CRS 追溯字段）；影像 EPSG:4326、分区几何 WGS84，独立栅格化像元数与分母一致，未发现坐标系口径不一致；仅列出，不重算。"
+    },
+    {
+      "pack": "docs/e2e/sample_pack_round4_20261216",
+      "label": "四轮 R3-03 整改样包",
+      "exists": true,
+      "reclamation_exports": [
+        "docs/e2e/sample_pack_round4_20261216/04_exports/复垦评价_2025-04.json"
+      ],
+      "export_keys": [
+        "parcel_id",
+        "project",
+        "zone_id",
+        "scope",
+        "scope_mode",
+        "validation",
+        "indicators",
+        "unit",
+        "disclaimer",
+        "parcel",
+        "zone_mapping",
+        "trend"
+      ],
+      "scope_mode": "zone",
+      "scope": {
+        "mode": "zone",
+        "project_id": "P12c55b0e3f",
+        "zone_id": "Zb3e58e0d90",
+        "zone_name": "一号采坑",
+        "requested_zone": "Zb3e58e0d90",
+        "parcel_id": "R-ROUND2-01",
+        "geometry_source": "zone_geometry",
+        "explicit_full_extent": false,
+        "legacy_unscoped": false,
+        "mask_pixels": 256
+      },
+      "zone_mapping": {
+        "project": "P12c55b0e3f",
+        "parcel_id": "R-ROUND2-01",
+        "zone_id": "Zb3e58e0d90",
+        "zone_name": "一号采坑",
+        "mapped": true,
+        "zones": [
+          {
+            "zone_id": "Zb3e58e0d90",
+            "zone_name": "一号采坑",
+            "type": "pit",
+            "version": 1
+          }
+        ],
+        "mode": "zone",
+        "geometry_source": "zone_geometry",
+        "explicit_full_extent": false,
+        "mask_pixels": 256
+      },
+      "fvc_increment": {
+        "value": 67.3177,
+        "effective_denominator": 256,
+        "detail": {
+          "before_mean": 0.244792,
+          "current_mean": 0.917969
+        }
+      },
+      "crs_trace_fields_present": {
+        "scope.geometry_crs": false,
+        "scope.raster_crs": false,
+        "scope.reprojected": false,
+        "scope.compat_source": false,
+        "zone_mapping.mask_pixels": true,
+        "zone_mapping.mask_area_m2": false
+      },
+      "scene_tif_count": 35,
+      "scene_raster_crs_set": [
+        "EPSG:4326"
+      ],
+      "zones_in_state": [
+        {
+          "zone_id": "Zb3e58e0d90",
+          "project_id": "P12c55b0e3f",
+          "name": "一号采坑",
+          "has_geojson": true
+        }
+      ],
+      "zone_id_checked": "Zb3e58e0d90",
+      "zone_geometry_crs_declared": "EPSG:4326",
+      "independent_recheck": {
+        "raster_used": "docs/e2e/sample_pack_round4_20261216/03_results/__runs__/P12c55b0e3f/run_20261216_122524_0774/SAMPLE_P4/FVC@07dc2ba4/FVC.tif",
+        "raster_crs": "EPSG:4326",
+        "zone_reprojected": false,
+        "mask_pixels_independent": 256,
+        "reported_denominator": 256,
+        "reported_mask_pixels": 256,
+        "mask_matches_denominator": true,
+        "crs_consistent": true,
+        "fvc_mean_masked_on_last_fvc_tif": 0.917969,
+        "fvc_mean_note": "仅只读核对最近一期 FVC 掩膜均值；历史增量为两期差值，本次不重算历史产物。"
+      },
+      "reclamation_export_sha256": "db0bb365180c65c98eaeb3cbb1511d923fb6a200ae4d552fd3aed20745580d9e",
+      "unchanged_during_audit": true,
+      "classification": "legacy_scope_without_crs_trace",
+      "affected_assessment": "有 scope/mode/mask_pixels 但缺 raster_crs/reprojected/compat_source 追溯字段；影像与分区几何同为 EPSG:4326，独立栅格化像元数与 mask_pixels/分母一致；按只读复核未发现受影响，因缺 CRS 追溯字段列为疑似旧格式批次，不重算。"
+    },
+    {
+      "pack": "docs/e2e/sample_pack_round5_20261216",
+      "label": "五轮 R4-02 整改样包（本轮新建，对照）",
+      "exists": true,
+      "reclamation_exports": [
+        "docs/e2e/sample_pack_round5_20261216/04_exports/复垦评价_2025-04.json"
+      ],
+      "export_keys": [
+        "parcel_id",
+        "project",
+        "zone_id",
+        "scope",
+        "scope_mode",
+        "validation",
+        "indicators",
+        "unit",
+        "disclaimer",
+        "parcel",
+        "zone_mapping",
+        "control_scope",
+        "trend"
+      ],
+      "scope_mode": "zone",
+      "scope": {
+        "mode": "zone",
+        "project_id": "P9fb2a2afd9",
+        "zone_id": "Za57403461b",
+        "zone_name": "一号采坑",
+        "requested_zone": "Za57403461b",
+        "parcel_id": "R-ROUND2-01",
+        "geometry_source": "zone_geometry",
+        "explicit_full_extent": false,
+        "legacy_unscoped": false,
+        "requested_scope": null,
+        "compat_source": "legacy_inferred",
+        "legacy_inferred": true,
+        "geometry_crs": "EPSG:4326",
+        "raster_crs": "EPSG:4326",
+        "reprojected": false,
+        "mask_pixels": 256,
+        "mask_area_m2": 97176.4141
+      },
+      "zone_mapping": {
+        "project": "P9fb2a2afd9",
+        "parcel_id": "R-ROUND2-01",
+        "zone_id": "Za57403461b",
+        "zone_name": "一号采坑",
+        "mapped": true,
+        "zones": [
+          {
+            "zone_id": "Za57403461b",
+            "zone_name": "一号采坑",
+            "type": "pit",
+            "version": 1
+          }
+        ],
+        "mode": "zone",
+        "geometry_source": "zone_geometry",
+        "explicit_full_extent": false,
+        "mask_pixels": 256,
+        "mask_area_m2": 97176.4141,
+        "geometry_crs": "EPSG:4326",
+        "raster_crs": "EPSG:4326",
+        "reprojected": false,
+        "compat_source": "legacy_inferred"
+      },
+      "fvc_increment": {
+        "value": 67.3177,
+        "effective_denominator": 256,
+        "detail": {
+          "before_mean": 0.244792,
+          "current_mean": 0.917969
+        }
+      },
+      "crs_trace_fields_present": {
+        "scope.geometry_crs": true,
+        "scope.raster_crs": true,
+        "scope.reprojected": true,
+        "scope.compat_source": true,
+        "zone_mapping.mask_pixels": true,
+        "zone_mapping.mask_area_m2": true
+      },
+      "scene_tif_count": 35,
+      "scene_raster_crs_set": [
+        "EPSG:4326"
+      ],
+      "zones_in_state": [
+        {
+          "zone_id": "Za57403461b",
+          "project_id": "P9fb2a2afd9",
+          "name": "一号采坑",
+          "has_geojson": true
+        }
+      ],
+      "zone_id_checked": "Za57403461b",
+      "zone_geometry_crs_declared": "EPSG:4326",
+      "independent_recheck": {
+        "raster_used": "docs/e2e/sample_pack_round5_20261216/03_results/__runs__/P9fb2a2afd9/run_20261216_132826_0d11/SAMPLE_P4/FVC@07dc2ba4/FVC.tif",
+        "raster_crs": "EPSG:4326",
+        "zone_reprojected": false,
+        "mask_pixels_independent": 256,
+        "reported_denominator": 256,
+        "reported_mask_pixels": 256,
+        "mask_matches_denominator": true,
+        "crs_consistent": true,
+        "fvc_mean_masked_on_last_fvc_tif": 0.917969,
+        "fvc_mean_note": "仅只读核对最近一期 FVC 掩膜均值；历史增量为两期差值，本次不重算历史产物。"
+      },
+      "reclamation_export_sha256": "f660f3bf50904d35331624e9ee2bf9e9cfcb42f001cc58e6e234048f1140029d",
+      "unchanged_during_audit": true,
+      "classification": "current_with_explicit_crs_trace",
+      "affected_assessment": "本轮 R4-02 整改后导出，含 geometry_crs/raster_crs/reprojected/compat_source/mask_pixels/mask_area_m2 全量追溯字段；独立复算一致。"
+    }
+  ],
+  "keyword_scan": {
+    "scanned_files": 13040,
+    "hits": [
+      {
+        "path": "docs/复验整改与复测报告-20261216-四轮R3系列.md",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "documentation_mention"
+      },
+      {
+        "path": "docs/接口与算法字典-20261215.md",
+        "keywords": [
+          "full_extent_legacy",
+          "legacy_unscoped"
+        ],
+        "category": "documentation_mention"
+      },
+      {
+        "path": "docs/e2e/round5_pack_build.txt",
+        "keywords": [
+          "reclamation scope:"
+        ],
+        "category": "current_round5_output"
+      },
+      {
+        "path": "docs/e2e/round5_pytest_baseline.txt",
+        "keywords": [
+          "full_extent_legacy"
+        ],
+        "category": "current_round5_output"
+      },
+      {
+        "path": "docs/e2e/round5_pytest_batches.json",
+        "keywords": [
+          "full_extent_legacy",
+          "legacy_unscoped"
+        ],
+        "category": "current_round5_output"
+      },
+      {
+        "path": "docs/e2e/round5_pytest_handoff_3failed.txt",
+        "keywords": [
+          "full_extent_legacy"
+        ],
+        "category": "current_round5_output"
+      },
+      {
+        "path": "docs/e2e/round5_sample_pack_check.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "current_round5_output"
+      },
+      {
+        "path": "docs/e2e/round5_scope_audit.json",
+        "keywords": [
+          "full_extent_legacy",
+          "legacy_unscoped",
+          "reclamation scope:"
+        ],
+        "category": "current_round5_output"
+      },
+      {
+        "path": "docs/e2e/round5_scope_check.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "current_round5_output"
+      },
+      {
+        "path": "docs/e2e/ui_real_page_round5_20261216.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "current_round5_output"
+      },
+      {
+        "path": "docs/e2e/sample_pack_round4_20261216/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "historical_sample_pack_file"
+      },
+      {
+        "path": "docs/e2e/sample_pack_round5_20261216/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "current_round5_output"
+      },
+      {
+        "path": "_review_work/round4/pytest_tmp_full/test_four_period_out_of_order_0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round4/pytest_tmp_full/test_review_sample_pack_three_0/sample_pack/04_exports/复垦评价_2025-03.json",
+        "keywords": [
+          "full_extent_legacy",
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round4/pytest_tmp_full/v22sample0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round4/pytest_tmp_r3_sel1/test_four_period_out_of_order_0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round4/pytest_tmp_r3_sel1/v22sample0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round4/pytest_tmp_r3_sel2/test_four_period_out_of_order_0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round4/pytest_tmp_r3_sel2/v22sample0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round4/uishow_r4/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/r4_baseline.txt",
+        "keywords": [
+          "full_extent_legacy"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/ui_server_r5.log",
+        "keywords": [
+          "reclamation scope:"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/acceptance_copy/docs/复验整改与复测报告-20261216-四轮R3系列.md",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/acceptance_copy/docs/接口与算法字典-20261215.md",
+        "keywords": [
+          "full_extent_legacy",
+          "legacy_unscoped"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/acceptance_copy/docs/e2e/sample_pack_round4_20261216/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/acceptance_copy/logs/rs-system.log",
+        "keywords": [
+          "full_extent_legacy",
+          "legacy_unscoped",
+          "reclamation scope:"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/handoff/RS-System-四轮独立核验与下一步计划.md",
+        "keywords": [
+          "full_extent_legacy"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/handoff/新增三例实测日志.txt",
+        "keywords": [
+          "full_extent_legacy"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/pytest_tmp_full/test_four_period_out_of_order_0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round5/pytest_tmp_full/test_review_sample_pack_three_0/sample_pack/04_exports/复垦评价_2025-03.json",
+        "keywords": [
+          "full_extent_legacy",
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round5/pytest_tmp_full/v22sample0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round5/pytest_tmp_r5_sel/test_four_period_out_of_order_0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round5/pytest_tmp_r5_sel/v22sample0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round5/pytest_tmp_sel/test_four_period_out_of_order_0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round5/pytest_tmp_sel/v22sample0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round5/pytest_tmp_sel2/test_four_period_out_of_order_0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round5/pytest_tmp_sel2/v22sample0/pack/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "test_temp_artifact"
+      },
+      {
+        "path": "_review_work/round5/uishow_r5/04_exports/复垦评价_2025-04.json",
+        "keywords": [
+          "legacy_unscoped"
+        ],
+        "category": "review_work_other"
+      },
+      {
+        "path": "_review_work/round5/uishow_r5/logs/rs-system.log",
+        "keywords": [
+          "reclamation scope:"
+        ],
+        "category": "review_work_other"
+      }
+    ],
+    "category_counts": {
+      "documentation_mention": 2,
+      "current_round5_output": 9,
+      "historical_sample_pack_file": 1,
+      "test_temp_artifact": 16,
+      "review_work_other": 11
+    }
+  },
+  "summary": {
+    "production_has_reclamation_history": false,
+    "legacy_packs_listed": [
+      "docs/e2e/sample_pack_20261215",
+      "docs/e2e/sample_pack_round2_20261216",
+      "docs/e2e/sample_pack_round3_20261216",
+      "docs/e2e/sample_pack_round4_20261216"
+    ],
+    "packs_with_inconsistent_recheck": [],
+    "recomputed_any_history": false,
+    "conclusion": "生产 data/ 无历史复垦批次；库内 4 个历史样包均为 EPSG:4326 影像+WGS84 分区，独立只读栅格化像元数与各自报告分母一致、坐标系口径一致；旧样包缺 CRS 追溯字段（一轮/二轮更早，无 zone/scope 字段），按只读列表保留、未重算未改写；仅在 _review_work/round4 的测试临时产物（basetemp）中出现 full_extent_legacy，属隔离测试产物非业务数据。"
+  },
+  "seconds": 6.45
+}
