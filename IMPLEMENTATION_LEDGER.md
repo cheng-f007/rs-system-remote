@@ -218,3 +218,26 @@
 | 台账回填 | `docs/RS-System-交付核验台账-已回填-20261216.xlsx`：保留原填报/独立意见，首页追加 N01~N05 整改列与批次行，六表 220 行逐行追加交付版本/代码/证据/残留列 |
 | 未实测/受阻（不标通过） | 两源真实在线下载、桌面 Office/GIS 人工打开、真实 `data/` 迁移回退、实机调度唤醒/性能签认、目标机 SAM 自检、旧样包 2 个缺日期图斑人工核对、未逐项签认条款 |
 | 下一项编号 | **R2-01 独立复验确认**（N01~N05 与报告第 3 节补正）；随后 R-01 外部环境外验 |
+
+## 三轮整改批次（2026-12-16，V2.2 独立复验 V01~V07，代码提交 f45bed3）
+
+| 项 | 内容 |
+|---|---|
+| 依据与范围 | V2.2 独立复验交接包（报告、台账首页 V01~V07、新增七例 `tests/test_v22_extra.py` 原样纳入、未改断言）；完整报告 `docs/复验整改与复测报告-20261216-三轮V系列.md`、变更 `docs/变更清单-20261216-三轮V系列.md` |
+| 基线复现 | 隔离副本 `79fe020` 归档 + 原样 `tests/test_v22_extra.py`：**7 failed in 6.88s**（交接包原始 4.90s）；日志 `docs/e2e/round3_pytest_baseline.txt` |
+| V01 基期批准状态 | `backend/flow.py::_run_approved` 以 `flow_reports` confirmed 状态与 run 归属判定批准版；`test_v22_approved_run` 通过 |
+| V02 跨步骤替补去重 | `backend/flow.py::_mark_candidates_consumed/_adapter_download` 回写 alternatives/product/replaced/replace_count 并续计预算；`test_v22_retry_across_steps` 通过 |
+| V03 下载后必要波段检查 | `backend/flow.py::_check_scene_bands/_ensure_product_assets` 缺波段 `ok=False` + `missing_bands/unreadable_bands`，不置 `trust=True`；`test_v22_missing_band_after_download` 通过 |
+| V04 历史下载版本绑定 | `backend/flow.py::_adapter_report` 链接与 indices 行带 `run_id`；`test_v22_report_link` 通过；页面两版下载摘要各匹配本版（SHA-256 不同） |
+| V05 缺失版本错误 | `backend/app.py::_result_key_dir` 指定 `run_id` 严格查找、不存在 404 不回退；`test_v22_missing_version` 通过 |
+| V06 复垦项目号/分区映射 | `backend/flow.py::_adapter_stats`、`backend/app.py::api_v15_reclamation`（`zone_mapping`）、`backend/mine_reclamation.py::compute_indicators`；样包复垦 JSON project/parcel/zone 一致；`test_v22_project_id` 通过 |
+| V07 整批归档含确认版 PDF | `backend/app.py::_augment_confirmed_report_items/api_reporting_archive`（`archive_mode=full_batch/selective`）；整批 zip 含 PDF/DOCX 且与导出件字节一致；`test_v22_pdf_in_batch` 通过 |
+| 新增七例 | **7 passed in 6.42s**（无告警）；`docs/e2e/round3_pytest_fixed.txt` |
+| 原五例+正向+样包+相关回归 | **53 passed in 33.11s**；`docs/e2e/round3_pytest_selected.txt` |
+| 完整回归 | **910 passed / 6 skipped / 0 failed（201.18s）**；6 skipped = GF 合成夹具 3 + 副本无 SAM 权重 2 + WorldCover 无端到端 TIF 1；`docs/e2e/round3_pytest_full.txt`、`round3_pytest_batches.json` |
+| 真实页面两版下载核对 | `tools/verify_round3_ui.py` → `docs/e2e/ui_real_page_round3_20261216.json`（10 步全过、0 失败）：v1 `r_20261216_113356_d001` / `run_20261216_113354_beb6`（1598B，SHA-256 `7abfb230…6466`，FVC 均值 0.918）；v2 `r_20261216_113459_820c` / `run_20261216_113458_2615`（1575B，SHA-256 `161fea2c…123e6`，FVC 均值 0.9792）；不存在 run_id 返回 404 |
+| 四期样包重建 | `docs/e2e/sample_pack_round3_20261216/`：308 文件全部可打开、18 项断言全过（含 `archive_confirmed_pdf_matches_export`/`archive_confirmed_docx_matches_export`/`archive_reclamation_json_matches_export`/`archive_mode=full_batch`）；二轮样包原件保留未动 |
+| 生产只读排查 | `tools/audit_round3_20261216.py` → `docs/e2e/round3_prod_audit.json`：生产 `data/` 无 flow_runs.json / report_versions.json / 整批归档 zip → findings=0、pending_verification=3；8 场景波段可读；18 条 history out_dir 无缺失；未改动任何生产文件/历史、未批量重算 |
+| 台账回填 | `tools/backfill_round3_ledger.py` → `docs/RS-System-V2.2独立复验台账-已回填-20261216.xlsx`：既有单元格 0 改动；sheet1 追加 G~L（V01~V07）、sheet2 追加 J~M 与第 11~15 行记录、sheet3 追加说明、sheet4~9 追加 2 列（命中 21 行：开发任务 12/整改复验 2/综合验收 7）；原件备份 `_review_work/round3/backup/` |
+| 未实测/受阻（不标通过） | 两源真实在线下载、桌面 Office/GIS 人工打开、真实 `data/` 迁移回退、实机调度唤醒/性能签认、目标机 SAM 自检、旧样包 2 个缺日期图斑人工核对、未逐项签认条款、生产首次运行/报告/归档后的复查 |
+| 下一项编号 | **R3-01 独立复验确认**（V01~V07）；随后 R-01 外部环境外验补做 |
