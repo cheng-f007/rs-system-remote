@@ -70,11 +70,45 @@ def _load_unlocked() -> dict:
 
 
 def _save_unlocked(store: dict) -> None:
+    """D03：原子落盘。独立临时文件 + 有限重试，规避 Windows 文件占用。
+
+    占用根因：固定 ``batches.json.tmp`` 被并发写者/杀毒索引短暂占用，
+    ``os.replace(tmp, BATCHES_PATH)`` 抛 WinError 5 / PermissionError。
+    修复：每次写独立临时文件（PID+线程+随机），仅对占用类错误有限重试；
+    永久失败清理临时文件并抛出**原始异常**，旧 batches.json 保持完整。
+    """
+    import random
     os.makedirs(os.path.dirname(BATCHES_PATH) or ".", exist_ok=True)
-    tmp = BATCHES_PATH + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(store, f, ensure_ascii=False, indent=2)
-    os.replace(tmp, BATCHES_PATH)
+    payload = json.dumps(store, ensure_ascii=False, indent=2)
+    retries = max(0, int(os.environ.get("RS_BATCH_SAVE_RETRIES", "4")))
+    delay = 0.05
+    last_exc = None
+    for attempt in range(retries + 1):
+        tmp = (f"{BATCHES_PATH}.{os.getpid()}.{threading.get_ident()}."
+               f"{time.time_ns()}.{random.randint(0, 9999)}.tmp")
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(payload)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, BATCHES_PATH)
+            return
+        except (PermissionError, OSError) as e:
+            # 仅占用类错误重试；其余（如磁盘满）立即保留原始错误
+            locked = isinstance(e, PermissionError) or getattr(e, "winerror", None) in (5, 32, 33)
+            last_exc = e
+            try:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+            except OSError:
+                pass
+            if not locked or attempt >= retries:
+                break
+            time.sleep(delay * (2 ** attempt))
+    LOG.error("批处理状态保存失败（已重试 %d 次），旧记录保持不变：%s",
+              retries, last_exc)
+    # 保留原始异常类型与信息，不包装、不吞掉
+    raise last_exc
 
 
 # ---------------- 子项规范化 ----------------

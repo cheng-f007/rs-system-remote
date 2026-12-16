@@ -3887,7 +3887,8 @@ def api_download_plan(body: dict):
             indices, body.get("product") or {}, cached=jobs.cache_all(),
             version=body.get("version", "L2A"),
             quality_kind=body.get("quality_kind", "scl"),
-            dest_root=body.get("dest_root"), fmt=body.get("fmt", "bands"))
+            dest_root=body.get("dest_root"), fmt=body.get("fmt", "bands"),
+            params=body.get("params"))
     except Exception as e:
         raise HTTPException(400, f"下载清单生成失败：{e}")
 
@@ -3983,8 +3984,11 @@ def _zone_rows(body: dict) -> list:
                 raise HTTPException(
                     400, f"分区 {z.get('zone_id')} 为近似记录（仅外包框），"
                          "分区统计需重新上传完整边界")
+            # D02：GeoJSON(RFC7946) 几何约定为 WGS84，显式标注 crs 供 mine_stats
+            # 投影到成果栅格 CRS；项目若自带 crs 则以项目声明为准。
             rows.append({"zone_id": z.get("zone_id"), "zone_name": z.get("name"),
                          "land_type": z.get("type"), "version": z.get("version"),
+                         "crs": z.get("crs") or "EPSG:4326",
                          "geometry": _shp_shape(gj)})
     for z in body.get("zones") or []:
         item = dict(z)

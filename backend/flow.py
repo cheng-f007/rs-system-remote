@@ -910,7 +910,10 @@ def _ensure_product_assets(ctx: dict, product: dict, cfg: dict) -> dict:
     prod.setdefault("product_id", pid)
     prod.setdefault("source", source)
     prod["bounds"] = bounds
-    need_re = bool(cfg.get("need_red_edge")) or jobs.needs_red_edge(indices)
+    # D01：选景/下载计划/缓存补齐/计算共用同一份最终参数（含公式选择），
+    # 公式变体波段（NDWI 原始 G-NIR、EVI2 免蓝、AWEInsh 免蓝）按 registry.needs_for 解析。
+    final_params = run.get("params") or cfg.get("params") or {}
+    need_re = bool(cfg.get("need_red_edge")) or jobs.needs_red_edge(indices, final_params)
     metrics = {"requests": 0, "added_files": 0, "added_bytes": 0,
                "added_paths": [], "cached": False, "need_red_edge": need_re}
 
@@ -919,9 +922,10 @@ def _ensure_product_assets(ctx: dict, product: dict, cfg: dict) -> dict:
         _sync_scene_assets(scene, prod, source, version, bounds)
     plan = jobs.build_asset_plan(
         indices, prod, cached=_verified_cache(), version=version,
-        quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt)
+        quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt,
+        params=final_params)
     need_bands = jobs.required_bands(indices, with_quality=True,
-                                     quality_kind=quality_kind)
+                                     quality_kind=quality_kind, params=final_params)
     if need_re and "re" not in need_bands:
         need_bands.append("re")
     scene_missing = []

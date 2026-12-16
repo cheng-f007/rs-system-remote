@@ -169,9 +169,62 @@ def zone_geometry(zone: dict):
     return None
 
 
+def projected_zone(zone: dict, profile: dict) -> dict:
+    """D02：把分区几何统一投影到成果栅格 CRS，返回带投影几何的分区副本。
+
+    坐标统一是分区统计/图斑/导出的共同前置。规则：
+    - 分区声明 crs 且与成果 CRS 不同 → 投影（失败抛 ValueError，绝不静默为 0）；
+    - 未声明 crs → 视为已在成果坐标系（历史行为零回归），在副本上标注
+      ``crs_inferred``，便于诊断「缺坐标系却被当作正常零结果」；
+    - 同坐标系（含 EPSG:4326 成果网格）→ 原样复制，孔洞/多部件保持。
+    """
+    out = dict(zone)
+    g = zone_geometry(zone)
+    if g is None or getattr(g, "is_empty", True):
+        return out
+    raster_crs = _crs_obj(profile.get("crs"))
+    crs_text = zone.get("crs") or zone.get("geometry_crs")
+    src_crs = _crs_obj(crs_text)
+    if crs_text and src_crs is None:
+        # 显式写了 crs 却无法识别：不得静默当同坐标系（否则投影失败被显示为正常零结果）
+        raise ValueError(
+            f"分区 {zone.get('zone_id', '')} 声明的坐标系 {crs_text!r} 无法识别，"
+            "请改用 EPSG:4326 / EPSG:326XX 等标准写法")
+    if src_crs is None:
+        out["crs_inferred"] = (raster_crs.to_string() if raster_crs else None)
+        out["geometry"] = g
+        return out
+    if raster_crs is None or src_crs.equals(raster_crs):
+        out["crs_inferred"] = None
+        out["geometry"] = g
+        return out
+    try:
+        from shapely.ops import transform as _shapely_transform
+        tr = Transformer.from_crs(src_crs, raster_crs, always_xy=True)
+        g2 = _shapely_transform(lambda x, y, z=None: tr.transform(x, y), g)
+        if g2 is None or getattr(g2, "is_empty", True):
+            raise ValueError("投影后几何为空")
+        out["geometry"] = g2
+        out["crs_inferred"] = None
+        out["_projected_from"] = src_crs.to_string()
+        # 幂等：投影后改标成果 CRS，避免下游 rasterize_zone/诊断再次投影回源坐标系
+        out["crs"] = raster_crs.to_string()
+        return out
+    except Exception as e:
+        raise ValueError(
+            f"分区 {zone.get('zone_id', '')} 坐标系 {src_crs.to_string()} "
+            f"投影到成果坐标系 {raster_crs.to_string()} 失败：{e}；"
+            "请核对分区 crs 与成果 crs，勿按零结果判读") from e
+
+
+def _projected_zones(zones: list, profile: dict) -> list:
+    return [projected_zone(z, profile) for z in (zones or [])]
+
+
 def rasterize_zone(zone: dict, profile: dict, all_touched: bool = False) -> np.ndarray:
     """把单个分区烧录成布尔掩膜（True=区内像元）。孔洞保持 False。"""
     shape = (int(profile["height"]), int(profile["width"]))
+    zone = projected_zone(zone, profile)   # D02：坐标统一（失败显式抛错）
     g = zone_geometry(zone)
     if g is None:
         return np.zeros(shape, bool)
@@ -246,6 +299,7 @@ def diagnose_zones(zones: list[dict], profile: dict, unit: str = "m2",
     """
     extent = raster_extent(profile)
     raster_box = _shapely_box(*extent)
+    zones = _projected_zones(zones, profile)  # D02：诊断与统计同坐标系
     seen: dict[str, int] = {}
     duplicates: list[str] = []
     empty: list[str] = []
@@ -312,6 +366,7 @@ def zonal_stats(arrays: dict[tuple, np.ndarray] | np.ndarray, profile: dict,
     px_m2 = pixel_area_m2(profile)
     meta = stats_meta or {}
     records: list[dict] = []
+    zones = _projected_zones(zones, profile)  # D02：统计口径统一到成果 CRS
     for (period, index), arr in arrays.items():
         arr = np.asarray(arr, float)
         if arr.shape != (int(profile["height"]), int(profile["width"])):
@@ -533,7 +588,8 @@ def read_csv(path: str) -> tuple[list[str], list[list]]:
 def _records_to_gdf(report: dict, zones: list[dict], profile: dict):
     import geopandas as gpd
     header, rows = flatten_records(report)
-    by_id = {str(z.get("zone_id", "")): zone_geometry(z) for z in zones}
+    by_id = {str(z.get("zone_id", "")): zone_geometry(projected_zone(z, profile))
+             for z in zones}
     geoms = [by_id.get(str(r[header.index("zone_id")])) for r in rows]
     short = [FIELD_MAP.get(h, h[:10]) for h in header]
     # 短字段名去重（避免截断后撞名）

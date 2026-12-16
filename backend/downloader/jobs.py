@@ -31,12 +31,22 @@ INDEX_BANDS = {
 INDEX_BANDS.setdefault("ndwi_nir", ("green", "nir"))
 
 
-def _bands_for_index(index) -> tuple:
-    """解析指数名/别名/变体到物理波段依赖；未知返回空元组。"""
-    key = str(index or "").strip().lower()
+def _bands_for_index(index, params: dict | None = None) -> tuple:
+    """解析指数名/别名/变体到物理波段依赖；未知返回空元组。
+
+    D01：公式也参与波段依赖。调用方传入「最终参数」（含 formula 选择）时，
+    以 registry.needs_for(index, params) 为唯一来源解析——NDWI 选原始
+    McFeeters 式为 green/nir、默认 MNDWI 为 green/swir1；EVI 选 evi2 免蓝、
+    AWEI 选 non_shadow 免蓝。未传 params 时沿用默认映射，保持历史零回归。
+    """
+    name = str(index or "").strip()
+    if isinstance(params, dict) and params:
+        # registry._variant 兼容 {index:{...}} 与 {...} 两种参数约定
+        return tuple(_index_registry.needs_for(name, params))
+    key = name.lower()
     if key in INDEX_BANDS:
         return tuple(INDEX_BANDS[key])
-    entry = _index_registry.search_entry(str(index or "").strip())
+    entry = _index_registry.search_entry(name)
     if entry:
         if entry.lower() in INDEX_BANDS:
             return tuple(INDEX_BANDS[entry.lower()])
@@ -66,12 +76,35 @@ def download_landsat(product_id, fmt, dest_root, product_name, update):
 
 
 # ---------------- 资产并集与下载清单 ----------------
+def params_for_index(params: dict | None, index) -> dict | None:
+    """从全局参数表 {index:{...},...} 中取单个指数的最终参数（含公式选择）。
+
+    D01：选景/下载计划/缓存补齐/计算必须共用同一份最终参数。支持三种入参：
+    ① {index:{...}} 全量参数表；② 已是该指数的参数本体 {...}；③ None。
+    """
+    if not isinstance(params, dict) or not params:
+        return None
+    name = str(index or "").strip()
+    entry = _index_registry.search_entry(name) or name
+    for k in (name, entry):
+        v = params.get(k)
+        if isinstance(v, dict):
+            return v
+    # 单指数参数本体（键是 formula/端点等，而非指数名）
+    if any(k in params for k in ("formula", "veg_min", "veg_max", "fvc_min", "fvc_max")):
+        return params
+    return None
+
+
 def required_bands(indices: list | tuple, with_quality: bool = True,
-                   quality_kind: str = "scl") -> list:
-    """求所需物理波段并集（有序、去重）。NDVI+FVC 仅红+近红，加 NDMI 只补 swir1。"""
+                   quality_kind: str = "scl", params: dict | None = None) -> list:
+    """求所需物理波段并集（有序、去重）。NDVI+FVC 仅红+近红，加 NDMI 只补 swir1。
+
+    D01：params 为最终选参表，公式变体按 registry.needs_for 解析。
+    """
     bands = []
     for idx in indices or []:
-        for b in _bands_for_index(idx):
+        for b in _bands_for_index(idx, params_for_index(params, idx)):
             if b not in bands:
                 bands.append(b)
     if with_quality:
@@ -81,12 +114,12 @@ def required_bands(indices: list | tuple, with_quality: bool = True,
     return bands
 
 
-def needs_red_edge(indices: list | tuple) -> bool:
+def needs_red_edge(indices: list | tuple, params: dict | None = None) -> bool:
     """所选指数是否需要红边资产（B05->re、B8A->nir2）。
 
     仅 NDRE 等红边指数需要；其余指数保持原下载体积不变。
     """
-    return any("re" in _bands_for_index(i)
+    return any("re" in _bands_for_index(i, params_for_index(params, i))
                for i in (indices or []))
 
 
@@ -116,15 +149,18 @@ def free_space_bytes(path: str) -> int:
 
 def build_asset_plan(indices: list, product: dict, cached: dict | None = None,
                      version: str = "L2A", quality_kind: str = "scl",
-                     dest_root: str | None = None, fmt: str = "bands") -> dict:
+                     dest_root: str | None = None, fmt: str = "bands",
+                     params: dict | None = None) -> dict:
     """下载前清单：必要/已缓存/缺失/需更新 + 体积/剩余空间/通道/分辨率。
 
     cached: {asset_key: {path, checksum, extent, bytes}}（来自 asset_cache.json 或调用方）。
     product: {source, product_id, name, size_bytes?, bounds?}。
+    params: D01 最终选参表（含公式），公式变体波段按 registry.needs_for 解析。
     """
     cached = cached or {}
     source = product.get("source", "sentinel")
-    bands = required_bands(indices, with_quality=True, quality_kind=quality_kind)
+    bands = required_bands(indices, with_quality=True,
+                           quality_kind=quality_kind, params=params)
     extent = product.get("bounds") or product.get("bbox")
     needed, have, missing, update_ = [], [], [], []
     res_map = RESOLUTION_M.get(source, {})
