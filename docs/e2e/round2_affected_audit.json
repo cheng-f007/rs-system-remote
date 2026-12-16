@@ -1,0 +1,34 @@
+{
+  "generated_by": "tools/audit_round2_20261216.py",
+  "sources": [
+    "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_20261215\\_state\\flow_runs.json",
+    "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\_state\\flow_runs.json"
+  ],
+  "findings": [],
+  "pending_verification": [
+    {
+      "category": "图斑缺日期（须人工核对归属）",
+      "run_id": "run_20261215_165241_3964",
+      "source": "docs\\e2e\\sample_pack_20261215\\03_results\\mining\\flow\\run_20261215_165241_3964\\patches\\patches_2025-03.json",
+      "detail": {
+        "patch_id": "4561c9be32449a8a",
+        "tracking_id": null,
+        "review_status": "pending",
+        "period_file": "patches_2025-03.json"
+      }
+    },
+    {
+      "category": "图斑缺日期（须人工核对归属）",
+      "run_id": "run_20261215_165241_6b26",
+      "source": "docs\\e2e\\sample_pack_20261215\\03_results\\mining\\flow\\run_20261215_165241_6b26\\patches\\patches_2025-02.json",
+      "detail": {
+        "patch_id": "644bb906ce87d93f",
+        "tracking_id": null,
+        "review_status": "pending",
+        "period_file": "patches_2025-02.json"
+      }
+    }
+  ],
+  "note": "只读筛查；命中项是疑似受影响运行，需人工复核后按批准流程重算，禁止批量清空/重算。",
+  "run_count": 7
+}

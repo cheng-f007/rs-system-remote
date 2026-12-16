@@ -1,0 +1,1900 @@
+{
+  "version": 1,
+  "reports": {
+    "r_20261216_104037_3c10": {
+      "report_id": "r_20261216_104037_3c10",
+      "project_id": "Peefae7a6f3",
+      "period": "2025-01",
+      "version": 1,
+      "status": "draft",
+      "title": "Peefae7a6f3 · 2025-01 监测报告（待复核 v1）",
+      "created_at": "2026-12-16 10:40:37",
+      "confirmed_at": null,
+      "confirmed_by": null,
+      "created_by_run": "run_20261216_104037_ff31",
+      "template": {
+        "id": "veg_restoration",
+        "version": 1,
+        "spec_hash": "round2-snap",
+        "name": "植被恢复"
+      },
+      "parent_id": null,
+      "parent_version": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "payload": {
+        "indices": {
+          "NDVI": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P1\\NDVI\\NDVI.tif",
+            "scene_id": "SAMPLE_P1",
+            "run_id": "run_20261216_104037_ff31",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104037_ff31\\SAMPLE_P1\\NDVI",
+            "manifest_digest": "ce185ff275444d754a7d131041242fd6f9327c3e8a63a1d9721a225dc27254e1",
+            "stats": {
+              "min": -0.3913,
+              "max": 0.8333,
+              "mean": -0.0851,
+              "std": 0.5303,
+              "p2": -0.3913,
+              "p50": -0.3913,
+              "p98": 0.8333,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P1/NDVI",
+            "status": "success"
+          },
+          "FVC": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P1\\FVC@07dc2ba4\\FVC.tif",
+            "scene_id": "SAMPLE_P1",
+            "run_id": "run_20261216_104037_ff31",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104037_ff31\\SAMPLE_P1\\FVC@07dc2ba4",
+            "manifest_digest": "fcc386cae868135f16a6eb8dd42feadf909c288855319b3810f52bb3ad79c499",
+            "stats": {
+              "min": 0.0,
+              "max": 0.9792,
+              "mean": 0.2448,
+              "std": 0.424,
+              "p2": 0.0,
+              "p50": 0.0,
+              "p98": 0.9792,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P1/FVC",
+            "status": "success"
+          },
+          "BSI": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P1\\BSI\\BSI.tif",
+            "scene_id": "SAMPLE_P1",
+            "run_id": "run_20261216_104037_ff31",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104037_ff31\\SAMPLE_P1\\BSI",
+            "manifest_digest": "cbe5f2a32e66a65632dd7458f3f70211f191e84d02c283774c8376c433968a62",
+            "stats": {
+              "min": -0.6,
+              "max": 0.52,
+              "mean": 0.24,
+              "std": 0.485,
+              "p2": -0.6,
+              "p50": 0.52,
+              "p98": 0.52,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P1/BSI",
+            "status": "success"
+          }
+        },
+        "params": {
+          "NDVI": {},
+          "BSI": {},
+          "FVC": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        },
+        "patches": [],
+        "areas": {
+          "mode": "exclusive",
+          "unit": "m2",
+          "total_area": 97178.510572,
+          "valid_area_sum": 291529.242198,
+          "avg_valid_rate_pct": 100.0,
+          "n_zones": 1,
+          "n_records": 3,
+          "overlap_pairs": 0
+        },
+        "zone_records": [
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-01",
+            "index": "NDVI",
+            "formula": {},
+            "unit": "m2",
+            "batch": "run_20261216_104037_ff31",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": -0.391304,
+            "max": 0.833333,
+            "mean": -0.085145,
+            "median": -0.391304,
+            "std": 0.530284,
+            "p2": -0.391304,
+            "p25": -0.391304,
+            "p75": -0.085145,
+            "p98": 0.833333,
+            "count": 256
+          },
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-01",
+            "index": "FVC",
+            "formula": {
+              "endmember": "fixed",
+              "soil": 0.05,
+              "veg": 0.85
+            },
+            "unit": "m2",
+            "batch": "run_20261216_104037_ff31",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": 0.0,
+            "max": 0.979167,
+            "mean": 0.244792,
+            "median": 0.0,
+            "std": 0.423992,
+            "p2": 0.0,
+            "p25": 0.0,
+            "p75": 0.244792,
+            "p98": 0.979167,
+            "count": 256
+          },
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-01",
+            "index": "BSI",
+            "formula": {},
+            "unit": "m2",
+            "batch": "run_20261216_104037_ff31",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": -0.6,
+            "max": 0.52,
+            "mean": 0.24,
+            "median": 0.52,
+            "std": 0.484974,
+            "p2": -0.6,
+            "p25": 0.24,
+            "p75": 0.52,
+            "p98": 0.52,
+            "count": 256
+          }
+        ],
+        "reclamation": [],
+        "files": {
+          "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104037_ff31\\zone_stats_2025-01.json",
+          "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104037_ff31\\zone_stats_2025-01.csv"
+        },
+        "run_id": "run_20261216_104037_ff31",
+        "baseline_provenance": {
+          "target_run_id": "run_20261216_104037_ff31",
+          "target_period": "2025-01",
+          "target_period_end": "2025-01-31",
+          "target_imaging_dates": [
+            "2025-01-10"
+          ],
+          "target_boundary_version": 1,
+          "target_boundary_retrospective": false,
+          "baseline_run_id": null,
+          "baseline_period": null,
+          "baseline_period_end": "",
+          "baseline_imaging_dates": [],
+          "baseline_boundary_version": null,
+          "baseline_boundary_retrospective": false
+        },
+        "period_window": {
+          "period": "2025-01",
+          "start": "2025-01-01",
+          "end": "2025-01-31",
+          "tz": "Asia/Shanghai"
+        },
+        "template": {
+          "id": "veg_restoration",
+          "version": 1,
+          "spec_hash": "round2-snap",
+          "name": "植被恢复"
+        },
+        "notes": "自动运行 run_20261216_104037_ff31 生成待复核版（期次 2025-01）"
+      },
+      "change_log": [
+        {
+          "event": "created",
+          "at": "2026-12-16 10:40:37",
+          "by": "auto",
+          "note": "自动运行 run_20261216_104037_ff31 生成待复核版（期次 2025-01）",
+          "parent_id": null,
+          "diff": {
+            "indices": {
+              "changed": {},
+              "added": [
+                "BSI",
+                "FVC",
+                "NDVI"
+              ],
+              "removed": []
+            },
+            "params": {
+              "changed": {},
+              "added": {
+                "BSI": {},
+                "FVC": {
+                  "endmember": "fixed",
+                  "soil": 0.05,
+                  "veg": 0.85
+                },
+                "NDVI": {}
+              },
+              "removed": {}
+            },
+            "patches": {
+              "added": [],
+              "removed": [],
+              "changed": [],
+              "area_delta_m2": 0
+            },
+            "areas": {
+              "changed": {
+                "avg_valid_rate_pct": {
+                  "a": null,
+                  "b": 100.0,
+                  "delta": null
+                },
+                "mode": {
+                  "a": null,
+                  "b": "exclusive",
+                  "delta": null
+                },
+                "n_records": {
+                  "a": null,
+                  "b": 3,
+                  "delta": null
+                },
+                "n_zones": {
+                  "a": null,
+                  "b": 1,
+                  "delta": null
+                },
+                "overlap_pairs": {
+                  "a": null,
+                  "b": 0,
+                  "delta": null
+                },
+                "total_area": {
+                  "a": null,
+                  "b": 97178.510572,
+                  "delta": null
+                },
+                "unit": {
+                  "a": null,
+                  "b": "m2",
+                  "delta": null
+                },
+                "valid_area_sum": {
+                  "a": null,
+                  "b": 291529.242198,
+                  "delta": null
+                }
+              }
+            }
+          },
+          "summary": "指数增减：+BSI,FVC,NDVI -；参数变化 0 项；面积指标变化 avg_valid_rate_pct、mode、n_records、n_zones、overlap_pairs、total_area、unit、valid_area_sum"
+        }
+      ]
+    },
+    "r_20261216_104038_3570": {
+      "report_id": "r_20261216_104038_3570",
+      "project_id": "Peefae7a6f3",
+      "period": "2025-03",
+      "version": 1,
+      "status": "draft",
+      "title": "Peefae7a6f3 · 2025-03 监测报告（待复核 v1）",
+      "created_at": "2026-12-16 10:40:38",
+      "confirmed_at": null,
+      "confirmed_by": null,
+      "created_by_run": "run_20261216_104037_bc6c",
+      "template": {
+        "id": "veg_restoration",
+        "version": 1,
+        "spec_hash": "round2-snap",
+        "name": "植被恢复"
+      },
+      "parent_id": null,
+      "parent_version": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "payload": {
+        "indices": {
+          "NDVI": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P3\\NDVI\\NDVI.tif",
+            "scene_id": "SAMPLE_P3",
+            "run_id": "run_20261216_104037_bc6c",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104037_bc6c\\SAMPLE_P3\\NDVI",
+            "manifest_digest": "b80eeae8d6052f0dc30ec3de1492d0c8d4ce4b92734cec43543cbd1e5041b814",
+            "stats": {
+              "min": -0.3913,
+              "max": 0.8333,
+              "mean": 0.5272,
+              "std": 0.5303,
+              "p2": -0.3913,
+              "p50": 0.8333,
+              "p98": 0.8333,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P3/NDVI",
+            "status": "success"
+          },
+          "FVC": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P3\\FVC@07dc2ba4\\FVC.tif",
+            "scene_id": "SAMPLE_P3",
+            "run_id": "run_20261216_104037_bc6c",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104037_bc6c\\SAMPLE_P3\\FVC@07dc2ba4",
+            "manifest_digest": "c9ee6240f7c67fd470f06d46ed3ece63ab40714fe9b489db0bb677a1f280e1f8",
+            "stats": {
+              "min": 0.0,
+              "max": 0.9792,
+              "mean": 0.7344,
+              "std": 0.424,
+              "p2": 0.0,
+              "p50": 0.9792,
+              "p98": 0.9792,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P3/FVC",
+            "status": "success"
+          },
+          "BSI": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P3\\BSI\\BSI.tif",
+            "scene_id": "SAMPLE_P3",
+            "run_id": "run_20261216_104037_bc6c",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104037_bc6c\\SAMPLE_P3\\BSI",
+            "manifest_digest": "a10739c5a63794fce2ff8526374cd7f3b9a2fbc1b84c2cca28b070f81489bd59",
+            "stats": {
+              "min": -0.6,
+              "max": 0.52,
+              "mean": -0.32,
+              "std": 0.485,
+              "p2": -0.6,
+              "p50": -0.6,
+              "p98": 0.52,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P3/BSI",
+            "status": "success"
+          }
+        },
+        "params": {
+          "NDVI": {},
+          "BSI": {},
+          "FVC": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        },
+        "patches": [
+          {
+            "patch_id": "0a580cad3e59983f",
+            "tracking_id": "d1721d9e313d3c82",
+            "geometry_fingerprint": "20b992bd57586c31",
+            "before_period": "2025-01",
+            "after_period": "2025-03",
+            "project": "Peefae7a6f3",
+            "rule": "reclamation",
+            "rule_label": "复垦恢复",
+            "rule_version": "v1.5-trial-1",
+            "trial": true,
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "date": "2025-03",
+            "centroid_x": 116.302,
+            "centroid_y": 39.938,
+            "centroid_lon": 116.30160000000001,
+            "centroid_lat": 39.9384,
+            "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+            "area_m2": 48588.207,
+            "area": 48588.207033,
+            "unit": "m2",
+            "pixels": 128,
+            "before": {
+              "NDVI": [
+                -0.391304,
+                0.833333
+              ],
+              "BSI": [
+                0.52,
+                -0.6
+              ],
+              "FVC": [
+                0.0,
+                0.979167
+              ],
+              "MNDWI": [
+                null,
+                null
+              ],
+              "LST": [
+                null,
+                null
+              ]
+            },
+            "diff": {
+              "NDVI": 1.224637,
+              "BSI": -1.12,
+              "FVC": 0.979167,
+              "MNDWI": null,
+              "LST": null
+            },
+            "source": "",
+            "confidence": "高·试算（阈值未经实地标定）",
+            "quality": "ok",
+            "batch": "run_20261216_104037_bc6c",
+            "review_status": "pending",
+            "review_history": [],
+            "evidence": {
+              "before_png": null,
+              "after_png": null
+            },
+            "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    116.3008,
+                    39.94
+                  ],
+                  [
+                    116.30239999999999,
+                    39.94
+                  ],
+                  [
+                    116.30239999999999,
+                    39.9368
+                  ],
+                  [
+                    116.3008,
+                    39.9368
+                  ],
+                  [
+                    116.3008,
+                    39.94
+                  ]
+                ]
+              ]
+            }
+          }
+        ],
+        "areas": {
+          "mode": "exclusive",
+          "unit": "m2",
+          "total_area": 97178.510572,
+          "valid_area_sum": 291529.242198,
+          "avg_valid_rate_pct": 100.0,
+          "n_zones": 1,
+          "n_records": 3,
+          "overlap_pairs": 0
+        },
+        "zone_records": [
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-03",
+            "index": "NDVI",
+            "formula": {},
+            "unit": "m2",
+            "batch": "run_20261216_104037_bc6c",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": -0.391304,
+            "max": 0.833333,
+            "mean": 0.527174,
+            "median": 0.833333,
+            "std": 0.530284,
+            "p2": -0.391304,
+            "p25": 0.527174,
+            "p75": 0.833333,
+            "p98": 0.833333,
+            "count": 256
+          },
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-03",
+            "index": "FVC",
+            "formula": {
+              "endmember": "fixed",
+              "soil": 0.05,
+              "veg": 0.85
+            },
+            "unit": "m2",
+            "batch": "run_20261216_104037_bc6c",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": 0.0,
+            "max": 0.979167,
+            "mean": 0.734375,
+            "median": 0.979167,
+            "std": 0.423992,
+            "p2": 0.0,
+            "p25": 0.734375,
+            "p75": 0.979167,
+            "p98": 0.979167,
+            "count": 256
+          },
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-03",
+            "index": "BSI",
+            "formula": {},
+            "unit": "m2",
+            "batch": "run_20261216_104037_bc6c",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": -0.6,
+            "max": 0.52,
+            "mean": -0.32,
+            "median": -0.6,
+            "std": 0.484974,
+            "p2": -0.6,
+            "p25": -0.6,
+            "p75": -0.32,
+            "p98": 0.52,
+            "count": 256
+          }
+        ],
+        "reclamation": [
+          {
+            "parcel_id": "Zedb5abf026",
+            "name": "一号采坑",
+            "before_period": "2025-01",
+            "current_period": "2025-03",
+            "indicators": {
+              "fvc_increment": {
+                "value": 48.9583,
+                "quality_label": "可靠",
+                "reason": null,
+                "computed": true
+              },
+              "vegetation_recovery_area": {
+                "value": 48588.207033,
+                "quality_label": "可靠",
+                "reason": null,
+                "computed": true
+              },
+              "bare_soil_reduction_area": {
+                "value": 48588.207033,
+                "quality_label": "可靠",
+                "reason": null,
+                "computed": true
+              },
+              "eco_quality_change": {
+                "value": null,
+                "quality_label": "不可计算",
+                "reason": "RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+                "computed": false
+              },
+              "relative_recovery_level": {
+                "value": null,
+                "quality_label": "不可计算",
+                "reason": "外围对照区不匹配或缺失（需同期、同传感器、同分辨率的自然植被对照）",
+                "computed": false
+              },
+              "recovery_stability": {
+                "value": null,
+                "quality_label": "证据不足",
+                "reason": "有效观测 0 期 < 最低 3 期，证据不足",
+                "computed": false
+              },
+              "secondary_degradation_area": {
+                "value": null,
+                "quality_label": "不可计算",
+                "reason": "缺少恢复后连续观测，无法判定二次退化",
+                "computed": false
+              }
+            },
+            "status": null
+          }
+        ],
+        "files": {
+          "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104037_bc6c\\patches\\patches_2025-03.json",
+          "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104037_bc6c\\patches\\patches_2025-03.csv",
+          "gpkg": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104037_bc6c\\patches\\patches_2025-03.gpkg"
+        },
+        "run_id": "run_20261216_104037_bc6c",
+        "baseline_provenance": {
+          "target_run_id": "run_20261216_104037_bc6c",
+          "target_period": "2025-03",
+          "target_period_end": "2025-03-31",
+          "target_imaging_dates": [
+            "2025-03-10"
+          ],
+          "target_boundary_version": 1,
+          "target_boundary_retrospective": false,
+          "baseline_run_id": "run_20261216_104037_ff31",
+          "baseline_period": "2025-01",
+          "baseline_period_end": "2025-01-31",
+          "baseline_imaging_dates": [
+            "2025-01-10"
+          ],
+          "baseline_boundary_version": 1,
+          "baseline_boundary_retrospective": false
+        },
+        "period_window": {
+          "period": "2025-03",
+          "start": "2025-03-01",
+          "end": "2025-03-31",
+          "tz": "Asia/Shanghai"
+        },
+        "template": {
+          "id": "veg_restoration",
+          "version": 1,
+          "spec_hash": "round2-snap",
+          "name": "植被恢复"
+        },
+        "notes": "自动运行 run_20261216_104037_bc6c 生成待复核版（期次 2025-03）"
+      },
+      "change_log": [
+        {
+          "event": "created",
+          "at": "2026-12-16 10:40:38",
+          "by": "auto",
+          "note": "自动运行 run_20261216_104037_bc6c 生成待复核版（期次 2025-03）",
+          "parent_id": null,
+          "diff": {
+            "indices": {
+              "changed": {},
+              "added": [
+                "BSI",
+                "FVC",
+                "NDVI"
+              ],
+              "removed": []
+            },
+            "params": {
+              "changed": {},
+              "added": {
+                "BSI": {},
+                "FVC": {
+                  "endmember": "fixed",
+                  "soil": 0.05,
+                  "veg": 0.85
+                },
+                "NDVI": {}
+              },
+              "removed": {}
+            },
+            "patches": {
+              "added": [
+                {
+                  "patch_id": "0a580cad3e59983f",
+                  "rule": "reclamation",
+                  "area_m2": 48588.207
+                }
+              ],
+              "removed": [],
+              "changed": [],
+              "area_delta_m2": 48588.207
+            },
+            "areas": {
+              "changed": {
+                "avg_valid_rate_pct": {
+                  "a": null,
+                  "b": 100.0,
+                  "delta": null
+                },
+                "mode": {
+                  "a": null,
+                  "b": "exclusive",
+                  "delta": null
+                },
+                "n_records": {
+                  "a": null,
+                  "b": 3,
+                  "delta": null
+                },
+                "n_zones": {
+                  "a": null,
+                  "b": 1,
+                  "delta": null
+                },
+                "overlap_pairs": {
+                  "a": null,
+                  "b": 0,
+                  "delta": null
+                },
+                "total_area": {
+                  "a": null,
+                  "b": 97178.510572,
+                  "delta": null
+                },
+                "unit": {
+                  "a": null,
+                  "b": "m2",
+                  "delta": null
+                },
+                "valid_area_sum": {
+                  "a": null,
+                  "b": 291529.242198,
+                  "delta": null
+                }
+              }
+            }
+          },
+          "summary": "指数增减：+BSI,FVC,NDVI -；参数变化 0 项；图斑 +1 / -0 / ~0，面积差 +48588.2 m²；面积指标变化 avg_valid_rate_pct、mode、n_records、n_zones、overlap_pairs、total_area、unit、valid_area_sum"
+        }
+      ]
+    },
+    "r_20261216_104038_31c2": {
+      "report_id": "r_20261216_104038_31c2",
+      "project_id": "Peefae7a6f3",
+      "period": "2025-04",
+      "version": 1,
+      "status": "confirmed",
+      "title": "Peefae7a6f3 · 2025-04 监测报告（确认版 v1）",
+      "created_at": "2026-12-16 10:40:38",
+      "confirmed_at": "2026-12-16 10:40:38",
+      "confirmed_by": "二轮样包验收员",
+      "created_by_run": "run_20261216_104038_7cb2",
+      "template": {
+        "id": "veg_restoration",
+        "version": 1,
+        "spec_hash": "round2-snap",
+        "name": "植被恢复"
+      },
+      "parent_id": null,
+      "parent_version": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "payload": {
+        "indices": {
+          "NDVI": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P4\\NDVI\\NDVI.tif",
+            "scene_id": "SAMPLE_P4",
+            "run_id": "run_20261216_104038_7cb2",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104038_7cb2\\SAMPLE_P4\\NDVI",
+            "manifest_digest": "2c48e1afc852eac0cc7dec74a1233ca183bc21793af83c9d9251b32382ddaa8a",
+            "stats": {
+              "min": -0.3913,
+              "max": 0.8333,
+              "mean": 0.7568,
+              "std": 0.2964,
+              "p2": -0.3913,
+              "p50": 0.8333,
+              "p98": 0.8333,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P4/NDVI",
+            "status": "success"
+          },
+          "FVC": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4\\FVC.tif",
+            "scene_id": "SAMPLE_P4",
+            "run_id": "run_20261216_104038_7cb2",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104038_7cb2\\SAMPLE_P4\\FVC@07dc2ba4",
+            "manifest_digest": "f28a06b96c68ebfa8e2bd19ab52a8f049352d12337168aca6419d1510620a7de",
+            "stats": {
+              "min": 0.0,
+              "max": 0.9792,
+              "mean": 0.918,
+              "std": 0.237,
+              "p2": 0.0,
+              "p50": 0.9792,
+              "p98": 0.9792,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P4/FVC",
+            "status": "success"
+          },
+          "BSI": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P4\\BSI\\BSI.tif",
+            "scene_id": "SAMPLE_P4",
+            "run_id": "run_20261216_104038_7cb2",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104038_7cb2\\SAMPLE_P4\\BSI",
+            "manifest_digest": "43e1dc376dba764e28bfa756d585671d22835f1c5b0eaa8daa9907c65e80b4ed",
+            "stats": {
+              "min": -0.6,
+              "max": 0.52,
+              "mean": -0.53,
+              "std": 0.2711,
+              "p2": -0.6,
+              "p50": -0.6,
+              "p98": 0.52,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P4/BSI",
+            "status": "success"
+          }
+        },
+        "params": {
+          "NDVI": {},
+          "BSI": {},
+          "FVC": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        },
+        "patches": [
+          {
+            "patch_id": "e4b1967f14232a9b",
+            "tracking_id": "b921452d5e2484de",
+            "geometry_fingerprint": "aaf1fcfe4483255f",
+            "before_period": "2025-03",
+            "after_period": "2025-04",
+            "project": "Peefae7a6f3",
+            "rule": "reclamation",
+            "rule_label": "复垦恢复",
+            "rule_version": "v1.5-trial-1",
+            "trial": true,
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "date": "2025-04",
+            "centroid_x": 116.301,
+            "centroid_y": 39.938,
+            "centroid_lon": 116.30050000000001,
+            "centroid_lat": 39.9384,
+            "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+            "area_m2": 18220.5776,
+            "area": 18220.577637,
+            "unit": "m2",
+            "pixels": 48,
+            "before": {
+              "NDVI": [
+                -0.391304,
+                0.833333
+              ],
+              "BSI": [
+                0.52,
+                -0.6
+              ],
+              "FVC": [
+                0.0,
+                0.979167
+              ],
+              "MNDWI": [
+                null,
+                null
+              ],
+              "LST": [
+                null,
+                null
+              ]
+            },
+            "diff": {
+              "NDVI": 1.224637,
+              "BSI": -1.12,
+              "FVC": 0.979167,
+              "MNDWI": null,
+              "LST": null
+            },
+            "source": "",
+            "confidence": "高·试算（阈值未经实地标定）",
+            "quality": "ok",
+            "batch": "run_20261216_104038_7cb2",
+            "review_status": "pending",
+            "review_history": [],
+            "evidence": {
+              "before_png": null,
+              "after_png": null
+            },
+            "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    116.3002,
+                    39.94
+                  ],
+                  [
+                    116.3008,
+                    39.94
+                  ],
+                  [
+                    116.3008,
+                    39.9368
+                  ],
+                  [
+                    116.3002,
+                    39.9368
+                  ],
+                  [
+                    116.3002,
+                    39.94
+                  ]
+                ]
+              ]
+            }
+          }
+        ],
+        "areas": {
+          "mode": "exclusive",
+          "unit": "m2",
+          "total_area": 97178.510572,
+          "valid_area_sum": 291529.242198,
+          "avg_valid_rate_pct": 100.0,
+          "n_zones": 1,
+          "n_records": 3,
+          "overlap_pairs": 0
+        },
+        "zone_records": [
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-04",
+            "index": "NDVI",
+            "formula": {},
+            "unit": "m2",
+            "batch": "run_20261216_104038_7cb2",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": -0.391304,
+            "max": 0.833333,
+            "mean": 0.756793,
+            "median": 0.833333,
+            "std": 0.296438,
+            "p2": -0.391304,
+            "p25": 0.833333,
+            "p75": 0.833333,
+            "p98": 0.833333,
+            "count": 256
+          },
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-04",
+            "index": "FVC",
+            "formula": {
+              "endmember": "fixed",
+              "soil": 0.05,
+              "veg": 0.85
+            },
+            "unit": "m2",
+            "batch": "run_20261216_104038_7cb2",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": 0.0,
+            "max": 0.979167,
+            "mean": 0.917969,
+            "median": 0.979167,
+            "std": 0.237019,
+            "p2": 0.0,
+            "p25": 0.979167,
+            "p75": 0.979167,
+            "p98": 0.979167,
+            "count": 256
+          },
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-04",
+            "index": "BSI",
+            "formula": {},
+            "unit": "m2",
+            "batch": "run_20261216_104038_7cb2",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": -0.6,
+            "max": 0.52,
+            "mean": -0.53,
+            "median": -0.6,
+            "std": 0.271109,
+            "p2": -0.6,
+            "p25": -0.6,
+            "p75": -0.6,
+            "p98": 0.52,
+            "count": 256
+          }
+        ],
+        "reclamation": [
+          {
+            "parcel_id": "Zedb5abf026",
+            "name": "一号采坑",
+            "before_period": "2025-03",
+            "current_period": "2025-04",
+            "indicators": {
+              "fvc_increment": {
+                "value": 18.3594,
+                "quality_label": "可靠",
+                "reason": null,
+                "computed": true
+              },
+              "vegetation_recovery_area": {
+                "value": 18220.577637,
+                "quality_label": "可靠",
+                "reason": null,
+                "computed": true
+              },
+              "bare_soil_reduction_area": {
+                "value": 18220.577637,
+                "quality_label": "可靠",
+                "reason": null,
+                "computed": true
+              },
+              "eco_quality_change": {
+                "value": null,
+                "quality_label": "不可计算",
+                "reason": "RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+                "computed": false
+              },
+              "relative_recovery_level": {
+                "value": null,
+                "quality_label": "不可计算",
+                "reason": "外围对照区不匹配或缺失（需同期、同传感器、同分辨率的自然植被对照）",
+                "computed": false
+              },
+              "recovery_stability": {
+                "value": null,
+                "quality_label": "证据不足",
+                "reason": "有效观测 0 期 < 最低 3 期，证据不足",
+                "computed": false
+              },
+              "secondary_degradation_area": {
+                "value": null,
+                "quality_label": "不可计算",
+                "reason": "缺少恢复后连续观测，无法判定二次退化",
+                "computed": false
+              }
+            },
+            "status": null
+          }
+        ],
+        "files": {
+          "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104038_7cb2\\patches\\patches_2025-04.json",
+          "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104038_7cb2\\patches\\patches_2025-04.csv",
+          "gpkg": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104038_7cb2\\patches\\patches_2025-04.gpkg"
+        },
+        "run_id": "run_20261216_104038_7cb2",
+        "baseline_provenance": {
+          "target_run_id": "run_20261216_104038_7cb2",
+          "target_period": "2025-04",
+          "target_period_end": "2025-04-30",
+          "target_imaging_dates": [
+            "2025-04-10"
+          ],
+          "target_boundary_version": 1,
+          "target_boundary_retrospective": false,
+          "baseline_run_id": "run_20261216_104037_bc6c",
+          "baseline_period": "2025-03",
+          "baseline_period_end": "2025-03-31",
+          "baseline_imaging_dates": [
+            "2025-03-10"
+          ],
+          "baseline_boundary_version": 1,
+          "baseline_boundary_retrospective": false
+        },
+        "period_window": {
+          "period": "2025-04",
+          "start": "2025-04-01",
+          "end": "2025-04-30",
+          "tz": "Asia/Shanghai"
+        },
+        "template": {
+          "id": "veg_restoration",
+          "version": 1,
+          "spec_hash": "round2-snap",
+          "name": "植被恢复"
+        },
+        "notes": "自动运行 run_20261216_104038_7cb2 生成待复核版（期次 2025-04）"
+      },
+      "change_log": [
+        {
+          "event": "created",
+          "at": "2026-12-16 10:40:38",
+          "by": "auto",
+          "note": "自动运行 run_20261216_104038_7cb2 生成待复核版（期次 2025-04）",
+          "parent_id": null,
+          "diff": {
+            "indices": {
+              "changed": {},
+              "added": [
+                "BSI",
+                "FVC",
+                "NDVI"
+              ],
+              "removed": []
+            },
+            "params": {
+              "changed": {},
+              "added": {
+                "BSI": {},
+                "FVC": {
+                  "endmember": "fixed",
+                  "soil": 0.05,
+                  "veg": 0.85
+                },
+                "NDVI": {}
+              },
+              "removed": {}
+            },
+            "patches": {
+              "added": [
+                {
+                  "patch_id": "e4b1967f14232a9b",
+                  "rule": "reclamation",
+                  "area_m2": 18220.5776
+                }
+              ],
+              "removed": [],
+              "changed": [],
+              "area_delta_m2": 18220.578
+            },
+            "areas": {
+              "changed": {
+                "avg_valid_rate_pct": {
+                  "a": null,
+                  "b": 100.0,
+                  "delta": null
+                },
+                "mode": {
+                  "a": null,
+                  "b": "exclusive",
+                  "delta": null
+                },
+                "n_records": {
+                  "a": null,
+                  "b": 3,
+                  "delta": null
+                },
+                "n_zones": {
+                  "a": null,
+                  "b": 1,
+                  "delta": null
+                },
+                "overlap_pairs": {
+                  "a": null,
+                  "b": 0,
+                  "delta": null
+                },
+                "total_area": {
+                  "a": null,
+                  "b": 97178.510572,
+                  "delta": null
+                },
+                "unit": {
+                  "a": null,
+                  "b": "m2",
+                  "delta": null
+                },
+                "valid_area_sum": {
+                  "a": null,
+                  "b": 291529.242198,
+                  "delta": null
+                }
+              }
+            }
+          },
+          "summary": "指数增减：+BSI,FVC,NDVI -；参数变化 0 项；图斑 +1 / -0 / ~0，面积差 +18220.6 m²；面积指标变化 avg_valid_rate_pct、mode、n_records、n_zones、overlap_pairs、total_area、unit、valid_area_sum"
+        },
+        {
+          "event": "confirmed",
+          "at": "2026-12-16 10:40:38",
+          "by": "二轮样包验收员",
+          "note": "四期样包确认版",
+          "diff": {
+            "indices": {
+              "changed": {},
+              "added": [
+                "BSI",
+                "FVC",
+                "NDVI"
+              ],
+              "removed": []
+            },
+            "params": {
+              "changed": {},
+              "added": {
+                "BSI": {},
+                "FVC": {
+                  "endmember": "fixed",
+                  "soil": 0.05,
+                  "veg": 0.85
+                },
+                "NDVI": {}
+              },
+              "removed": {}
+            },
+            "patches": {
+              "added": [
+                {
+                  "patch_id": "e4b1967f14232a9b",
+                  "rule": "reclamation",
+                  "area_m2": 18220.5776
+                }
+              ],
+              "removed": [],
+              "changed": [],
+              "area_delta_m2": 18220.578
+            },
+            "areas": {
+              "changed": {
+                "avg_valid_rate_pct": {
+                  "a": null,
+                  "b": 100.0,
+                  "delta": null
+                },
+                "mode": {
+                  "a": null,
+                  "b": "exclusive",
+                  "delta": null
+                },
+                "n_records": {
+                  "a": null,
+                  "b": 3,
+                  "delta": null
+                },
+                "n_zones": {
+                  "a": null,
+                  "b": 1,
+                  "delta": null
+                },
+                "overlap_pairs": {
+                  "a": null,
+                  "b": 0,
+                  "delta": null
+                },
+                "total_area": {
+                  "a": null,
+                  "b": 97178.510572,
+                  "delta": null
+                },
+                "unit": {
+                  "a": null,
+                  "b": "m2",
+                  "delta": null
+                },
+                "valid_area_sum": {
+                  "a": null,
+                  "b": 291529.242198,
+                  "delta": null
+                }
+              }
+            }
+          },
+          "summary": "指数增减：+BSI,FVC,NDVI -；参数变化 0 项；图斑 +1 / -0 / ~0，面积差 +18220.6 m²；面积指标变化 avg_valid_rate_pct、mode、n_records、n_zones、overlap_pairs、total_area、unit、valid_area_sum"
+        }
+      ],
+      "artifacts": {
+        "docx": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\reports\\二轮四期样包矿 · 2025-04 监测报告（已确认 v1）_r_20261216_104038_31c2.docx",
+        "pdf": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\reports\\二轮四期样包矿 · 2025-04 监测报告（已确认 v1）_r_20261216_104038_31c2.pdf"
+      },
+      "updated_at": "2026-12-16 10:40:39"
+    },
+    "r_20261216_104038_03f2": {
+      "report_id": "r_20261216_104038_03f2",
+      "project_id": "Peefae7a6f3",
+      "period": "2025-02",
+      "version": 1,
+      "status": "draft",
+      "title": "Peefae7a6f3 · 2025-02 监测报告（待复核 v1）",
+      "created_at": "2026-12-16 10:40:38",
+      "confirmed_at": null,
+      "confirmed_by": null,
+      "created_by_run": "run_20261216_104038_6970",
+      "template": {
+        "id": "veg_restoration",
+        "version": 1,
+        "spec_hash": "round2-snap",
+        "name": "植被恢复"
+      },
+      "parent_id": null,
+      "parent_version": null,
+      "supersedes": null,
+      "superseded_by": null,
+      "payload": {
+        "indices": {
+          "NDVI": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P2\\NDVI\\NDVI.tif",
+            "scene_id": "SAMPLE_P2",
+            "run_id": "run_20261216_104038_6970",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104038_6970\\SAMPLE_P2\\NDVI",
+            "manifest_digest": "dc978e8cb213aa74ca9ddffaf9e93282c372fdea3222135edaac590c815ee249",
+            "stats": {
+              "min": -0.3913,
+              "max": 0.8333,
+              "mean": 0.221,
+              "std": 0.6123,
+              "p2": -0.3913,
+              "p50": 0.221,
+              "p98": 0.8333,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P2/NDVI",
+            "status": "success"
+          },
+          "FVC": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P2\\FVC@07dc2ba4\\FVC.tif",
+            "scene_id": "SAMPLE_P2",
+            "run_id": "run_20261216_104038_6970",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104038_6970\\SAMPLE_P2\\FVC@07dc2ba4",
+            "manifest_digest": "ed97ca6e3279a5adebec4643a70495afc5700acef62b0150272376f055342a03",
+            "stats": {
+              "min": 0.0,
+              "max": 0.9792,
+              "mean": 0.4896,
+              "std": 0.4896,
+              "p2": 0.0,
+              "p50": 0.4896,
+              "p98": 0.9792,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P2/FVC",
+            "status": "success"
+          },
+          "BSI": {
+            "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\SAMPLE_P2\\BSI\\BSI.tif",
+            "scene_id": "SAMPLE_P2",
+            "run_id": "run_20261216_104038_6970",
+            "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\__runs__\\Peefae7a6f3\\run_20261216_104038_6970\\SAMPLE_P2\\BSI",
+            "manifest_digest": "59a8258fc3266307145facb904b30f62dba17e351daf711e80449bb20338eeb9",
+            "stats": {
+              "min": -0.6,
+              "max": 0.52,
+              "mean": -0.04,
+              "std": 0.56,
+              "p2": -0.6,
+              "p50": -0.04,
+              "p98": 0.52,
+              "valid_pct": 100.0,
+              "valid_px": 256,
+              "area_km2": 0.097
+            },
+            "download_url": "/api/download-result/SAMPLE_P2/BSI",
+            "status": "success"
+          }
+        },
+        "params": {
+          "NDVI": {},
+          "BSI": {},
+          "FVC": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        },
+        "patches": [
+          {
+            "patch_id": "1a604ea1f62d6694",
+            "tracking_id": "d1721d9e313d3c82",
+            "geometry_fingerprint": "f9ee9541f8f08830",
+            "before_period": "2025-01",
+            "after_period": "2025-02",
+            "project": "Peefae7a6f3",
+            "rule": "reclamation",
+            "rule_label": "复垦恢复",
+            "rule_version": "v1.5-trial-1",
+            "trial": true,
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "date": "2025-02",
+            "centroid_x": 116.302,
+            "centroid_y": 39.938,
+            "centroid_lon": 116.30199999999998,
+            "centroid_lat": 39.9384,
+            "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+            "area_m2": 24294.1035,
+            "area": 24294.103517,
+            "unit": "m2",
+            "pixels": 64,
+            "before": {
+              "NDVI": [
+                -0.391304,
+                0.833333
+              ],
+              "BSI": [
+                0.52,
+                -0.6
+              ],
+              "FVC": [
+                0.0,
+                0.979167
+              ],
+              "MNDWI": [
+                null,
+                null
+              ],
+              "LST": [
+                null,
+                null
+              ]
+            },
+            "diff": {
+              "NDVI": 1.224637,
+              "BSI": -1.12,
+              "FVC": 0.979167,
+              "MNDWI": null,
+              "LST": null
+            },
+            "source": "",
+            "confidence": "高·试算（阈值未经实地标定）",
+            "quality": "ok",
+            "batch": "run_20261216_104038_6970",
+            "review_status": "pending",
+            "review_history": [],
+            "evidence": {
+              "before_png": null,
+              "after_png": null
+            },
+            "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    116.3016,
+                    39.94
+                  ],
+                  [
+                    116.30239999999999,
+                    39.94
+                  ],
+                  [
+                    116.30239999999999,
+                    39.9368
+                  ],
+                  [
+                    116.3016,
+                    39.9368
+                  ],
+                  [
+                    116.3016,
+                    39.94
+                  ]
+                ]
+              ]
+            }
+          }
+        ],
+        "areas": {
+          "mode": "exclusive",
+          "unit": "m2",
+          "total_area": 97178.510572,
+          "valid_area_sum": 291529.242198,
+          "avg_valid_rate_pct": 100.0,
+          "n_zones": 1,
+          "n_records": 3,
+          "overlap_pairs": 0
+        },
+        "zone_records": [
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-02",
+            "index": "NDVI",
+            "formula": {},
+            "unit": "m2",
+            "batch": "run_20261216_104038_6970",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": -0.391304,
+            "max": 0.833333,
+            "mean": 0.221014,
+            "median": 0.221014,
+            "std": 0.612319,
+            "p2": -0.391304,
+            "p25": -0.391304,
+            "p75": 0.833333,
+            "p98": 0.833333,
+            "count": 256
+          },
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-02",
+            "index": "FVC",
+            "formula": {
+              "endmember": "fixed",
+              "soil": 0.05,
+              "veg": 0.85
+            },
+            "unit": "m2",
+            "batch": "run_20261216_104038_6970",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": 0.0,
+            "max": 0.979167,
+            "mean": 0.489583,
+            "median": 0.489583,
+            "std": 0.489583,
+            "p2": 0.0,
+            "p25": 0.0,
+            "p75": 0.979167,
+            "p98": 0.979167,
+            "count": 256
+          },
+          {
+            "project": "Peefae7a6f3",
+            "zone_id": "Zedb5abf026",
+            "zone_name": "一号采坑",
+            "land_type": "pit",
+            "period": "2025-02",
+            "index": "BSI",
+            "formula": {},
+            "unit": "m2",
+            "batch": "run_20261216_104038_6970",
+            "valid_pixels": 256,
+            "total_pixels": 256,
+            "invalid_pixels": 0,
+            "geometric_area": 97178.510572,
+            "raster_area": 97176.414066,
+            "valid_area": 97176.414066,
+            "invalid_area": 0.0,
+            "common_valid_area": 97176.414066,
+            "valid_rate_pct": 100.0,
+            "quality": "ok",
+            "grade_sum_area": 0.0,
+            "grade_levels": "",
+            "empty_reason": null,
+            "min": -0.6,
+            "max": 0.52,
+            "mean": -0.04,
+            "median": -0.04,
+            "std": 0.56,
+            "p2": -0.6,
+            "p25": -0.6,
+            "p75": 0.52,
+            "p98": 0.52,
+            "count": 256
+          }
+        ],
+        "reclamation": [
+          {
+            "parcel_id": "Zedb5abf026",
+            "name": "一号采坑",
+            "before_period": "2025-01",
+            "current_period": "2025-02",
+            "indicators": {
+              "fvc_increment": {
+                "value": 24.4791,
+                "quality_label": "可靠",
+                "reason": null,
+                "computed": true
+              },
+              "vegetation_recovery_area": {
+                "value": 24294.103517,
+                "quality_label": "可靠",
+                "reason": null,
+                "computed": true
+              },
+              "bare_soil_reduction_area": {
+                "value": 24294.103517,
+                "quality_label": "可靠",
+                "reason": null,
+                "computed": true
+              },
+              "eco_quality_change": {
+                "value": null,
+                "quality_label": "不可计算",
+                "reason": "RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+                "computed": false
+              },
+              "relative_recovery_level": {
+                "value": null,
+                "quality_label": "不可计算",
+                "reason": "外围对照区不匹配或缺失（需同期、同传感器、同分辨率的自然植被对照）",
+                "computed": false
+              },
+              "recovery_stability": {
+                "value": null,
+                "quality_label": "证据不足",
+                "reason": "有效观测 0 期 < 最低 3 期，证据不足",
+                "computed": false
+              },
+              "secondary_degradation_area": {
+                "value": null,
+                "quality_label": "不可计算",
+                "reason": "缺少恢复后连续观测，无法判定二次退化",
+                "computed": false
+              }
+            },
+            "status": null
+          }
+        ],
+        "files": {
+          "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104038_6970\\patches\\patches_2025-02.json",
+          "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104038_6970\\patches\\patches_2025-02.csv",
+          "gpkg": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216\\03_results\\mining\\flow\\run_20261216_104038_6970\\patches\\patches_2025-02.gpkg"
+        },
+        "run_id": "run_20261216_104038_6970",
+        "baseline_provenance": {
+          "target_run_id": "run_20261216_104038_6970",
+          "target_period": "2025-02",
+          "target_period_end": "2025-02-28",
+          "target_imaging_dates": [
+            "2025-02-10"
+          ],
+          "target_boundary_version": 1,
+          "target_boundary_retrospective": false,
+          "baseline_run_id": "run_20261216_104037_ff31",
+          "baseline_period": "2025-01",
+          "baseline_period_end": "2025-01-31",
+          "baseline_imaging_dates": [
+            "2025-01-10"
+          ],
+          "baseline_boundary_version": 1,
+          "baseline_boundary_retrospective": false
+        },
+        "period_window": {
+          "period": "2025-02",
+          "start": "2025-02-01",
+          "end": "2025-02-28",
+          "tz": "Asia/Shanghai"
+        },
+        "template": {
+          "id": "veg_restoration",
+          "version": 1,
+          "spec_hash": "round2-snap",
+          "name": "植被恢复"
+        },
+        "notes": "自动运行 run_20261216_104038_6970 生成待复核版（期次 2025-02）"
+      },
+      "change_log": [
+        {
+          "event": "created",
+          "at": "2026-12-16 10:40:38",
+          "by": "auto",
+          "note": "自动运行 run_20261216_104038_6970 生成待复核版（期次 2025-02）",
+          "parent_id": null,
+          "diff": {
+            "indices": {
+              "changed": {},
+              "added": [
+                "BSI",
+                "FVC",
+                "NDVI"
+              ],
+              "removed": []
+            },
+            "params": {
+              "changed": {},
+              "added": {
+                "BSI": {},
+                "FVC": {
+                  "endmember": "fixed",
+                  "soil": 0.05,
+                  "veg": 0.85
+                },
+                "NDVI": {}
+              },
+              "removed": {}
+            },
+            "patches": {
+              "added": [
+                {
+                  "patch_id": "1a604ea1f62d6694",
+                  "rule": "reclamation",
+                  "area_m2": 24294.1035
+                }
+              ],
+              "removed": [],
+              "changed": [],
+              "area_delta_m2": 24294.104
+            },
+            "areas": {
+              "changed": {
+                "avg_valid_rate_pct": {
+                  "a": null,
+                  "b": 100.0,
+                  "delta": null
+                },
+                "mode": {
+                  "a": null,
+                  "b": "exclusive",
+                  "delta": null
+                },
+                "n_records": {
+                  "a": null,
+                  "b": 3,
+                  "delta": null
+                },
+                "n_zones": {
+                  "a": null,
+                  "b": 1,
+                  "delta": null
+                },
+                "overlap_pairs": {
+                  "a": null,
+                  "b": 0,
+                  "delta": null
+                },
+                "total_area": {
+                  "a": null,
+                  "b": 97178.510572,
+                  "delta": null
+                },
+                "unit": {
+                  "a": null,
+                  "b": "m2",
+                  "delta": null
+                },
+                "valid_area_sum": {
+                  "a": null,
+                  "b": 291529.242198,
+                  "delta": null
+                }
+              }
+            }
+          },
+          "summary": "指数增减：+BSI,FVC,NDVI -；参数变化 0 项；图斑 +1 / -0 / ~0，面积差 +24294.1 m²；面积指标变化 avg_valid_rate_pct、mode、n_records、n_zones、overlap_pairs、total_area、unit、valid_area_sum"
+        }
+      ]
+    }
+  }
+}

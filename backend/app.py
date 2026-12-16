@@ -3891,6 +3891,10 @@ def _jsonable_profile(prof: dict) -> dict:
     if t is not None and not isinstance(t, (list, tuple)):
         out["transform"] = [float(t.a), float(t.b), float(t.c),
                             float(t.d), float(t.e), float(t.f)]
+    # rasterio CRS 对象不可 JSON 序列化，统一转 WKT 字符串
+    crs = out.get("crs")
+    if crs is not None and not isinstance(crs, str):
+        out["crs"] = str(crs)
     return out
 
 
@@ -3996,13 +4000,23 @@ def api_v15_detect_changes(body: dict):
     before = {k: arrays[("before", k.upper())] for k in need}
     after = {k: arrays[("after", k.upper())] for k in need}
     series = None
-    periods = []
     if series_spec:
         series = {}
         for k in need:
             series[k.upper()] = [arrays[(str(s.get("period")), k.upper())]
                                  for s in series_spec]
-        periods = [str(s.get("period")) for s in series_spec]
+    periods = [str(s.get("period")) for s in series_spec] if series_spec else []
+    if not periods:
+        # N05：页面直接两期提取未带期次标签时，用场景库的成像日期作为前后期标签，
+        # 图斑 date 不再为空（避免空日期导致跨期编号/复核继承歧义）。
+        by_sid = {str(s.get("scene_id")): s for s in load_scenes()}
+        b_date = str((by_sid.get(str(body.get("before_scene"))) or {}).get("date") or "")
+        a_date = str((by_sid.get(str(body.get("after_scene"))) or {}).get("date") or "")
+        # 期次标签取 YYYY-MM，与流程运行期次一致，便于同一事件编号/复核合并
+        b_lab = b_date[:7] if len(b_date) >= 7 else b_date
+        a_lab = a_date[:7] if len(a_date) >= 7 else a_date
+        if b_lab or a_lab:
+            periods = [b_lab, a_lab]
     zones = _zone_rows(body) if (body.get("project_id") or body.get("zones")) else None
     try:
         result = mining.v15_detect_changes(
@@ -4555,28 +4569,75 @@ def _compose_report_from_record(rec: dict) -> dict:
     project_id = rec.get("project_id")
     from . import projects as _projects
     proj = _projects.get_project(project_id) or {}
+
+    # 报告第 3 节整改：
+    # 1) 批次号取创建运行的 run_id（原来为空）；2) 确认版不再写“待复核”概况；
+    # 3) 数据清单按 (期次+场景+运行号) 去重并列出指数（原来同一场景重复三行）；
+    # 4) 参数排成可读的“指数：键=值”条目，不再输出原始字典。
+    status = rec.get("status") or "draft"
+    status_label = {"draft": "待复核", "confirmed": "已确认"}.get(status, status)
+    batch_id = (rec.get("created_by_run") or payload.get("run_id") or "")
+    if status == "confirmed":
+        note_txt = str(payload.get("notes") or "").replace("待复核版", "初版").replace("待复核", "初版")
+        overview = (f"本报告为复核确认版（v{rec.get('version')}，确认人："
+                    f"{rec.get('confirmed_by') or '—'}）。"
+                    f"{note_txt}").strip()
+    else:
+        overview = payload.get("notes") or f"由运行 {batch_id or '—'} 生成的待复核草稿。"
+
+    inv_map = {}
+    for idx, inf in indices.items():
+        if not isinstance(inf, dict):
+            continue
+        key = (rec.get("period"), inf.get("scene_id"), inf.get("run_id"))
+        row = inv_map.setdefault(key, {"period": rec.get("period"),
+                                       "scene_id": inf.get("scene_id"),
+                                       "run_id": inf.get("run_id"), "indices": []})
+        row["indices"].append(idx)
+    for k in list(inv_map):
+        inv_map[k]["indices"] = sorted(set(inv_map[k]["indices"]))
+    inventory = list(inv_map.values())
+
+    methods = []
+    for k, v in (payload.get("params") or {}).items():
+        if isinstance(v, dict) and v:
+            detail = "，".join(f"{kk}={vv}" for kk, vv in sorted(v.items()))
+            methods.append(f"{k}：{detail}")
+        elif v in (None, {}, ""):
+            methods.append(f"{k}：默认参数")
+        else:
+            methods.append(f"{k}：{v}")
+
+    # 图斑带出现日期，复核意见随事件单列（不再仅一行确认人）
+    patches = (payload.get("patches") or [])[:200]
+    review_lines = [f"复核人：{rec.get('confirmed_by') or '—'}"]
+    for p in patches:
+        if p.get("review_status") in ("confirmed", "rejected", "field_check"):
+            review_lines.append(
+                f"图斑 {p.get('patch_id')}（{p.get('date') or '日期待核对'}）"
+                f"{p.get('review_status')}：{p.get('review_reason') or ''}")
+
     return {
         "title": (f"{proj.get('name') or project_id} · {rec.get('period')} 监测报告"
-                  f"（{rec.get('status')} v{rec.get('version')}）"),
+                  f"（{status_label} v{rec.get('version')}）"),
         "project": {"name": proj.get("name") or project_id,
                     "number": proj.get("number") or "",
-                    "period": rec.get("period"), "batch_id": payload.get("run_id") or (payload.get("notes") and "")},
-        "overview": payload.get("notes") or "",
-        "data_inventory": [{"period": rec.get("period"),
-                            "scene_id": inf.get("scene_id") if isinstance(inf, dict) else None,
-                            "run_id": inf.get("run_id") if isinstance(inf, dict) else None}
-                           for inf in indices.values()],
-        "methods": [f"{k} 参数：{v}" for k, v in (payload.get("params") or {}).items()],
+                    "period": rec.get("period"), "batch_id": batch_id,
+                    "version": rec.get("version"), "status": status_label},
+        "overview": overview,
+        "data_inventory": inventory,
+        "methods": methods,
         "quality": {"template": payload.get("template") or rec.get("template") or {},
-                    "period_window": payload.get("period_window")},
+                    "period_window": payload.get("period_window"),
+                    "baseline_provenance": payload.get("baseline_provenance")},
         "thematic_results": thematic,
         "zoning_stats": (payload.get("zone_records") or payload.get("areas") or []),
         "cross_period_stats": [],
         "reclamation": payload.get("reclamation") or {},
-        "patches": (payload.get("patches") or [])[:200],
+        "patches": patches,
         "limitations": ["遥感结果仅作线索，未经现场核查不得宣称成因或治理验收",
                         "缺测期不写改善/退化结论"],
-        "review_opinion": rec.get("confirmed_by") or "",
+        "review_opinion": "；".join(review_lines),
         "attachment_index": [os.path.basename(v) for v in (payload.get("files") or {}).values()
                              if isinstance(v, str)],
     }

@@ -1091,11 +1091,16 @@
   }
 
   function patchView(rows) {
+    const PATCH_STATUS = {
+      pending: "待复核", confirmed: "已确认", rejected: "已驳回", field_check: "需现场核查",
+    };
     return (rows || []).map((p) => ({
       patch_id: p.patch_id,
       category: p.rule_label || "待判定",
+      date: p.date || "",
       area_m2: p.area_m2 ?? p.area ?? null,
-      review: p.review_label || lbl("status", p.review_status || "pending"),
+      review: PATCH_STATUS[p.review_status] || p.review_label
+        || lbl("status", p.review_status || "pending"),
       reason: p.review_reason || "",
       history_n: (p.review_history || []).length,
       _raw: p,
@@ -1140,6 +1145,7 @@
       MIN.profile = d.profile || null;
       table(q("#v2-mp-table"), [
         { t: "图斑 ID", k: "patch_id" }, { t: "类别", k: "category" },
+        { t: "出现日期", k: "date" },
         { t: "面积 m²", k: "area_m2" }, { t: "复核状态", k: "review" },
         { t: "复核理由", k: "reason" }, { t: "轨迹", k: "history_n" },
       ], patchView(MIN.patches), "未提取到候选图斑");
@@ -1163,10 +1169,13 @@
       MIN.patches = d.patches || MIN.patches;
       table(q("#v2-mp-table"), [
         { t: "图斑 ID", k: "patch_id" }, { t: "类别", k: "category" },
+        { t: "出现日期", k: "date" },
         { t: "面积 m²", k: "area_m2" }, { t: "复核状态", k: "review" },
         { t: "复核理由", k: "reason" }, { t: "轨迹", k: "history_n" },
       ], patchView(MIN.patches), "暂无图斑");
-      setStatus("#v2-mp-review-status", `已复核；确认面积合计 ${fmt(d.confirmed)} m²`);
+      const conf = (d.confirmed && typeof d.confirmed === "object")
+        ? d.confirmed.confirmed_area : d.confirmed;
+      setStatus("#v2-mp-review-status", `已复核；确认面积合计 ${fmt(conf)} m²`);
     } catch (e) { setStatus("#v2-mp-review-status", e.message, true); }
   });
 

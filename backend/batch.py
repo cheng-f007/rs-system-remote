@@ -14,11 +14,14 @@ from __future__ import annotations
 import copy
 import csv
 import json
+import logging
 import os
 import queue
 import threading
 import time
 from datetime import datetime
+
+LOG = logging.getLogger("rs-system.batch")
 
 from . import config
 from .indices import registry
@@ -441,8 +444,21 @@ def _worker_loop() -> None:
         try:
             _EXEC_ORDER.append(batch_id)
             run_batch_sync(batch_id, runner)
-        except Exception:
-            pass
+        except Exception as e:
+            # 不静默吞掉异常：记录批次号与异常日志，并把卡在 running/queued 的批次
+            # 明确标为 failed，避免 wait_batch 一直等待到超时（队列超时根因防护）。
+            LOG.exception("批处理后背执行异常：batch_id=%s error=%s", batch_id, e)
+            try:
+                b = get_batch(batch_id)
+                if b.get("status") in ("queued", "running"):
+                    b["status"] = "failed"
+                    b["in_queue"] = False
+                    b["error"] = f"工作线程异常：{type(e).__name__}: {e}"
+                    b["finished_at"] = _now()
+                    b["updated_at"] = b["finished_at"]
+                    _write_batch(b)
+            except Exception:
+                LOG.exception("标记失败批次时再次异常：batch_id=%s", batch_id)
         finally:
             _QUEUE.task_done()
 

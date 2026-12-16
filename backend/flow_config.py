@@ -99,8 +99,14 @@ def _date_str(value) -> str:
     return str(value or "")[:10]
 
 
-def resolve_boundary(project_id: str, template_spec: dict, period_end: str) -> dict:
-    """按期次选择生效边界：effective_date <= 期次结束日；同类取最新生效/最高版本。"""
+def resolve_boundary(project_id: str, template_spec: dict, period_end: str,
+                     allow_future: bool | None = None) -> dict:
+    """按期次选择生效边界：effective_date <= 期次结束日；同类取最新生效/最高版本。
+
+    N02 修复：没有当期有效边界时默认阻断并提示补录，禁止静默套用未来版本。
+    只有业务显式选择回溯（allow_future=True，或 template_spec.boundary_retrospective）
+    才允许用未来版本，并在返回值标注 retrospective 与计算口径，供报告单列说明。
+    """
     bnds = projects_mod.list_boundaries(project_id)
     if not bnds:
         raise FlowConfigError([
@@ -109,10 +115,25 @@ def resolve_boundary(project_id: str, template_spec: dict, period_end: str) -> d
     end_s = _date_str(period_end)
     applicable = [b for b in bnds
                   if (not b.get("effective_date")) or _date_str(b.get("effective_date")) <= end_s]
+    retrospective = False
+    notice = ""
     if not applicable:
-        # 只有未来生效的边界：回退到最早生效的一条并明确记录，避免静默选错
-        applicable = sorted(bnds, key=lambda b: (_date_str(b.get("effective_date")),
-                                                int(b.get("version") or 1)))
+        future = sorted(bnds, key=lambda b: (_date_str(b.get("effective_date")),
+                                             int(b.get("version") or 1)))
+        dates = ", ".join(sorted({_date_str(b.get("effective_date"))
+                                  for b in future if b.get("effective_date")})) or "未标注生效日"
+        if allow_future is None:
+            allow_future = bool(template_spec.get("boundary_retrospective"))
+        if not allow_future:
+            raise FlowConfigError([
+                f"期次结束日 {end_s} 没有已生效的监测边界（现有版本生效日：{dates}），"
+                "无法用未来边界计算历史期次：请补录当期有效边界，或在明确知悉口径后"
+                "选择“允许现状边界回溯”（单列计算依据写入报告）"])
+        applicable = future
+        retrospective = True
+        notice = (f"期次 {end_s} 无当期生效边界，按显式选择回溯使用未来版本"
+                  f"（生效日 {dates}）；计算口径：以现状边界近似历史范围，"
+                  "结果仅供回溯参考，须在报告单列说明")
     order = list(template_spec.get("boundaries") or []) + _DEFAULT_KIND_ORDER
     seen = []
     for k in order:
@@ -145,7 +166,11 @@ def resolve_boundary(project_id: str, template_spec: dict, period_end: str) -> d
         "kind": chosen.get("kind"),
         "effective_date": chosen.get("effective_date"),
     }
-    return {"boundary": chosen, "clip": clip}
+    if retrospective:
+        clip["retrospective"] = True
+        clip["calculation_note"] = notice
+    return {"boundary": chosen, "clip": clip,
+            "retrospective": retrospective, "notice": notice}
 
 
 def _template_ref(template_ref, project: dict):
@@ -251,8 +276,14 @@ def build_project_run_config(project_id: str, period: str, template_ref=None, *,
 
     problems.extend(_resolve_tvdi_baseline(tid, ref.get("version"), tpl, params))
 
+    # N02：回溯使用未来边界必须显式声明（overrides/条目/模板三处任一开启），
+    # 否则无当期有效边界时直接阻断；开启后计算口径写入配置与报告。
+    allow_future = overrides.get("boundary_retrospective")
+    if allow_future is None:
+        allow_future = item.get("boundary_retrospective")
     try:
-        bres = resolve_boundary(project_id, spec, win["end"])
+        bres = resolve_boundary(project_id, spec, win["end"],
+                                allow_future=allow_future)
     except FlowConfigError as e:
         problems.extend(e.problems)
         bres = None
@@ -284,8 +315,9 @@ def build_project_run_config(project_id: str, period: str, template_ref=None, *,
         bbox = clip.get("bbox")
         bver = clip.get("boundary_version")
         bid = clip.get("boundary_id")
+        boundary_notice = bres.get("notice") or ""
     else:
-        clip, bbox, bver, bid = None, None, None, None
+        clip, bbox, bver, bid, boundary_notice = None, None, None, None, ""
 
     cfg = {
         "bbox": bbox, "clip": clip,
@@ -299,6 +331,8 @@ def build_project_run_config(project_id: str, period: str, template_ref=None, *,
         "period": str(period), "cycle": cyc, "timezone": tz,
         "period_window": win,
         "boundary_id": bid, "boundary_version": bver,
+        "boundary_retrospective": bool(bres and bres.get("retrospective")),
+        "boundary_notice": boundary_notice,
         "unavailable": unavailable,
         "template_id": tid,
     }

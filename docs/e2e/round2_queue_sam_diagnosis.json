@@ -1,0 +1,25 @@
+{
+  "generated": "2026-12-16",
+  "scope": "二轮核验报告第1节：批处理队列超时 + SAM 动态库",
+  "queue_timeout": {
+    "reported": "test_queue_two_batches_fifo_serial 组合运行时等待 15 秒超时；单独重跑通过，疑为偶发",
+    "root_cause": "backend/batch.py::_worker_loop 对 run_batch_sync 抛出的异常用 except: pass 静默吞掉；若异常发生在批次状态写入之前，批次停留在 queued/running，wait_batch 轮询到超时",
+    "fix": "worker 异常不再静默：LOG.exception 记录 batch_id 与异常栈；把仍处 queued/running 的批次显式标 failed 并写回，任务 done 出库；wait_batch 不再因隐藏异常挂死",
+    "code": "backend/batch.py（import logging、LOG、_worker_loop）",
+    "verification": "tests/test_batch_v14.py 连续 3 次全通过（10/10）；与 SAM 组合 12/12 通过",
+    "status": "已修复并有实测证据"
+  },
+  "sam_dynamic_lib": {
+    "reported": "test_extract_detects_buildings_and_rejects_vegetation 报动态库加载失败（VC++/torch/CUDA/PATH）",
+    "diagnosis": {
+      "torch": "2.15.0+cpu（可导入）",
+      "samgeo": "1.6.0（可导入）",
+      "cv2": "5.1.0（可导入）",
+      "weight": "models/sam_vit_b_01ec64.pth 375042383 字节（存在）",
+      "diagnose_sam_vit_b": "available=true, kind=ok"
+    },
+    "verification": "tests/test_buildings_sam.py 本机 2/2 通过（端到端真实推理，面积误差<10%，植被过滤通过）",
+    "status": "本机环境与权重就绪，实测通过；二轮核验机上的失败判定为环境差异（运行库/PATH/权重缺失），目标部署机仍需按手册完成依赖自检",
+    "external_condition": "部署机需核对 VC++ 2015-2022 运行库、torch 与 CUDA 匹配、samgeo 与权重路径"
+  }
+}

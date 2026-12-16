@@ -637,8 +637,14 @@ def _dir_snapshot(root: str) -> dict:
 
 
 def _sync_scene_assets(scene: dict, product: dict, source: str, version: str,
-                       bounds) -> int:
-    """把场景已存在的波段文件写入资产缓存索引（含校验值），供差量补齐判定。"""
+                       bounds, *, trust: bool = False) -> int:
+    """把场景已存在的波段文件写入资产缓存索引（含校验值），供差量补齐判定。
+
+    N03 修复：先核对旧摘要再决定是否更新。对已有可信摘要的资产，若当前文件校验
+    不通过（含等长改写、截断、损坏），保留旧摘要并标记 stale，绝不用当前文件的
+    新校验值覆盖可信依据；只有 trust=True（新来源已通过下载完整性检查）或原无
+    摘要时才写入新校验值。损坏时由 build_asset_plan 触发重取或明确失败。
+    """
     from .downloader import jobs
     try:
         from .downloader.checksum import hash_file
@@ -655,17 +661,25 @@ def _sync_scene_assets(scene: dict, product: dict, source: str, version: str,
         try:
             res = res_map.get(band, 30)
             key = jobs.asset_key(source, pid, version, band, res, bounds)
+            old = jobs.cache_get(key) or {}
+            old_sum = old.get("checksum") if not trust else None
+            cur_sum = hash_file(path, "md5") if hash_file else None
             rec = {"key": key, "source": source, "product": pid,
                    "version": version, "band": band, "resolution": res,
                    "extent": bounds, "path": path,
                    "bytes": os.path.getsize(path),
                    "scene_id": scene.get("scene_id")}
-            if hash_file:
-                try:
-                    rec["checksum"] = hash_file(path, "md5")
-                    rec["checksum_algo"] = "md5"
-                except Exception:
-                    pass
+            if old_sum and cur_sum and old_sum != cur_sum:
+                # 现有可信摘要与当前文件不符：保留旧摘要，标 stale 待重取，绝不覆盖
+                rec["checksum"] = old_sum
+                rec["checksum_algo"] = old.get("checksum_algo", "md5")
+                rec["stale"] = True
+                rec["stale_reason"] = "本地文件与可信摘要不符（等长改写/截断/损坏），保留原摘要待重取"
+                rec["observed_checksum"] = cur_sum
+                rec["trusted_checksum"] = old_sum
+            elif cur_sum:
+                rec["checksum"] = cur_sum
+                rec["checksum_algo"] = "md5"
             jobs.cache_put(rec)
             n += 1
         except Exception:
@@ -765,7 +779,8 @@ def _ensure_product_assets(ctx: dict, product: dict, cfg: dict) -> dict:
     if not scene:
         return {"ok": False, "error": "下载完成但未找到已登记场景",
                 "plan": plan, "downloads": metrics, "product_id": pid}
-    _sync_scene_assets(scene, prod, source, version, bounds)
+    # 新来源已通过 DownloadJob 完整性校验，允许更新可信摘要
+    _sync_scene_assets(scene, prod, source, version, bounds, trust=True)
     plan_after = jobs.build_asset_plan(
         indices, prod, cached=_verified_cache(), version=version,
         quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt)
@@ -854,12 +869,21 @@ def _mosaic_products(ctx: dict, tiles: list, cfg: dict) -> dict:
             "members": scene["mosaic_members"], "plan": {"mosaic": True}}
 
 
+def _replacement_policy(run: dict) -> tuple[bool, int]:
+    """替补开关与剩余次数：run_flow 的质量/下载阶段与本适配器共用同一口径。"""
+    pol = run.get("policy") or {}
+    enabled = pol.get("candidate_replace", True) is not False
+    max_n = int(pol.get("max_replace", 3) or 0)
+    return enabled, max(0, max_n)
+
+
 def _adapter_download(ctx: dict) -> dict:
     """默认下载：资产计划 → 缓存核验 → 差量补齐 → 实际下载；失败按备选替补。
 
     - 已缓存且资产校验通过：不发起新请求（requests/added_files/added_bytes 均为 0）；
     - 缺波段/损坏/需红边：真实执行 DownloadJob，记录本次新增文件/字节/请求；
     - 主候选失败或质量不合格时按 select 的候选顺序替补（jobs.choose_fallback 语义）；
+    - N04：替补开关/次数与 run_flow 一致；关闭或零次时只尝试主景；
     - 配置/候选声明多景拼接时走 coverage.mosaic_scenes 拼接并登记合成场景。
     """
     run = ctx["run"]
@@ -876,8 +900,13 @@ def _adapter_download(ctx: dict) -> dict:
             return out
         return {"error": out.get("error") or "拼接失败", "mosaic_report": out}
 
-    cands = [product] + [x for x in (sel.get("alternatives") or [])
-                         if x and x is not product]
+    enabled, max_n = _replacement_policy(run)
+    used = int(run.get("replace_count") or 0)
+    budget = max(0, max_n - used) if enabled else 0
+    cands = [product]
+    if budget > 0:
+        cands += [x for x in (sel.get("alternatives") or [])
+                  if x and x is not product][:budget]
     rejected = {}
     tried = []
     for cand in cands:
@@ -896,6 +925,8 @@ def _adapter_download(ctx: dict) -> dict:
                 "replacements": tried[:-1],
                 "skipped_reason": out.get("skipped_reason") or "",
                 "product_id": pid,
+                "replacement_policy": {"enabled": enabled, "max": max_n,
+                                       "used_before": used, "budget": budget},
             }
             return res
         rejected[pid] = out.get("error") or "下载失败"
@@ -989,13 +1020,18 @@ def _adapter_process(ctx: dict) -> dict:
                       project_id=run.get("project_id"),
                       run_id=run.get("run_id"))
     out = []
+    scene_row = _find_scene(sid=sid) or {}
+    scene_date = str(scene_row.get("date") or scene_row.get("datetime") or "")[:10]
     for r in res or []:
         if isinstance(r, dict):
-            keys = ("index", "scene_id", "tif", "out_dir", "preview",
+            keys = ("index", "scene_id", "scene_date", "tif", "out_dir", "preview",
                     "class_preview", "error", "stats", "run_id",
                     "version_dir", "manifest_digest", "params", "warnings",
                     "quality")
-            out.append({k: r.get(k) for k in keys if k in r})
+            row = {k: r.get(k) for k in keys if k in r}
+            if not row.get("scene_date") and scene_date:
+                row["scene_date"] = scene_date
+            out.append(row)
     ok = [r for r in out if not r.get("error")]
     failed = [r for r in out if r.get("error")]
     if not out:
@@ -1073,18 +1109,80 @@ def _align_arrays(arr_a, prof_a, arr_b, prof_b):
     return pipeline._align_pair(arr_a, prof_a, arr_b, prof_b)
 
 
+def _period_end(run: dict) -> str:
+    """期次观测结束日（ISO 日期，便于跨期/乱序/跨年按时间比较）。
+
+    以期次字符串为准（config.period_window 在部分旧记录里未随期次更新，不可靠）。
+    """
+    period = run.get("period")
+    cycle = run.get("cycle") or "monthly"
+    try:
+        from . import flow_config as fc
+        return str(fc.period_window(period, cycle)["end"])[:10]
+    except Exception:
+        pw = (run.get("config") or {}).get("period_window") or {}
+        return str(pw.get("end") or period or "")
+
+
+def _run_approved(run: dict) -> bool:
+    """该运行的报告是否已复核确认（同期多版本以批准版本优先）。"""
+    if run.get("approved"):
+        return True
+    for st in run.get("steps") or []:
+        if st.get("step") != "report":
+            continue
+        o = st.get("outputs") or {}
+        if isinstance(o, dict) and (o.get("is_confirmed") or
+                                    o.get("status") == "confirmed"):
+            return True
+    return False
+
+
+def _params_sig(run: dict) -> str:
+    """指数计算参数指纹（仅用于可比性判断，缺失参数视为可比）。"""
+    p = run.get("params")
+    if not isinstance(p, dict) or not p:
+        return ""
+    try:
+        return json.dumps(p, sort_keys=True, ensure_ascii=False, default=str)
+    except Exception:
+        return repr(sorted(p.items()))
+
+
+def _run_comparable(a: dict, b: dict) -> bool:
+    """周期与指数参数可比的成果才能作为对比基期。"""
+    if str(a.get("cycle") or "monthly") != str(b.get("cycle") or "monthly"):
+        return False
+    ta = a.get("template") or {}
+    tb = b.get("template") or {}
+    if ta.get("id") and tb.get("id") and str(ta.get("id")) != str(tb.get("id")):
+        return False
+    sa, sb = _params_sig(a), _params_sig(b)
+    if sa and sb and sa != sb:
+        return False
+    return True
+
+
 def _previous_run_with_results(run: dict):
-    """找同项目、不同期次、同模板的上一期带计算成果的运行（用于图斑/复垦对比）。"""
+    """选对比基期：仅更早、周期/参数可比、带有效成果的运行；按观测时间取最近一期。
+
+    N01 修复：旧实现把候选按运行序号排序取最后一条，补跑历史月份时 3 月会被当成
+    2 月的上一期。现在先严格筛掉不早于本期、周期或参数不可比的成果，再按观测结束日
+    排序取最近的更早一期；同一期多次重算时以复核批准版本优先、其次运行序号。
+    返回 (prev_run, prev_results)，无更早成果返回 (None, None) 以明确缺测。
+    """
     rows = list_runs(project_id=run.get("project_id"))
-    tid = (run.get("template") or {}).get("id")
+    cur_end = _period_end(run)
     cands = []
     for r in rows:
-        if r["run_id"] == run["run_id"] or r["period"] == run["period"]:
+        if r.get("run_id") == run.get("run_id") or r.get("period") == run.get("period"):
             continue
         if r.get("status") not in ("success", "partial"):
             continue
-        rtid = (r.get("template") or {}).get("id")
-        if tid and rtid and tid != rtid:
+        if not _run_comparable(run, r):
+            continue
+        r_end = _period_end(r)
+        if not r_end or not cur_end or r_end >= cur_end:
             continue
         proc = None
         for st in r.get("steps") or []:
@@ -1092,12 +1190,40 @@ def _previous_run_with_results(run: dict):
                 proc = st.get("outputs") or {}
         results = [x for x in (proc or {}).get("results") or []
                    if x.get("tif") and os.path.isfile(x.get("tif"))]
-        if results:
-            cands.append((r, results))
+        if not results:
+            continue
+        cands.append((r, results))
     if not cands:
         return None, None
-    cands.sort(key=lambda x: (int(x[0].get("seq") or 0), x[0].get("period") or ""))
+    # 观测时间最近 → 已批准版本优先 → 运行序号（同期多版本可复现）
+    cands.sort(key=lambda x: (_period_end(x[0]),
+                              1 if _run_approved(x[0]) else 0,
+                              int(x[0].get("seq") or 0)))
     return cands[-1]
+
+
+def _baseline_provenance(run: dict, prev: dict | None,
+                         cur_results: list, prev_results: list | None) -> dict:
+    """记录基期与目标期的运行号、实际成像日与边界版本（可审计）。"""
+    cur_scenes = sorted({str(x.get("scene_date"))[:10] for x in cur_results
+                         if x.get("scene_date")})
+    prev_scenes = sorted({str(x.get("scene_date"))[:10] for x in (prev_results or [])
+                          if x.get("scene_date")})
+    return {
+        "target_run_id": run.get("run_id"), "target_period": run.get("period"),
+        "target_period_end": _period_end(run),
+        "target_imaging_dates": cur_scenes,
+        "target_boundary_version": (run.get("config") or {}).get("boundary_version"),
+        "target_boundary_retrospective": bool(
+            (run.get("config") or {}).get("boundary_retrospective")),
+        "baseline_run_id": (prev or {}).get("run_id"),
+        "baseline_period": (prev or {}).get("period"),
+        "baseline_period_end": _period_end(prev) if prev else "",
+        "baseline_imaging_dates": prev_scenes,
+        "baseline_boundary_version": ((prev or {}).get("config") or {}).get("boundary_version"),
+        "baseline_boundary_retrospective": bool(
+            ((prev or {}).get("config") or {}).get("boundary_retrospective")),
+    }
 
 
 def _adapter_stats(ctx: dict) -> dict:
@@ -1269,8 +1395,9 @@ def _adapter_patches(ctx: dict) -> dict:
     prev, prev_results = _previous_run_with_results(run)
     if not prev:
         return {"skip": True, "continue": True,
-                "reason": "无上一期运行成果，图斑提取缺少对比基准（跳过不计成功）",
-                "count": 0, "patches": []}
+                "reason": "无更早可比期次成果（无上一期），图斑缺少对比基准（跳过不计成功）",
+                "count": 0, "patches": [],
+                "baseline_provenance": _baseline_provenance(run, None, cur_results, None)}
     cur_map = {str(r.get("index")): r for r in cur_results}
     prev_map = {str(r.get("index")): r for r in prev_results}
     common_idx = [i for i in cur_map if i in prev_map]
@@ -1301,14 +1428,19 @@ def _adapter_patches(ctx: dict) -> dict:
     out_dir = os.path.join(config.get_results_root(), "mining", "flow",
                            run["run_id"], "patches")
     os.makedirs(out_dir, exist_ok=True)
+    # N05：把两期标签传给检测，使图斑带真实出现日期并绑定“项目+两期+规则版本+几何”，
+    # 不再用空日期+取整质心生成跨期可复用的编号。
+    periods = [str(prev.get("period") or ""), str(run.get("period") or "")]
     try:
         res = mining.v15_detect_changes(
             before, after, prof0, zones=zones or None,
             config=cfg.get("patch_config"), project=run.get("project_id"),
-            batch=run["run_id"], out_dir=out_dir)
+            batch=run["run_id"], out_dir=out_dir, periods=periods)
     except Exception as e:
         return {"error": f"图斑提取失败：{type(e).__name__}: {e}"}
     patches = res.get("patches") or []
+    # N05：新期图斑不得继承其它期次的复核。合并只在同一证据（项目+两期+规则版本+
+    # 几何质心）完全一致时保留复核；空日期的旧结果须人工核对，绝不批量继承。
     try:
         patches = mine_patches.merge_stored_reviews(patches)
     except Exception:
@@ -1334,6 +1466,7 @@ def _adapter_patches(ctx: dict) -> dict:
     with open(jp, "w", encoding="utf-8") as f:
         json.dump({"patches": _patches_jsonable(patches),
                    "rule_summary": res.get("rule_summary"),
+                   "baseline_provenance": _baseline_provenance(run, prev, cur_results, prev_results),
                    "disclaimer": res.get("disclaimer")},
                   f, ensure_ascii=False, indent=2, default=str)
     files["json"] = jp
@@ -1345,6 +1478,7 @@ def _adapter_patches(ctx: dict) -> dict:
     return {"patches": _patches_jsonable(patches), "count": len(patches),
             "files": files, "profile": profile_out, "zones_source": zsrc,
             "previous_run_id": prev["run_id"], "previous_period": prev["period"],
+            "baseline_provenance": _baseline_provenance(run, prev, cur_results, prev_results),
             "rule_summary": res.get("rule_summary"),
             "disclaimer": res.get("disclaimer"),
             "sub_status": [{"rule": k,
@@ -1388,6 +1522,8 @@ def _adapter_report(ctx: dict) -> dict:
             stats_out.get("report"), dict) else [],
         "reclamation": stats_out.get("reclamation") or [],
         "files": files,
+        "run_id": run["run_id"],
+        "baseline_provenance": patches_out.get("baseline_provenance"),
         "period_window": (run.get("config") or {}).get("period_window"),
         "template": run.get("template"),
         "notes": f"自动运行 {run['run_id']} 生成待复核版（期次 {run['period']}）",
@@ -1631,11 +1767,11 @@ def _step_inputs(name: str, ctx: dict) -> dict:
 
 def _try_replace(run: dict, ctx: dict, ad: dict) -> bool:
     """候选替换：把 select 的 alternatives 头部换为新候选，清空本步及下游输出。"""
-    pol = run.get("policy") or {}
-    if not pol.get("candidate_replace", True):
+    enabled, max_n = _replacement_policy(run)
+    if not enabled:
         return False
     used = int(run.get("replace_count") or 0)
-    if used >= int(pol.get("max_replace") or 3):
+    if used >= max_n:
         return False
     sel = ctx["outputs"].get("select") or {}
     alts = list(sel.get("alternatives") or [])

@@ -1,0 +1,565 @@
+{
+  "base": "http://127.0.0.1:8898",
+  "started": "2026-12-16 10:42:19",
+  "steps": [
+    {
+      "step": "打开矿山业务页并加载四期场景",
+      "ok": true,
+      "detail": [
+        "SAMPLE_P1",
+        "SAMPLE_P2",
+        "SAMPLE_P3",
+        "SAMPLE_P4",
+        "SAMPLE_CTRL"
+      ]
+    },
+    {
+      "step": "变化图斑提取（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "提取完成：共 1 个候选图斑（仅为线索，不自动判定违规）",
+        "head": [
+          "图斑 ID",
+          "类别",
+          "出现日期",
+          "面积 m²",
+          "复核状态",
+          "复核理由",
+          "轨迹"
+        ],
+        "rows": [
+          [
+            "e4b1967f14232a9b",
+            "复垦恢复",
+            "2025-04",
+            "18220.578",
+            "待复核",
+            "",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "图斑带出现日期",
+      "ok": true,
+      "detail": {
+        "dates": [
+          "2025-04"
+        ]
+      }
+    },
+    {
+      "step": "4月图斑独立待复核（不继承2月确认）",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          "待复核"
+        ]
+      }
+    },
+    {
+      "step": "图斑复核提交（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已复核；确认面积合计 18220.578 m²",
+        "pid": "e4b1967f14232a9b",
+        "rows": [
+          [
+            "e4b1967f14232a9b",
+            "复垦恢复",
+            "2025-04",
+            "18220.578",
+            "已确认",
+            "二轮页面复验确认（合成样包）",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "复垦评价与四期趋势（页面点击）",
+      "ok": true,
+      "detail": {
+        "eval": "复垦评价完成：6/7 项可计算（含对照区/序列/趋势）",
+        "trend_status": "趋势数据已生成：4 期趋势、4 期等级堆叠",
+        "rows": [
+          "指标 数值 质量 说明",
+          "FVC 增量 68.75 百分点 可靠",
+          "植被恢复面积 66808.785 m2 可靠",
+          "裸土减少面积 66808.785 m2 可靠",
+          "生态质量变化 无法计算 不可计算 RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+          "相对恢复水平 0.938 差值(0~1)/比值 可靠"
+        ],
+        "trend": "年度趋势曲线：\n2025-01-10：0.25（疑似改善（遥感线索））\n2025-02-10：0.5（疑似改善（遥感线索））\n2025-03-10：0.75（疑似改善（遥感线索））\n2025-04-10：0.938（疑似改善（遥感线索））\n\n等级面积堆叠：\n2025-01-10：L0=192px L1=0px L2=0px L3=64px\n2025-02-10：L0=128px L1=0px L2=0px L3=128px\n2025-03-10：L0=64px L1=0px L2=0px L3=192px\n2025-04-10：L0=16px L1=0px L2=0px L3=240px\n\n疑"
+      }
+    },
+    {
+      "step": "单期专题图（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 3 个文件",
+        "links": [
+          [
+            "PNG 专题图",
+            "/api/reporting/file?path=maps/二轮四期样包 NDVI 单期图（页面）_2025-04.png"
+          ],
+          [
+            "PDF 专题图",
+            "/api/reporting/file?path=maps/二轮四期样包 NDVI 单期图（页面）_2025-04.pdf"
+          ],
+          [
+            "下载成果包",
+            "/api/reporting/file?path=maps/二轮四期样包 NDVI 单期图（页面）_2025-04.png"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "下载校验 单期专题图PNG",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 181791,
+        "url": "/api/reporting/file?path=maps/二轮四期样包 NDVI 单期图（页面）_2025-04.png"
+      }
+    },
+    {
+      "step": "下载校验 单期专题图PDF",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 45501,
+        "url": "/api/reporting/file?path=maps/二轮四期样包 NDVI 单期图（页面）_2025-04.pdf"
+      }
+    },
+    {
+      "step": "对比专题图（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 3 个文件",
+        "links": [
+          [
+            "PNG 专题图",
+            "/api/reporting/file?path=maps/二轮四期样包 NDVI 对比图 2025-01→2025-04（页面）_2025-01_2025-04.png"
+          ],
+          [
+            "PDF 专题图",
+            "/api/reporting/file?path=maps/二轮四期样包 NDVI 对比图 2025-01→2025-04（页面）_2025-01_2025-04.pdf"
+          ],
+          [
+            "下载成果包",
+            "/api/reporting/file?path=maps/二轮四期样包 NDVI 对比图 2025-01→2025-04（页面）_2025-01_2025-04.png"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "下载校验 对比专题图PNG",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 277737,
+        "url": "/api/reporting/file?path=maps/二轮四期样包 NDVI 对比图 2025-01→2025-04（页面）_2025-01_2025-04.png"
+      }
+    },
+    {
+      "step": "下载校验 对比专题图PDF",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 48934,
+        "url": "/api/reporting/file?path=maps/二轮四期样包 NDVI 对比图 2025-01→2025-04（页面）_2025-01_2025-04.pdf"
+      }
+    },
+    {
+      "step": "GIS 成果打包（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 1 个文件",
+        "links": [
+          [
+            "下载成果包",
+            "/api/reporting/file?path=gis/二轮样包_GIS成果_页面_2025-04_0f.zip"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "下载校验 GIS成果包ZIP",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 7039,
+        "url": "/api/reporting/file?path=gis/二轮样包_GIS成果_页面_2025-04_0f.zip"
+      }
+    },
+    {
+      "step": "GIS成果包含栅格/矢量/表",
+      "ok": true,
+      "detail": {
+        "entries": [
+          "03遥感指数成果/NDVI.tif",
+          "03遥感指数成果/FVC.tif",
+          "03遥感指数成果/BSI.tif",
+          "07变化图斑/patches_2025-04.gpkg",
+          "09统计表格/patches_2025-04.csv",
+          "manifest.json"
+        ]
+      }
+    },
+    {
+      "step": "监测报告导出（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 3 个文件，报告版本 r_20261216_104038_31c2",
+        "links": [
+          [
+            "PDF 专题图",
+            "/api/reporting/file?path=reports/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.pdf"
+          ],
+          [
+            "Word 报告",
+            "/api/reporting/file?path=reports/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.docx"
+          ],
+          [
+            "下载成果包",
+            "/api/reporting/file?path=reports/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.docx"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "下载校验 报告PDF",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 113818,
+        "url": "/api/reporting/file?path=reports/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.pdf"
+      }
+    },
+    {
+      "step": "下载校验 报告DOCX",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 3790,
+        "url": "/api/reporting/file?path=reports/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.docx"
+      }
+    },
+    {
+      "step": "确认版报告含批次号且无待复核",
+      "ok": true,
+      "detail": {
+        "has_run_id": true,
+        "no_pending_word": true,
+        "chars": 5196
+      }
+    },
+    {
+      "step": "下载校验 报告DOCX",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 3790,
+        "url": "/api/reporting/file?path=reports/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.docx"
+      }
+    },
+    {
+      "step": "确认版报告含批次号且无待复核",
+      "ok": true,
+      "detail": {
+        "has_run_id": true,
+        "no_pending_word": true,
+        "chars": 5196
+      }
+    },
+    {
+      "step": "按报告归档（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "已完成，可下载 1 个文件",
+        "links": [
+          [
+            "下载成果包",
+            "/api/reporting/file?path=archives/Peefae7a6f3_2025-04_-_NDVI_-_1_-_20261216T024225_256716Z_fcb0af6b.zip"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "下载校验 页面归档ZIP",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 89406,
+        "url": "/api/reporting/file?path=archives/Peefae7a6f3_2025-04_-_NDVI_-_1_-_20261216T024225_256716Z_fcb0af6b.zip"
+      }
+    },
+    {
+      "step": "页面归档包含清单与报告",
+      "ok": true,
+      "detail": {
+        "entries": [
+          "10监测报告/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.docx",
+          "10监测报告/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.pdf",
+          "manifest.json"
+        ]
+      }
+    },
+    {
+      "step": "列出归档包（页面点击）",
+      "ok": true,
+      "detail": {
+        "status": "共 2 个归档包",
+        "out": "归档包：\nPeefae7a6f3_2025-04_-_-_-_-_-_20261216T024041_177295Z_9b46b91e.zip\nPeefae7a6f3_2025-04_-_NDVI_-_1_-_20261216T024225_256716Z_fcb0af6b.zip",
+        "links": [
+          "Peefae7a6f3_2025-04_-_-_-_-_-_20261216T024041_177295Z_9b46b91e.zip",
+          "Peefae7a6f3_2025-04_-_NDVI_-_1_-_20261216T024225_256716Z_fcb0af6b.zip"
+        ]
+      }
+    },
+    {
+      "step": "下载校验 整批归档ZIP",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "bytes": 367668,
+        "url": "/api/reporting/file?path=archives%2FPeefae7a6f3_2025-04_-_-_-_-_-_20261216T024041_177295Z_9b46b91e.zip"
+      }
+    },
+    {
+      "step": "整批归档类别齐全",
+      "ok": true,
+      "detail": {
+        "need": [
+          "10监测报告",
+          "08专题地图",
+          "05监测分区统计",
+          "07变化图斑",
+          "03遥感指数成果",
+          "06多期变化分析"
+        ],
+        "entries": [
+          "10监测报告/二轮四期样包矿 · 2025-04 监测报告（已确认 v1）_r_20261216_104038_31c2.docx",
+          "08专题地图/二轮样包 NDVI 单期图_2025-04.png",
+          "08专题地图/二轮样包 NDVI 对比图_2025-01_2025-04.png",
+          "05监测分区统计/zone_stats_2025-04.csv",
+          "05监测分区统计/分区统计_2025-04.xlsx",
+          "07变化图斑/patches_2025-04.csv",
+          "07变化图斑/patches_2025-04.json",
+          "06多期变化分析/复垦评价_2025-04.json",
+          "11数据质量及处理记录/二轮样包_GIS成果_2025-04_85.zip",
+          "07变化图斑/patches_2025-04.gpkg",
+          "03遥感指数成果/NDVI.tif",
+          "03遥感指数成果/FVC.tif",
+          "03遥感指数成果/BSI.tif",
+          "manifest.json"
+        ]
+      }
+    },
+    {
+      "step": "整批归档含TIF/GPKG/JSON/XLSX",
+      "ok": true,
+      "detail": {
+        "exts": [
+          ".tif",
+          ".gpkg",
+          ".json",
+          ".xlsx"
+        ],
+        "count": 14
+      }
+    },
+    {
+      "step": "流程运行列表显示四期",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "项目 期间 周期 触发方式 状态 步骤 操作",
+          "二轮四期样包矿 2025-02 每月 周期调度 全部成功 共 8 步 / 完成 8 / 失败 0 详情 恢复 重试 取消",
+          "二轮四期样包矿 2025-04 每月 周期调度 全部成功 共 8 步 / 完成 8 / 失败 0 详情 恢复 重试 取消",
+          "二轮四期样包矿 2025-03 每月 周期调度 全部成功 共 8 步 / 完成 8 / 失败 0 详情 恢复 重试 取消",
+          "二轮四期样包矿 2025-01 每月 周期调度 部分完成（含跳过） 共 8 步 / 完成 7 / 失败 0 详情 恢复 重试 取消"
+        ]
+      }
+    },
+    {
+      "step": "报告列表含 2025-04 已确认版",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "项目 期间 版本 状态 标题 备注 操作",
+          "二轮四期样包矿 2025-01 第 1 版 待复核 Peefae7a6f3 · 2025-01 监测报告（待复核 v1） — 查看 确认",
+          "二轮四期样包矿 2025-02 第 1 版 待复核 Peefae7a6f3 · 2025-02 监测报告（待复核 v1） — 查看 确认",
+          "二轮四期样包矿 2025-03 第 1 版 待复核 Peefae7a6f3 · 2025-03 监测报告（待复核 v1） — 查看 确认",
+          "二轮四期样包矿 2025-04 第 1 版 已确认 Peefae7a6f3 · 2025-04 监测报告（确认版 v1） — 查看"
+        ]
+      }
+    },
+    {
+      "step": "报告页面新建草稿并确认（页面点击）",
+      "ok": true,
+      "detail": {
+        "create_status": "已生成待复核版本",
+        "confirm_status": "报告已确认（确认版不可覆盖）",
+        "confirm_buttons_before": 4,
+        "rows": [
+          "项目 期间 版本 状态 标题 备注 操作",
+          "二轮四期样包矿 2025-01 第 1 版 待复核 Peefae7a6f3 · 2025-01 监测报告（待复核 v1） — 查看 确认",
+          "二轮四期样包矿 2025-02 第 1 版 待复核 Peefae7a6f3 · 2025-02 监测报告（待复核 v1） — 查看 确认",
+          "二轮四期样包矿 2025-03 第 1 版 待复核 Peefae7a6f3 · 2025-03 监测报告（待复核 v1） — 查看 确认",
+          "二轮四期样包矿 2025-04 第 1 版 已确认 Peefae7a6f3 · 2025-04 监测报告（确认版 v1） — 查看",
+          "二轮四期样包矿 2025-04 第 2 版 已确认 Peefae7a6f3 · 2025-04 监测报告（确认版 v2） — 查看"
+        ]
+      }
+    },
+    {
+      "step": "页面无异常请求/脚本错误",
+      "ok": true,
+      "detail": {
+        "unexpected": []
+      }
+    }
+  ],
+  "checks": [
+    {
+      "label": "单期专题图PNG",
+      "url": "/api/reporting/file?path=maps/二轮四期样包 NDVI 单期图（页面）_2025-04.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 181791,
+      "magic_ok": true
+    },
+    {
+      "label": "单期专题图PDF",
+      "url": "/api/reporting/file?path=maps/二轮四期样包 NDVI 单期图（页面）_2025-04.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 45501,
+      "magic_ok": true
+    },
+    {
+      "label": "对比专题图PNG",
+      "url": "/api/reporting/file?path=maps/二轮四期样包 NDVI 对比图 2025-01→2025-04（页面）_2025-01_2025-04.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 277737,
+      "magic_ok": true
+    },
+    {
+      "label": "对比专题图PDF",
+      "url": "/api/reporting/file?path=maps/二轮四期样包 NDVI 对比图 2025-01→2025-04（页面）_2025-01_2025-04.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 48934,
+      "magic_ok": true
+    },
+    {
+      "label": "GIS成果包ZIP",
+      "url": "/api/reporting/file?path=gis/二轮样包_GIS成果_页面_2025-04_0f.zip",
+      "status": 200,
+      "content_type": "application/x-zip-compressed",
+      "bytes": 7039,
+      "magic_ok": true
+    },
+    {
+      "label": "报告PDF",
+      "url": "/api/reporting/file?path=reports/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 113818,
+      "magic_ok": true
+    },
+    {
+      "label": "报告DOCX",
+      "url": "/api/reporting/file?path=reports/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.docx",
+      "status": 200,
+      "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "bytes": 3790,
+      "magic_ok": true
+    },
+    {
+      "label": "报告DOCX",
+      "url": "/api/reporting/file?path=reports/二轮四期样包 2025-04 监测报告（页面导出）_r_20261216_104038_31c2.docx",
+      "status": 200,
+      "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "bytes": 3790,
+      "magic_ok": true
+    },
+    {
+      "label": "页面归档ZIP",
+      "url": "/api/reporting/file?path=archives/Peefae7a6f3_2025-04_-_NDVI_-_1_-_20261216T024225_256716Z_fcb0af6b.zip",
+      "status": 200,
+      "content_type": "application/x-zip-compressed",
+      "bytes": 89406,
+      "magic_ok": true
+    },
+    {
+      "label": "整批归档ZIP",
+      "url": "/api/reporting/file?path=archives%2FPeefae7a6f3_2025-04_-_-_-_-_-_20261216T024041_177295Z_9b46b91e.zip",
+      "status": 200,
+      "content_type": "application/x-zip-compressed",
+      "bytes": 367668,
+      "magic_ok": true
+    }
+  ],
+  "fail": [],
+  "shot_patch_detect": "docs/e2e/ui_shots_round2_20261216/01_patch_detect.png",
+  "patch_review_page": {
+    "pid": "e4b1967f14232a9b",
+    "status": "已复核；确认面积合计 18220.578 m²",
+    "rows": [
+      [
+        "e4b1967f14232a9b",
+        "复垦恢复",
+        "2025-04",
+        "18220.578",
+        "已确认",
+        "二轮页面复验确认（合成样包）",
+        "1"
+      ]
+    ]
+  },
+  "shot_patch_review": "docs/e2e/ui_shots_round2_20261216/02_patch_review.png",
+  "shot_reclamation": "docs/e2e/ui_shots_round2_20261216/03_reclamation.png",
+  "shot_map_single": "docs/e2e/ui_shots_round2_20261216/04_map_single.png",
+  "shot_map_compare": "docs/e2e/ui_shots_round2_20261216/05_map_compare.png",
+  "shot_gis": "docs/e2e/ui_shots_round2_20261216/06_gis_bundle.png",
+  "shot_report": "docs/e2e/ui_shots_round2_20261216/07_report_export.png",
+  "shot_archive": "docs/e2e/ui_shots_round2_20261216/08_archive_by_report.png",
+  "batch_archive_entries": [
+    "10监测报告/二轮四期样包矿 · 2025-04 监测报告（已确认 v1）_r_20261216_104038_31c2.docx",
+    "08专题地图/二轮样包 NDVI 单期图_2025-04.png",
+    "08专题地图/二轮样包 NDVI 对比图_2025-01_2025-04.png",
+    "05监测分区统计/zone_stats_2025-04.csv",
+    "05监测分区统计/分区统计_2025-04.xlsx",
+    "07变化图斑/patches_2025-04.csv",
+    "07变化图斑/patches_2025-04.json",
+    "06多期变化分析/复垦评价_2025-04.json",
+    "11数据质量及处理记录/二轮样包_GIS成果_2025-04_85.zip",
+    "07变化图斑/patches_2025-04.gpkg",
+    "03遥感指数成果/NDVI.tif",
+    "03遥感指数成果/FVC.tif",
+    "03遥感指数成果/BSI.tif",
+    "manifest.json"
+  ],
+  "batch_archive_meta": {
+    "project": "Peefae7a6f3",
+    "period": "2025-04",
+    "scene": "SAMPLE_P4",
+    "note": "二轮四期整批归档（含报告/地图/统计/图斑/复垦/指数TIF/Excel/GIS包）"
+  },
+  "shot_archives": "docs/e2e/ui_shots_round2_20261216/09_archives_list.png",
+  "shot_report_draft": "docs/e2e/ui_shots_round2_20261216/10_report_draft_created.png",
+  "shot_report_confirmed": "docs/e2e/ui_shots_round2_20261216/11_report_confirmed.png",
+  "bad_responses": [],
+  "console_messages": [
+    {
+      "phase": "init",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "finished": "2026-12-16 10:42:25",
+  "ok": true
+}

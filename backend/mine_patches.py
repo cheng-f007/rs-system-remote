@@ -18,6 +18,7 @@ M07-04 四态复核：待复核/确认/驳回/需现场核查；修改类别、�
 from __future__ import annotations
 
 import os
+import hashlib
 from datetime import datetime, timezone
 
 import numpy as np
@@ -289,7 +290,20 @@ def detect_changes(before: dict, after: dict, profile: dict, *,
                 kept_px += npx
                 assigned |= comp
                 cx, cy, lon, lat = _centroid_lonlat(geom, profile)
-                date = periods[-1] if periods else ""
+                # N05：图斑是“单期事件”，绑定两期与规则版本；另给持续跟踪地物一个
+                # 跨期稳定的 tracking_id。禁止用空日期+质心让不同期次共用编号。
+                before_period = str(periods[0]) if periods else ""
+                after_period = str(periods[-1]) if periods else ""
+                date = after_period
+                tracking_id = stable_id(project, rule, zid, round(cx, 3), round(cy, 3))
+                event_id = stable_id(project, rule, zid, before_period, after_period,
+                                     cfg["rule_version"], round(cx, 3), round(cy, 3))
+                try:
+                    geometry_fingerprint = hashlib.sha1(
+                        json.dumps(_mapping(geom), sort_keys=True, default=str).encode("utf-8")
+                    ).hexdigest()[:16]
+                except Exception:
+                    geometry_fingerprint = stable_id(round(cx, 5), round(cy, 5), npx)
                 indicators = {
                     "NDVI": (_mean_on(comp, before.get("NDVI")),
                              _mean_on(comp, after.get("NDVI"))),
@@ -324,7 +338,9 @@ def detect_changes(before: dict, after: dict, profile: dict, *,
                     ok = total
                 conf, trial = _confidence(rule, cfg, area_m2, ok, max(total, 1))
                 patch = {
-                    "patch_id": stable_id(project, rule, zid, date, round(cx, 3), round(cy, 3)),
+                    "patch_id": event_id, "tracking_id": tracking_id,
+                    "geometry_fingerprint": geometry_fingerprint,
+                    "before_period": before_period, "after_period": after_period,
                     "project": project, "rule": rule, "rule_label": RULE_LABELS[rule],
                     "rule_version": cfg["rule_version"], "trial": trial,
                     "zone_id": zid, "zone_name": zname, "date": date,
@@ -504,7 +520,9 @@ from .config import DATA_DIR as _DATA_DIR  # noqa: E402
 REVIEWS_PATH = os.path.join(_DATA_DIR, "patch_reviews.json")
 _REVIEW_FIELDS = ("patch_id", "project", "rule", "rule_label", "review_status",
                   "review_label", "review_reason", "field_evidence",
-                  "review_history", "reviewer", "category", "updated")
+                  "review_history", "reviewer", "category",
+                  "tracking_id", "before_period", "after_period", "date",
+                  "rule_version", "geometry_fingerprint", "updated")
 
 
 def _load_reviews_unlocked() -> dict:
@@ -565,7 +583,12 @@ def get_review(patch_id: str, project: str | None = None) -> dict | None:
 
 
 def merge_stored_reviews(patches: list[dict]) -> list[dict]:
-    """把已持久化的复核结果合并回新提取的同编号图斑（刷新/重启后保留）。"""
+    """把已持久化的复核结果合并回新提取的同编号图斑（刷新/重启后保留）。
+
+    N05：复核绑定单期事件。仅当图斑与存储记录的“两期 + 规则版本 + 几何”完全一致
+    才继承；旧记录缺事件字段或图斑缺出现日期时一律不继承，保持 pending 待人工核对，
+    杜绝把上一期确认状态传播到新期次。历史记录不删除、不清空。
+    """
     data = _load_reviews_unlocked()
     out = []
     for p in patches or []:
@@ -573,15 +596,34 @@ def merge_stored_reviews(patches: list[dict]) -> list[dict]:
         key = f"{p.get('project') or ''}|{p.get('patch_id')}"
         rec = data.get(key)
         if rec and rec.get("review_status"):
-            item["review_status"] = rec["review_status"]
-            item["review_label"] = rec.get("review_label") or REVIEW_LABELS.get(
-                rec["review_status"], rec["review_status"])
-            item["review_history"] = rec.get("review_history") or []
-            if rec.get("review_reason") is not None:
-                item["review_reason"] = rec.get("review_reason")
-            if rec.get("rule"):
-                item["rule"] = rec["rule"]
-                item["rule_label"] = rec.get("rule_label") or RULE_LABELS.get(
-                    rec["rule"], rec["rule"])
+            event_ok = (_event_identity(p) == _event_identity(rec))
+            date_ok = bool(p.get("date")) and bool(rec.get("date"))
+            if event_ok and date_ok:
+                item["review_status"] = rec["review_status"]
+                item["review_label"] = rec.get("review_label") or REVIEW_LABELS.get(
+                    rec["review_status"], rec["review_status"])
+                item["review_history"] = rec.get("review_history") or []
+                if rec.get("review_reason") is not None:
+                    item["review_reason"] = rec.get("review_reason")
+                if rec.get("rule"):
+                    item["rule"] = rec["rule"]
+                    item["rule_label"] = rec.get("rule_label") or RULE_LABELS.get(
+                        rec["rule"], rec["rule"])
+            else:
+                item["review_inherit_blocked"] = (
+                    "事件要素或出现日期不一致，未继承历史复核，保持待复核待人工核对")
         out.append(item)
     return out
+
+
+def _event_identity(patch: dict) -> tuple:
+    """单期事件的身份要素（项目+两期+规则版本+几何/编号）；缺字段用 None 占位。"""
+    return (
+        str(patch.get("project") or ""),
+        str(patch.get("before_period") or "") or None,
+        str(patch.get("after_period") or "") or None,
+        str(patch.get("date") or "") or None,
+        str(patch.get("rule_version") or "") or None,
+        str(patch.get("geometry_fingerprint") or "") or None,
+        str(patch.get("tracking_id") or "") or None,
+    )
