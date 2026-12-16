@@ -352,7 +352,9 @@ def compute_indicators(parcel: dict, profile: dict, config: dict | None = None) 
                     int(common.sum()) / max(int(zmask.sum()), 1), cfg), "reason": None}
 
     return {
-        "parcel_id": parcel.get("parcel_id", ""), "project": parcel.get("project", ""),
+        "parcel_id": parcel.get("parcel_id", ""),
+        "project": parcel.get("project") or parcel.get("project_id", ""),
+        "zone_id": parcel.get("zone_id") or parcel.get("parcel_id", ""),
         "validation": val, "indicators": out, "unit": unit,
         "disclaimer": M08_DISCLAIMER,
     }

@@ -191,7 +191,7 @@ def build(out_dir, clean=False):
         map1_d, map2_d = map1.json(), map2.json()
 
         rec_body = {
-            "parcel_id": "R-ROUND2-01", "project_id": pid,
+            "parcel_id": "R-ROUND2-01", "project_id": pid, "zone_id": zid,
             "name": "一号采坑东帮复垦区", "implementation_date": "2025-01-15",
             "indices": ["FVC", "BSI"],
             "options": {"mask": "none", "params": {
@@ -261,6 +261,7 @@ def build(out_dir, clean=False):
         # 整批归档：按 11 类目录归档完整交付（报告/地图/统计/图斑/复垦/指数TIF/GIS包）
         arch_items = [
             {"id": "report_docx", "category": "10监测报告", "src": rep_d["docx"]},
+            {"id": "report_pdf", "category": "10监测报告", "src": rep_d["pdf"]},
             {"id": "map_single", "category": "08专题地图", "src": map1_d["png"]},
             {"id": "map_compare", "category": "08专题地图", "src": map2_d["png"]},
             {"id": "zone_stats_csv", "category": "05监测分区统计",
@@ -383,28 +384,68 @@ def build(out_dir, clean=False):
             "待复核" not in full_text, "确认版不含待复核", "待复核" in full_text)
         chk("report_contains_batch_id", run_by_period["2025-04"]["run_id"] in full_text,
             run_by_period["2025-04"]["run_id"], "in docx")
-        # 复垦带项目与地块映射
+        # V06：直接读取导出 JSON 核对项目、地块与分区映射（不以请求项目号替代输出值）
+        with open(exp["reclamation_json"], encoding="utf-8") as _f:
+            rec_file = json.load(_f)
+        zmap = rec_file.get("zone_mapping") or {}
         chk("reclamation_has_project_and_parcel",
-            bool(rec_d.get("project")) or bool(rec_body.get("project_id")),
-            "project+parcel", {"parcel": rec_d.get("parcel_id")})
-        # 归档含报告/地图/统计/图斑/指数TIF/复垦JSON/Excel/GIS包
+            rec_file.get("project") == pid and bool(rec_file.get("parcel_id"))
+            and rec_file.get("parcel_id") == "R-ROUND2-01"
+            and zmap.get("project") == pid and zmap.get("zone_id") == zid
+            and any(z.get("zone_id") == zid for z in (zmap.get("zones") or [])),
+            {"project": pid, "parcel_id": "R-ROUND2-01", "zone_id": zid},
+            {"project": rec_file.get("project"), "parcel_id": rec_file.get("parcel_id"),
+             "zone_mapping": {k: zmap.get(k) for k in ("project", "parcel_id", "zone_id",
+                                                        "zone_name", "mapped")}})
+        # 归档含报告 Word+PDF / 地图 / 统计 / 图斑 / 指数TIF / 复垦JSON / Excel / GIS包
         with zipfile.ZipFile(exp["archive"]) as z:
             anames = z.namelist()
             aman = json.loads(z.read("manifest.json").decode("utf-8"))
+            pdf_name = next((n for n in anames
+                             if n.lower().endswith(".pdf") and "报告" in n), None)
+            pdf_bytes = z.read(pdf_name) if pdf_name else b""
+            docx_name = next((n for n in anames
+                              if n.lower().endswith(".docx") and "报告" in n), None)
+            docx_bytes = z.read(docx_name) if docx_name else b""
+            arc_rec_name = next((n for n in anames
+                                 if n.endswith(".json") and "复垦" in n
+                                 and not n.endswith("manifest.json")), None)
+            arc_rec = json.loads(z.read(arc_rec_name).decode("utf-8")) if arc_rec_name else {}
         need_cats = ("10监测报告", "08专题地图", "05监测分区统计", "07变化图斑",
                      "03遥感指数成果", "06多期变化分析")
         chk("archive_full_delivery_categories",
             all(any(cat in n for n in anames) for cat in need_cats),
             list(need_cats), anames[:30])
-        need_exts = (".tif", ".gpkg", ".json", ".xlsx")
+        need_exts = (".tif", ".gpkg", ".json", ".xlsx", ".pdf", ".docx")
         chk("archive_delivery_file_types",
             all(any(n.lower().endswith(e) for n in anames) for e in need_exts),
             list(need_exts), anames[:60])
+        # V07：归档内确认版 PDF/Word 与导出件字节一致，复垦 JSON 项目/分区一致
+        with open(exp["report_pdf"], "rb") as _f:
+            exp_pdf_bytes = _f.read()
+        with open(exp["report_docx"], "rb") as _f:
+            exp_docx_bytes = _f.read()
+        pdf_ok = bool(pdf_bytes) and pdf_bytes == exp_pdf_bytes
+        docx_ok = bool(docx_bytes) and docx_bytes == exp_docx_bytes
+        chk("archive_confirmed_pdf_matches_export", pdf_ok,
+            _sha256(exp["report_pdf"]), {"name": pdf_name,
+                                         "sha256": hashlib.sha256(pdf_bytes).hexdigest()})
+        chk("archive_confirmed_docx_matches_export", docx_ok,
+            _sha256(exp["report_docx"]), {"name": docx_name,
+                                          "sha256": hashlib.sha256(docx_bytes).hexdigest()})
+        chk("archive_reclamation_json_matches_export",
+            arc_rec.get("project") == pid and arc_rec.get("parcel_id") == "R-ROUND2-01"
+            and (arc_rec.get("zone_mapping") or {}).get("zone_id") == zid,
+            {"project": pid, "zone_id": zid},
+            {"project": arc_rec.get("project"),
+             "zone_id": (arc_rec.get("zone_mapping") or {}).get("zone_id")})
         aman_meta = aman.get("meta") if isinstance(aman.get("meta"), dict) else aman
         chk("archive_manifest_matches_project_period",
-            str(aman_meta.get("project")) == pid and str(aman_meta.get("period")) == "2025-04",
-            {"project": pid, "period": "2025-04"},
-            {"project": aman_meta.get("project"), "period": aman_meta.get("period")})
+            str(aman_meta.get("project")) == pid and str(aman_meta.get("period")) == "2025-04"
+            and aman_meta.get("archive_mode") == "full_batch",
+            {"project": pid, "period": "2025-04", "archive_mode": "full_batch"},
+            {"project": aman_meta.get("project"), "period": aman_meta.get("period"),
+             "archive_mode": aman_meta.get("archive_mode")})
 
         # 10) 清单
         manifest = {

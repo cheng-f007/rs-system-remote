@@ -1,0 +1,650 @@
+{
+  "parcel_id": "R-ROUND2-01",
+  "project": "P0a67797e47",
+  "zone_id": "Z214b5790bf",
+  "validation": {
+    "ok": true,
+    "issues": [],
+    "non_computable": {
+      "eco_quality_change": "RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较"
+    },
+    "dates": {
+      "before": "2025-01-10",
+      "after": "2025-02-10",
+      "current": "2025-04-10"
+    },
+    "implementation_date": "2025-01-15"
+  },
+  "indicators": {
+    "fvc_increment": {
+      "key": "fvc_increment",
+      "label": "FVC 增量",
+      "formula": "(当前期均值 − 基期均值) × 100（输入 0~1）",
+      "periods": [
+        "2025-01-10",
+        "2025-04-10"
+      ],
+      "unit": "百分点",
+      "effective_denominator": 256,
+      "computed": true,
+      "value": 67.3177,
+      "detail": {
+        "before_mean": 0.244792,
+        "current_mean": 0.917969
+      },
+      "quality_label": "可靠",
+      "reason": null
+    },
+    "vegetation_recovery_area": {
+      "key": "vegetation_recovery_area",
+      "label": "植被恢复面积",
+      "formula": "面积(基期FVC<0.20 且 当前FVC>=0.35)，扣除转水体/建筑",
+      "periods": [
+        "2025-01-10",
+        "2025-04-10"
+      ],
+      "unit": "m2",
+      "effective_denominator": 256,
+      "computed": true,
+      "value": 66808.784671,
+      "detail": {
+        "recovered_pixels": 176,
+        "to_water_area": 0.0,
+        "to_built_area": 0.0
+      },
+      "quality_label": "可靠",
+      "reason": null
+    },
+    "bare_soil_reduction_area": {
+      "key": "bare_soil_reduction_area",
+      "label": "裸土减少面积",
+      "formula": "面积(基期BSI>0.30且当前BSI<0.10)；净减少=减少−新增；转水体/建筑另列",
+      "periods": [
+        "2025-01-10",
+        "2025-04-10"
+      ],
+      "unit": "m2",
+      "effective_denominator": 256,
+      "computed": true,
+      "value": 66808.784671,
+      "detail": {
+        "new_bare_area": 0.0,
+        "net_reduction_area": 66808.784671,
+        "to_water_or_built_area": 0.0
+      },
+      "quality_label": "可靠",
+      "reason": null
+    },
+    "eco_quality_change": {
+      "key": "eco_quality_change",
+      "label": "生态质量变化",
+      "formula": "RSEI(当前) − RSEI(基期)（须同模型）",
+      "periods": "基期→当前期",
+      "unit": "RSEI差值",
+      "effective_denominator": null,
+      "computed": false,
+      "value": null,
+      "quality_label": "不可计算",
+      "reason": "RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较"
+    },
+    "relative_recovery_level": {
+      "key": "relative_recovery_level",
+      "label": "相对恢复水平",
+      "formula": "当前均值 − 对照均值；比值=当前/对照（对照=0 不输出比值）",
+      "periods": [
+        "2025-04-10",
+        "外围自然植被对照"
+      ],
+      "unit": "差值(0~1)/比值",
+      "effective_denominator": 256,
+      "computed": true,
+      "value": -0.061198,
+      "detail": {
+        "control_mean": 0.979167,
+        "ratio": 0.9375,
+        "ratio_reason": null
+      },
+      "quality_label": "可靠",
+      "reason": null
+    },
+    "recovery_stability": {
+      "key": "recovery_stability",
+      "label": "恢复稳定性",
+      "formula": "达标期数/有效期数 + 最长连续达标期数 + 波动(std)",
+      "periods": [
+        "2025-01-10",
+        "2025-02-10",
+        "2025-03-10",
+        "2025-04-10"
+      ],
+      "unit": "无量纲",
+      "effective_denominator": 4,
+      "computed": true,
+      "value": {
+        "meet_ratio": 0.75,
+        "longest_consecutive": 3,
+        "fluctuation": 0.253713
+      },
+      "detail": {
+        "valid_observations": 4,
+        "total_periods": 4,
+        "meet_sequence": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      "quality_label": "可靠",
+      "reason": null
+    },
+    "secondary_degradation_area": {
+      "key": "secondary_degradation_area",
+      "label": "二次退化面积",
+      "formula": "面积(曾FVC>=0.35 且 后续FVC<0.35−波动带) 的交集",
+      "periods": [
+        "2025-01-10",
+        "2025-02-10",
+        "2025-03-10",
+        "2025-04-10"
+      ],
+      "unit": "m2",
+      "effective_denominator": 256,
+      "computed": true,
+      "value": 0.0,
+      "detail": {
+        "degraded_pixels": 0
+      },
+      "quality_label": "可靠",
+      "reason": null
+    }
+  },
+  "unit": "m2",
+  "disclaimer": "疑似改善与已复核改善分列；未经现场核查不得宣称成因或治理验收。",
+  "parcel": {
+    "parcel_id": "R-ROUND2-01",
+    "name": "一号采坑东帮复垦区",
+    "project": "P0a67797e47",
+    "zone_id": "Z214b5790bf"
+  },
+  "zone_mapping": {
+    "project": "P0a67797e47",
+    "parcel_id": "R-ROUND2-01",
+    "zone_id": "Z214b5790bf",
+    "zone_name": "一号采坑",
+    "mapped": true,
+    "zones": [
+      {
+        "zone_id": "Z214b5790bf",
+        "zone_name": "一号采坑",
+        "type": "pit",
+        "version": 1
+      }
+    ]
+  },
+  "trend": {
+    "parcel_id": "R-ROUND2-01",
+    "trend_curve": [
+      {
+        "period": "2025-01-10",
+        "value": 0.244792,
+        "source": "疑似改善（遥感线索）"
+      },
+      {
+        "period": "2025-02-10",
+        "value": 0.489583,
+        "source": "疑似改善（遥感线索）"
+      },
+      {
+        "period": "2025-03-10",
+        "value": 0.734375,
+        "source": "疑似改善（遥感线索）"
+      },
+      {
+        "period": "2025-04-10",
+        "value": 0.917969,
+        "source": "疑似改善（遥感线索）"
+      }
+    ],
+    "reviewed_curve": [],
+    "grade_stacks": [
+      {
+        "period": "2025-01-10",
+        "grades": [
+          {
+            "level": 0,
+            "pixels": 192
+          },
+          {
+            "level": 1,
+            "pixels": 0
+          },
+          {
+            "level": 2,
+            "pixels": 0
+          },
+          {
+            "level": 3,
+            "pixels": 64
+          }
+        ]
+      },
+      {
+        "period": "2025-02-10",
+        "grades": [
+          {
+            "level": 0,
+            "pixels": 128
+          },
+          {
+            "level": 1,
+            "pixels": 0
+          },
+          {
+            "level": 2,
+            "pixels": 0
+          },
+          {
+            "level": 3,
+            "pixels": 128
+          }
+        ]
+      },
+      {
+        "period": "2025-03-10",
+        "grades": [
+          {
+            "level": 0,
+            "pixels": 64
+          },
+          {
+            "level": 1,
+            "pixels": 0
+          },
+          {
+            "level": 2,
+            "pixels": 0
+          },
+          {
+            "level": 3,
+            "pixels": 192
+          }
+        ]
+      },
+      {
+        "period": "2025-04-10",
+        "grades": [
+          {
+            "level": 0,
+            "pixels": 16
+          },
+          {
+            "level": 1,
+            "pixels": 0
+          },
+          {
+            "level": 2,
+            "pixels": 0
+          },
+          {
+            "level": 3,
+            "pixels": 240
+          }
+        ]
+      }
+    ],
+    "change_grade_map": [
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "stats_table": [
+      {
+        "key": "fvc_increment",
+        "label": "FVC 增量",
+        "value": 67.3177,
+        "unit": "百分点",
+        "quality": "可靠",
+        "computed": true
+      },
+      {
+        "key": "vegetation_recovery_area",
+        "label": "植被恢复面积",
+        "value": 66808.784671,
+        "unit": "m2",
+        "quality": "可靠",
+        "computed": true
+      },
+      {
+        "key": "bare_soil_reduction_area",
+        "label": "裸土减少面积",
+        "value": 66808.784671,
+        "unit": "m2",
+        "quality": "可靠",
+        "computed": true
+      },
+      {
+        "key": "eco_quality_change",
+        "label": "生态质量变化",
+        "value": null,
+        "unit": "RSEI差值",
+        "quality": "不可计算",
+        "computed": false
+      },
+      {
+        "key": "relative_recovery_level",
+        "label": "相对恢复水平",
+        "value": -0.061198,
+        "unit": "差值(0~1)/比值",
+        "quality": "可靠",
+        "computed": true
+      },
+      {
+        "key": "recovery_stability",
+        "label": "恢复稳定性",
+        "value": {
+          "meet_ratio": 0.75,
+          "longest_consecutive": 3,
+          "fluctuation": 0.253713
+        },
+        "unit": "无量纲",
+        "quality": "可靠",
+        "computed": true
+      },
+      {
+        "key": "secondary_degradation_area",
+        "label": "二次退化面积",
+        "value": 0.0,
+        "unit": "m2",
+        "quality": "可靠",
+        "computed": true
+      }
+    ],
+    "disclaimer": "疑似改善与已复核改善分列；未经现场核查不得宣称成因或治理验收。"
+  }
+}

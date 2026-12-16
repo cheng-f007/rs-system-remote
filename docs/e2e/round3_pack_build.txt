@@ -1,0 +1,1 @@
+{"ok": true, "out": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216", "files": 308, "open_failed": 0, "checks_failed": [], "seconds": 9.71}

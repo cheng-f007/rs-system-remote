@@ -1,0 +1,235 @@
+{
+  "base": "http://127.0.0.1:8899",
+  "started": "2026-12-16 11:35:51",
+  "steps": [
+    {
+      "step": "流程与报告页显示 2025-04 两版已确认报告",
+      "ok": true,
+      "detail": {
+        "apr_rows": [
+          [
+            "二轮四期样包矿",
+            "2025-04",
+            "第 1 版",
+            "已确认",
+            "P0a67797e47 · 2025-04 监测报告（确认版 v1）",
+            "—",
+            "查看"
+          ],
+          [
+            "二轮四期样包矿",
+            "2025-04",
+            "第 2 版",
+            "已确认",
+            "P0a67797e47 · 2025-04 监测报告（确认版 v2）",
+            "—",
+            "查看"
+          ]
+        ],
+        "head": [
+          "项目",
+          "期间",
+          "版本",
+          "状态",
+          "标题",
+          "备注",
+          "操作"
+        ]
+      }
+    },
+    {
+      "step": "页面读取到两版确认记录",
+      "ok": true,
+      "detail": [
+        {
+          "report_id": "r_20261216_113356_d001",
+          "version": 1,
+          "status": "confirmed",
+          "confirmed_by": "二轮样包验收员",
+          "created_by_run": "run_20261216_113354_beb6"
+        },
+        {
+          "report_id": "r_20261216_113459_820c",
+          "version": 2,
+          "status": "confirmed",
+          "confirmed_by": "页面验收员B",
+          "created_by_run": "run_20261216_113458_2615"
+        }
+      ]
+    },
+    {
+      "step": "第 1 版下载链接绑定本版运行号",
+      "ok": true,
+      "detail": {
+        "report_id": "r_20261216_113356_d001",
+        "run_id": "run_20261216_113354_beb6",
+        "download_url": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_113354_beb6"
+      }
+    },
+    {
+      "step": "第 1 版浏览器下载摘要与本版不可变目录一致",
+      "ok": true,
+      "detail": {
+        "report_id": "r_20261216_113356_d001",
+        "run_id": "run_20261216_113354_beb6",
+        "download_url": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_113354_beb6",
+        "suggested_filename": "SAMPLE_P4_FVC.tif",
+        "bytes": 1598,
+        "download_sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+        "browser_fetch_sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+        "local_version_sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+        "manifest_entry_match": true,
+        "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113354_beb6\\SAMPLE_P4\\FVC@07dc2ba4"
+      }
+    },
+    {
+      "step": "第 2 版下载链接绑定本版运行号",
+      "ok": true,
+      "detail": {
+        "report_id": "r_20261216_113459_820c",
+        "run_id": "run_20261216_113458_2615",
+        "download_url": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_113458_2615"
+      }
+    },
+    {
+      "step": "第 2 版浏览器下载摘要与本版不可变目录一致",
+      "ok": true,
+      "detail": {
+        "report_id": "r_20261216_113459_820c",
+        "run_id": "run_20261216_113458_2615",
+        "download_url": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_113458_2615",
+        "suggested_filename": "SAMPLE_P4_FVC.tif",
+        "bytes": 1575,
+        "download_sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+        "browser_fetch_sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+        "local_version_sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+        "manifest_entry_match": true,
+        "version_dir": "G:\\rs_system\\_review_work\\round3\\uishow_r3\\03_results\\__runs__\\P0a67797e47\\run_20261216_113458_2615\\SAMPLE_P4\\FVC@07dc2ba4"
+      }
+    },
+    {
+      "step": "两版同景同指标摘要不同（确为不同批次成果）",
+      "ok": true,
+      "detail": {
+        "v1": {
+          "run_id": "run_20261216_113354_beb6",
+          "sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+          "mean": 0.918
+        },
+        "v2": {
+          "run_id": "run_20261216_113458_2615",
+          "sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+          "mean": 0.9792
+        }
+      }
+    },
+    {
+      "step": "两版统计摘要随各自版本可读",
+      "ok": true,
+      "detail": {
+        "v1_mean": 0.918,
+        "v2_mean": 0.9792
+      }
+    },
+    {
+      "step": "页面请求不存在版本号返回 404/410",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "text": "{\"detail\":\"指定运行版本不存在或已归档：run_id=page_nonexistent_batch_0001，场景 SAMPLE_P4，指数 FVC\"}"
+      }
+    },
+    {
+      "step": "全程无异常请求（4xx/5xx）与页面脚本错误",
+      "ok": true,
+      "detail": {
+        "bad_responses": [],
+        "console_errors": []
+      }
+    }
+  ],
+  "versions": [
+    {
+      "report_id": "r_20261216_113356_d001",
+      "version": 1,
+      "status": "confirmed",
+      "confirmed_by": "二轮样包验收员",
+      "run_id": "run_20261216_113354_beb6",
+      "download_url": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_113354_beb6",
+      "scene_id": "SAMPLE_P4",
+      "index": "FVC",
+      "bytes": 1598,
+      "sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+      "browser_fetch_sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+      "local_version_sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+      "manifest_entry_match": true,
+      "stats": {
+        "min": 0,
+        "max": 0.9792,
+        "mean": 0.918,
+        "std": 0.237,
+        "p2": 0,
+        "p50": 0.9792,
+        "p98": 0.9792,
+        "valid_pct": 100,
+        "valid_px": 256,
+        "area_km2": 0.097
+      },
+      "manifest_digest": "f4e3a24b0fea22fc62df3a72958c8342ee5316edac3de8d2749d541aaab575a2",
+      "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113354_beb6\\SAMPLE_P4\\FVC@07dc2ba4"
+    },
+    {
+      "report_id": "r_20261216_113459_820c",
+      "version": 2,
+      "status": "confirmed",
+      "confirmed_by": "页面验收员B",
+      "run_id": "run_20261216_113458_2615",
+      "download_url": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_113458_2615",
+      "scene_id": "SAMPLE_P4",
+      "index": "FVC",
+      "bytes": 1575,
+      "sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+      "browser_fetch_sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+      "local_version_sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+      "manifest_entry_match": true,
+      "stats": {
+        "min": 0.9792,
+        "max": 0.9792,
+        "mean": 0.9792,
+        "std": 0,
+        "p2": 0.9792,
+        "p50": 0.9792,
+        "p98": 0.9792,
+        "valid_pct": 100,
+        "valid_px": 130,
+        "area_km2": 0.049
+      },
+      "manifest_digest": "c6a11c00884f2d417796073bed40d47a9fb1e745a720be38e984c3b0f7518f6e",
+      "version_dir": "G:\\rs_system\\_review_work\\round3\\uishow_r3\\03_results\\__runs__\\P0a67797e47\\run_20261216_113458_2615\\SAMPLE_P4\\FVC@07dc2ba4"
+    }
+  ],
+  "checks": [],
+  "fail": [],
+  "report_rows": [
+    [
+      "二轮四期样包矿",
+      "2025-04",
+      "第 1 版",
+      "已确认",
+      "P0a67797e47 · 2025-04 监测报告（确认版 v1）",
+      "—",
+      "查看"
+    ],
+    [
+      "二轮四期样包矿",
+      "2025-04",
+      "第 2 版",
+      "已确认",
+      "P0a67797e47 · 2025-04 监测报告（确认版 v2）",
+      "—",
+      "查看"
+    ]
+  ],
+  "finished": "2026-12-16 11:35:53",
+  "ok": true
+}

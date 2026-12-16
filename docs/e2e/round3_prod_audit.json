@@ -1,0 +1,93 @@
+{
+  "generated_at": "2026-12-16 11:34:05",
+  "kind": "round3_v22_production_readonly_audit",
+  "production": {
+    "data_dir": "G:\\rs_system\\rs-system-optimized\\data",
+    "read_only": true,
+    "flow_runs_file": false,
+    "run_count": 0,
+    "v01_same_period_multi_runs": [],
+    "report_file": false,
+    "report_count": 0,
+    "confirmed_report_count": 0,
+    "v04_confirmed_links_without_run_id": [],
+    "v02_runs_with_replacements": [],
+    "scene_count": 8,
+    "v03_scenes_band_problems": [],
+    "history_count": 18,
+    "history_missing_out_dirs": [],
+    "history_missing_out_dirs_count": 0,
+    "production_files": {
+      "reclamation_json": 0,
+      "batch_zip": 0,
+      "archive_zip": 0
+    },
+    "production_files_detail": {
+      "reclamation_json": [],
+      "batch_zip": [],
+      "archive_zip": []
+    },
+    "v06_production_reclamation": [],
+    "v07_production_archives": []
+  },
+  "sample_packs": [
+    {
+      "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_20261215",
+      "exists": true,
+      "ok": true,
+      "checks_total": 24,
+      "checks_failed": [],
+      "reclamation_project": "",
+      "reclamation_parcel_id": "R-SAMPLE-01",
+      "reclamation_zone_mapping": null
+    },
+    {
+      "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round2_20261216",
+      "exists": true,
+      "ok": true,
+      "checks_total": 15,
+      "checks_failed": [],
+      "reclamation_project": "",
+      "reclamation_parcel_id": "R-ROUND2-01",
+      "reclamation_zone_mapping": null,
+      "batch_pdf_matches_export": false,
+      "batch_has_report_pdf": false,
+      "batch_files": 14
+    },
+    {
+      "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216",
+      "exists": true,
+      "ok": true,
+      "checks_total": 18,
+      "checks_failed": [],
+      "reclamation_project": "P0a67797e47",
+      "reclamation_parcel_id": "R-ROUND2-01",
+      "reclamation_zone_mapping": {
+        "project": "P0a67797e47",
+        "parcel_id": "R-ROUND2-01",
+        "zone_id": "Z214b5790bf",
+        "zone_name": "一号采坑",
+        "mapped": true,
+        "zones": [
+          {
+            "zone_id": "Z214b5790bf",
+            "zone_name": "一号采坑",
+            "type": "pit",
+            "version": 1
+          }
+        ]
+      },
+      "batch_pdf_matches_export": true,
+      "batch_pdf_sha256": "e9707dfaab17b3fdd53fa6ff520a3aa1c9a5ab10841be5676d823fa35c5673d3",
+      "batch_has_report_pdf": true,
+      "batch_files": 15
+    }
+  ],
+  "findings": [],
+  "pending_verification": [
+    "生产 data/ 无 flow_runs.json：V01/V02 无流程运行历史可核（非样本推定）",
+    "生产 data/ 无 report_versions.json：V04/V05 无确认报告记录可核",
+    "生产 data/ 无整批/归档 zip：V07 仅能核对样包，生产尚无归档原件"
+  ],
+  "note": "仅只读排查；未清空历史、未批量重算；样包结果不得替代生产核查或整体签收"
+}

@@ -1,0 +1,3429 @@
+{
+  "version": 1,
+  "runs": {
+    "run_20261216_113352_8a2b": {
+      "run_id": "run_20261216_113352_8a2b",
+      "execution_id": "ex_64593a13bb68dff0aa8efbe1",
+      "project_id": "P0a67797e47",
+      "period": "2025-01",
+      "cycle": "monthly",
+      "boundary_version": 1,
+      "template": {
+        "id": "veg_restoration",
+        "version": 1,
+        "spec_hash": "round2-snap",
+        "name": "植被恢复"
+      },
+      "trigger": "schedule",
+      "force": true,
+      "parent_run_id": null,
+      "previous_run_id": null,
+      "params": {
+        "NDVI": {},
+        "BSI": {},
+        "FVC": {
+          "endmember": "fixed",
+          "soil": 0.05,
+          "veg": 0.85
+        }
+      },
+      "product_ids": [],
+      "config": {
+        "bbox": [
+          116.3,
+          39.9368,
+          116.3032,
+          39.94
+        ],
+        "clip": null,
+        "indices": [
+          "NDVI",
+          "FVC",
+          "BSI"
+        ],
+        "params": {
+          "NDVI": {},
+          "BSI": {},
+          "FVC": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        },
+        "gopts": {
+          "mask": "none"
+        },
+        "source": "sentinel",
+        "max_cloud": 30,
+        "min_coverage": 60,
+        "min_effective_pct": 70,
+        "period": "2025-01",
+        "cycle": "monthly",
+        "period_window": {
+          "period": "2025-01",
+          "start": "2025-01-01",
+          "end": "2025-01-31",
+          "tz": "Asia/Shanghai"
+        },
+        "template_id": "veg_restoration",
+        "boundary_id": "Bcec42be7b5",
+        "boundary_version": 1
+      },
+      "policy": {
+        "candidate_replace": true,
+        "max_replace": 3,
+        "max_expand_days": 0,
+        "on_missing": "publish_missing",
+        "max_concurrent": 0,
+        "min_free_bytes": 0
+      },
+      "status": "partial",
+      "created_at": "2026-12-16 11:33:52",
+      "updated_at": "2026-12-16 11:33:53",
+      "started_at": "2026-12-16 11:33:52",
+      "finished_at": "2026-12-16 11:33:53",
+      "cancel_requested": false,
+      "missing": null,
+      "budget": {
+        "ok": true,
+        "reason": ""
+      },
+      "notes": "",
+      "duplicate_of": null,
+      "retries": [],
+      "steps": [
+        {
+          "step": "search",
+          "title": "检索",
+          "status": "success",
+          "inputs": {
+            "bbox": [
+              116.3,
+              39.9368,
+              116.3032,
+              39.94
+            ],
+            "days": null,
+            "max_cloud": 30,
+            "min_coverage": 60,
+            "source": "sentinel"
+          },
+          "outputs": {
+            "candidates": [
+              {
+                "id": "SAMPLE_P1",
+                "name": "SAMPLE_P1",
+                "date": "2025-01-10",
+                "cloud": 0.0
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:52",
+          "finished_at": "2026-12-16 11:33:52",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "select",
+          "title": "优选",
+          "status": "success",
+          "inputs": {
+            "candidates": 1
+          },
+          "outputs": {
+            "product": {
+              "product_id": "SAMPLE_P1",
+              "name": "SAMPLE_P1",
+              "date": "2025-01-10",
+              "source": "sentinel"
+            },
+            "alternatives": [],
+            "rejected": []
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "download",
+          "title": "下载",
+          "status": "success",
+          "inputs": {
+            "product_id": "SAMPLE_P1",
+            "name": "SAMPLE_P1",
+            "date": "2025-01-10"
+          },
+          "outputs": {
+            "scene_id": "SAMPLE_P1",
+            "cached": true,
+            "skipped_reason": "样包使用本地已登记合成场景",
+            "downloads": {
+              "requests": 0,
+              "added_files": 0,
+              "added_bytes": 0,
+              "cached": true
+            }
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "quality",
+          "title": "质量复核",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P1"
+          },
+          "outputs": {
+            "passed": true,
+            "verified": true,
+            "basis": "矿区实测（scl）",
+            "quality": {
+              "effective_pct": 100.0,
+              "valid_pct": 100.0,
+              "cloud_pct": 0.0,
+              "shadow_pct": 0.0,
+              "cloud_shadow_union_pct": 0.0,
+              "snow_pct": 0.0,
+              "invalid_pct": 0.0,
+              "inside_pixels": 256,
+              "source": "scl",
+              "verified": true
+            },
+            "thresholds": {
+              "max_cloud": 30.0,
+              "min_effective_pct": 70.0
+            }
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.002,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "process",
+          "title": "预处理与指数",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P1",
+            "indices": [
+              "NDVI",
+              "FVC",
+              "BSI"
+            ],
+            "bbox": [
+              116.3,
+              39.9368,
+              116.3032,
+              39.94
+            ],
+            "clip": false,
+            "params": {
+              "NDVI": {},
+              "BSI": {},
+              "FVC": {
+                "endmember": "fixed",
+                "soil": 0.05,
+                "veg": 0.85
+              }
+            }
+          },
+          "outputs": {
+            "results": [
+              {
+                "index": "NDVI",
+                "scene_id": "SAMPLE_P1",
+                "scene_date": "2025-01-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P1\\NDVI\\NDVI.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P1\\NDVI",
+                "preview": "/api/result-image/SAMPLE_P1/NDVI/preview",
+                "class_preview": "/api/result-image/SAMPLE_P1/NDVI/class",
+                "stats": {
+                  "min": -0.3913,
+                  "max": 0.8333,
+                  "mean": -0.0851,
+                  "std": 0.5303,
+                  "p2": -0.3913,
+                  "p50": -0.3913,
+                  "p98": 0.8333,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113352_8a2b",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113352_8a2b\\SAMPLE_P1\\NDVI",
+                "manifest_digest": "899296469b66969490b09aa119a79e4a4db061d91b2d7b08245b6f1162cb499c",
+                "params": {},
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              },
+              {
+                "index": "FVC",
+                "scene_id": "SAMPLE_P1",
+                "scene_date": "2025-01-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P1\\FVC@07dc2ba4\\FVC.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P1\\FVC@07dc2ba4",
+                "preview": "/api/result-image/SAMPLE_P1/FVC/preview",
+                "class_preview": "/api/result-image/SAMPLE_P1/FVC/class",
+                "stats": {
+                  "min": 0.0,
+                  "max": 0.9792,
+                  "mean": 0.2448,
+                  "std": 0.424,
+                  "p2": 0.0,
+                  "p50": 0.0,
+                  "p98": 0.9792,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113352_8a2b",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113352_8a2b\\SAMPLE_P1\\FVC@07dc2ba4",
+                "manifest_digest": "f64ea4c5feb3e559430838dca3a2b9d4c7820e438c405c4abfbb65db5225a1c5",
+                "params": {
+                  "endmember": "fixed",
+                  "soil": 0.05,
+                  "veg": 0.85
+                },
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              },
+              {
+                "index": "BSI",
+                "scene_id": "SAMPLE_P1",
+                "scene_date": "2025-01-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P1\\BSI\\BSI.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P1\\BSI",
+                "preview": "/api/result-image/SAMPLE_P1/BSI/preview",
+                "class_preview": "/api/result-image/SAMPLE_P1/BSI/class",
+                "stats": {
+                  "min": -0.6,
+                  "max": 0.52,
+                  "mean": 0.24,
+                  "std": 0.485,
+                  "p2": -0.6,
+                  "p50": 0.52,
+                  "p98": 0.52,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113352_8a2b",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113352_8a2b\\SAMPLE_P1\\BSI",
+                "manifest_digest": "11c8431353a9260f4b5849341ea00b42d2889075d6f362a6586d0f138535cc57",
+                "params": {},
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "sub_status": [
+              {
+                "index": "NDVI",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P1\\NDVI\\NDVI.tif",
+                "run_id": "run_20261216_113352_8a2b",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113352_8a2b\\SAMPLE_P1\\NDVI"
+              },
+              {
+                "index": "FVC",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P1\\FVC@07dc2ba4\\FVC.tif",
+                "run_id": "run_20261216_113352_8a2b",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113352_8a2b\\SAMPLE_P1\\FVC@07dc2ba4"
+              },
+              {
+                "index": "BSI",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P1\\BSI\\BSI.tif",
+                "run_id": "run_20261216_113352_8a2b",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113352_8a2b\\SAMPLE_P1\\BSI"
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.839,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "stats",
+          "title": "分区统计",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P1",
+            "results": 3
+          },
+          "outputs": {
+            "report": {
+              "records": [
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-01",
+                  "index": "NDVI",
+                  "formula": {},
+                  "unit": "m2",
+                  "batch": "run_20261216_113352_8a2b",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": -0.391304,
+                  "max": 0.833333,
+                  "mean": -0.085145,
+                  "median": -0.391304,
+                  "std": 0.530284,
+                  "p2": -0.391304,
+                  "p25": -0.391304,
+                  "p75": -0.085145,
+                  "p98": 0.833333,
+                  "count": 256
+                },
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-01",
+                  "index": "FVC",
+                  "formula": {
+                    "endmember": "fixed",
+                    "soil": 0.05,
+                    "veg": 0.85
+                  },
+                  "unit": "m2",
+                  "batch": "run_20261216_113352_8a2b",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": 0.0,
+                  "max": 0.979167,
+                  "mean": 0.244792,
+                  "median": 0.0,
+                  "std": 0.423992,
+                  "p2": 0.0,
+                  "p25": 0.0,
+                  "p75": 0.244792,
+                  "p98": 0.979167,
+                  "count": 256
+                },
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-01",
+                  "index": "BSI",
+                  "formula": {},
+                  "unit": "m2",
+                  "batch": "run_20261216_113352_8a2b",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": -0.6,
+                  "max": 0.52,
+                  "mean": 0.24,
+                  "median": 0.52,
+                  "std": 0.484974,
+                  "p2": -0.6,
+                  "p25": 0.24,
+                  "p75": 0.52,
+                  "p98": 0.52,
+                  "count": 256
+                }
+              ],
+              "diagnostics": {
+                "duplicate_ids": [],
+                "empty_zones": [],
+                "out_of_bounds": [],
+                "overlaps": [],
+                "sum_area": 97178.510572,
+                "union_area": 97178.510572,
+                "deducted_overlap_area": 0.0,
+                "unit": "m2"
+              },
+              "unit": "m2"
+            },
+            "summary": {
+              "mode": "exclusive",
+              "unit": "m2",
+              "total_area": 97178.510572,
+              "valid_area_sum": 291529.242198,
+              "avg_valid_rate_pct": 100.0,
+              "n_zones": 1,
+              "n_records": 3,
+              "overlap_pairs": 0
+            },
+            "files": {
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113352_8a2b\\zone_stats_2025-01.json",
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113352_8a2b\\zone_stats_2025-01.csv"
+            },
+            "zones_source": "project_zones",
+            "zones": [
+              {
+                "zone_id": "Z214b5790bf",
+                "zone_name": "一号采坑"
+              }
+            ],
+            "zone_count": 1,
+            "record_count": 3,
+            "common_valid_pct": 100.0,
+            "reclamation": [],
+            "sub_status": [
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              },
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              },
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.055,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "patches",
+          "title": "图斑提取",
+          "status": "skipped",
+          "inputs": {
+            "scene_id": "SAMPLE_P1",
+            "results": 3
+          },
+          "outputs": null,
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "无更早可比期次成果（无上一期），图斑缺少对比基准（跳过不计成功）",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "report",
+          "title": "待复核报告",
+          "status": "success",
+          "inputs": {
+            "project_id": "P0a67797e47",
+            "period": "2025-01"
+          },
+          "outputs": {
+            "report_id": "r_20261216_113353_397d",
+            "version": 1,
+            "status": "draft",
+            "files": {
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113352_8a2b\\zone_stats_2025-01.json",
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113352_8a2b\\zone_stats_2025-01.csv"
+            },
+            "artifacts": 3
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.002,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        }
+      ],
+      "seq": 1
+    },
+    "run_20261216_113353_3cc1": {
+      "run_id": "run_20261216_113353_3cc1",
+      "execution_id": "ex_9ee9120db3982571b8e8ce18",
+      "project_id": "P0a67797e47",
+      "period": "2025-03",
+      "cycle": "monthly",
+      "boundary_version": 1,
+      "template": {
+        "id": "veg_restoration",
+        "version": 1,
+        "spec_hash": "round2-snap",
+        "name": "植被恢复"
+      },
+      "trigger": "schedule",
+      "force": true,
+      "parent_run_id": null,
+      "previous_run_id": null,
+      "params": {
+        "NDVI": {},
+        "BSI": {},
+        "FVC": {
+          "endmember": "fixed",
+          "soil": 0.05,
+          "veg": 0.85
+        }
+      },
+      "product_ids": [],
+      "config": {
+        "bbox": [
+          116.3,
+          39.9368,
+          116.3032,
+          39.94
+        ],
+        "clip": null,
+        "indices": [
+          "NDVI",
+          "FVC",
+          "BSI"
+        ],
+        "params": {
+          "NDVI": {},
+          "BSI": {},
+          "FVC": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        },
+        "gopts": {
+          "mask": "none"
+        },
+        "source": "sentinel",
+        "max_cloud": 30,
+        "min_coverage": 60,
+        "min_effective_pct": 70,
+        "period": "2025-03",
+        "cycle": "monthly",
+        "period_window": {
+          "period": "2025-03",
+          "start": "2025-03-01",
+          "end": "2025-03-31",
+          "tz": "Asia/Shanghai"
+        },
+        "template_id": "veg_restoration",
+        "boundary_id": "Bcec42be7b5",
+        "boundary_version": 1
+      },
+      "policy": {
+        "candidate_replace": true,
+        "max_replace": 3,
+        "max_expand_days": 0,
+        "on_missing": "publish_missing",
+        "max_concurrent": 0,
+        "min_free_bytes": 0
+      },
+      "status": "success",
+      "created_at": "2026-12-16 11:33:53",
+      "updated_at": "2026-12-16 11:33:54",
+      "started_at": "2026-12-16 11:33:53",
+      "finished_at": "2026-12-16 11:33:54",
+      "cancel_requested": false,
+      "missing": null,
+      "budget": {
+        "ok": true,
+        "reason": ""
+      },
+      "notes": "",
+      "duplicate_of": null,
+      "retries": [],
+      "steps": [
+        {
+          "step": "search",
+          "title": "检索",
+          "status": "success",
+          "inputs": {
+            "bbox": [
+              116.3,
+              39.9368,
+              116.3032,
+              39.94
+            ],
+            "days": null,
+            "max_cloud": 30,
+            "min_coverage": 60,
+            "source": "sentinel"
+          },
+          "outputs": {
+            "candidates": [
+              {
+                "id": "SAMPLE_P3",
+                "name": "SAMPLE_P3",
+                "date": "2025-03-10",
+                "cloud": 0.0
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "select",
+          "title": "优选",
+          "status": "success",
+          "inputs": {
+            "candidates": 1
+          },
+          "outputs": {
+            "product": {
+              "product_id": "SAMPLE_P3",
+              "name": "SAMPLE_P3",
+              "date": "2025-03-10",
+              "source": "sentinel"
+            },
+            "alternatives": [],
+            "rejected": []
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "download",
+          "title": "下载",
+          "status": "success",
+          "inputs": {
+            "product_id": "SAMPLE_P3",
+            "name": "SAMPLE_P3",
+            "date": "2025-03-10"
+          },
+          "outputs": {
+            "scene_id": "SAMPLE_P3",
+            "cached": true,
+            "skipped_reason": "样包使用本地已登记合成场景",
+            "downloads": {
+              "requests": 0,
+              "added_files": 0,
+              "added_bytes": 0,
+              "cached": true
+            }
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "quality",
+          "title": "质量复核",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P3"
+          },
+          "outputs": {
+            "passed": true,
+            "verified": true,
+            "basis": "矿区实测（scl）",
+            "quality": {
+              "effective_pct": 100.0,
+              "valid_pct": 100.0,
+              "cloud_pct": 0.0,
+              "shadow_pct": 0.0,
+              "cloud_shadow_union_pct": 0.0,
+              "snow_pct": 0.0,
+              "invalid_pct": 0.0,
+              "inside_pixels": 256,
+              "source": "scl",
+              "verified": true
+            },
+            "thresholds": {
+              "max_cloud": 30.0,
+              "min_effective_pct": 70.0
+            }
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:53",
+          "duration_s": 0.002,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "process",
+          "title": "预处理与指数",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P3",
+            "indices": [
+              "NDVI",
+              "FVC",
+              "BSI"
+            ],
+            "bbox": [
+              116.3,
+              39.9368,
+              116.3032,
+              39.94
+            ],
+            "clip": false,
+            "params": {
+              "NDVI": {},
+              "BSI": {},
+              "FVC": {
+                "endmember": "fixed",
+                "soil": 0.05,
+                "veg": 0.85
+              }
+            }
+          },
+          "outputs": {
+            "results": [
+              {
+                "index": "NDVI",
+                "scene_id": "SAMPLE_P3",
+                "scene_date": "2025-03-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P3\\NDVI\\NDVI.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P3\\NDVI",
+                "preview": "/api/result-image/SAMPLE_P3/NDVI/preview",
+                "class_preview": "/api/result-image/SAMPLE_P3/NDVI/class",
+                "stats": {
+                  "min": -0.3913,
+                  "max": 0.8333,
+                  "mean": 0.5272,
+                  "std": 0.5303,
+                  "p2": -0.3913,
+                  "p50": 0.8333,
+                  "p98": 0.8333,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113353_3cc1",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113353_3cc1\\SAMPLE_P3\\NDVI",
+                "manifest_digest": "5d9bea56770c797e8fb403a0b0a5f1e5d82c7bb8120a4ef3487a5df9da695bc5",
+                "params": {},
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              },
+              {
+                "index": "FVC",
+                "scene_id": "SAMPLE_P3",
+                "scene_date": "2025-03-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P3\\FVC@07dc2ba4\\FVC.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P3\\FVC@07dc2ba4",
+                "preview": "/api/result-image/SAMPLE_P3/FVC/preview",
+                "class_preview": "/api/result-image/SAMPLE_P3/FVC/class",
+                "stats": {
+                  "min": 0.0,
+                  "max": 0.9792,
+                  "mean": 0.7344,
+                  "std": 0.424,
+                  "p2": 0.0,
+                  "p50": 0.9792,
+                  "p98": 0.9792,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113353_3cc1",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113353_3cc1\\SAMPLE_P3\\FVC@07dc2ba4",
+                "manifest_digest": "bafd221458172e281e7300203b571c1b42eeabc7acf1c1ae3d65334b311a60bc",
+                "params": {
+                  "endmember": "fixed",
+                  "soil": 0.05,
+                  "veg": 0.85
+                },
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              },
+              {
+                "index": "BSI",
+                "scene_id": "SAMPLE_P3",
+                "scene_date": "2025-03-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P3\\BSI\\BSI.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P3\\BSI",
+                "preview": "/api/result-image/SAMPLE_P3/BSI/preview",
+                "class_preview": "/api/result-image/SAMPLE_P3/BSI/class",
+                "stats": {
+                  "min": -0.6,
+                  "max": 0.52,
+                  "mean": -0.32,
+                  "std": 0.485,
+                  "p2": -0.6,
+                  "p50": -0.6,
+                  "p98": 0.52,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113353_3cc1",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113353_3cc1\\SAMPLE_P3\\BSI",
+                "manifest_digest": "a1e864c66cd53c13113bc8da1fa489a80d9be72577946ca8a0d9cd3e84d92746",
+                "params": {},
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "sub_status": [
+              {
+                "index": "NDVI",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P3\\NDVI\\NDVI.tif",
+                "run_id": "run_20261216_113353_3cc1",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113353_3cc1\\SAMPLE_P3\\NDVI"
+              },
+              {
+                "index": "FVC",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P3\\FVC@07dc2ba4\\FVC.tif",
+                "run_id": "run_20261216_113353_3cc1",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113353_3cc1\\SAMPLE_P3\\FVC@07dc2ba4"
+              },
+              {
+                "index": "BSI",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P3\\BSI\\BSI.tif",
+                "run_id": "run_20261216_113353_3cc1",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113353_3cc1\\SAMPLE_P3\\BSI"
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:53",
+          "finished_at": "2026-12-16 11:33:54",
+          "duration_s": 0.516,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "stats",
+          "title": "分区统计",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P3",
+            "results": 3
+          },
+          "outputs": {
+            "report": {
+              "records": [
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-03",
+                  "index": "NDVI",
+                  "formula": {},
+                  "unit": "m2",
+                  "batch": "run_20261216_113353_3cc1",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": -0.391304,
+                  "max": 0.833333,
+                  "mean": 0.527174,
+                  "median": 0.833333,
+                  "std": 0.530284,
+                  "p2": -0.391304,
+                  "p25": 0.527174,
+                  "p75": 0.833333,
+                  "p98": 0.833333,
+                  "count": 256
+                },
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-03",
+                  "index": "FVC",
+                  "formula": {
+                    "endmember": "fixed",
+                    "soil": 0.05,
+                    "veg": 0.85
+                  },
+                  "unit": "m2",
+                  "batch": "run_20261216_113353_3cc1",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": 0.0,
+                  "max": 0.979167,
+                  "mean": 0.734375,
+                  "median": 0.979167,
+                  "std": 0.423992,
+                  "p2": 0.0,
+                  "p25": 0.734375,
+                  "p75": 0.979167,
+                  "p98": 0.979167,
+                  "count": 256
+                },
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-03",
+                  "index": "BSI",
+                  "formula": {},
+                  "unit": "m2",
+                  "batch": "run_20261216_113353_3cc1",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": -0.6,
+                  "max": 0.52,
+                  "mean": -0.32,
+                  "median": -0.6,
+                  "std": 0.484974,
+                  "p2": -0.6,
+                  "p25": -0.6,
+                  "p75": -0.32,
+                  "p98": 0.52,
+                  "count": 256
+                }
+              ],
+              "diagnostics": {
+                "duplicate_ids": [],
+                "empty_zones": [],
+                "out_of_bounds": [],
+                "overlaps": [],
+                "sum_area": 97178.510572,
+                "union_area": 97178.510572,
+                "deducted_overlap_area": 0.0,
+                "unit": "m2"
+              },
+              "unit": "m2"
+            },
+            "summary": {
+              "mode": "exclusive",
+              "unit": "m2",
+              "total_area": 97178.510572,
+              "valid_area_sum": 291529.242198,
+              "avg_valid_rate_pct": 100.0,
+              "n_zones": 1,
+              "n_records": 3,
+              "overlap_pairs": 0
+            },
+            "files": {
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113353_3cc1\\zone_stats_2025-03.json",
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113353_3cc1\\zone_stats_2025-03.csv"
+            },
+            "zones_source": "project_zones",
+            "zones": [
+              {
+                "zone_id": "Z214b5790bf",
+                "zone_name": "一号采坑"
+              }
+            ],
+            "zone_count": 1,
+            "record_count": 3,
+            "common_valid_pct": 100.0,
+            "reclamation": [
+              {
+                "parcel_id": "Z214b5790bf",
+                "project": "P0a67797e47",
+                "zone_id": "Z214b5790bf",
+                "name": "一号采坑",
+                "before_period": "2025-01",
+                "current_period": "2025-03",
+                "indicators": {
+                  "fvc_increment": {
+                    "value": 48.9583,
+                    "quality_label": "可靠",
+                    "reason": null,
+                    "computed": true
+                  },
+                  "vegetation_recovery_area": {
+                    "value": 48588.207033,
+                    "quality_label": "可靠",
+                    "reason": null,
+                    "computed": true
+                  },
+                  "bare_soil_reduction_area": {
+                    "value": 48588.207033,
+                    "quality_label": "可靠",
+                    "reason": null,
+                    "computed": true
+                  },
+                  "eco_quality_change": {
+                    "value": null,
+                    "quality_label": "不可计算",
+                    "reason": "RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+                    "computed": false
+                  },
+                  "relative_recovery_level": {
+                    "value": null,
+                    "quality_label": "不可计算",
+                    "reason": "外围对照区不匹配或缺失（需同期、同传感器、同分辨率的自然植被对照）",
+                    "computed": false
+                  },
+                  "recovery_stability": {
+                    "value": null,
+                    "quality_label": "证据不足",
+                    "reason": "有效观测 0 期 < 最低 3 期，证据不足",
+                    "computed": false
+                  },
+                  "secondary_degradation_area": {
+                    "value": null,
+                    "quality_label": "不可计算",
+                    "reason": "缺少恢复后连续观测，无法判定二次退化",
+                    "computed": false
+                  }
+                },
+                "status": null
+              }
+            ],
+            "sub_status": [
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              },
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              },
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:54",
+          "finished_at": "2026-12-16 11:33:54",
+          "duration_s": 0.021,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "patches",
+          "title": "图斑提取",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P3",
+            "results": 3
+          },
+          "outputs": {
+            "patches": [
+              {
+                "patch_id": "e13812f5c69a8ef1",
+                "tracking_id": "5e753e3041ea4ff2",
+                "geometry_fingerprint": "20b992bd57586c31",
+                "before_period": "2025-01",
+                "after_period": "2025-03",
+                "project": "P0a67797e47",
+                "rule": "reclamation",
+                "rule_label": "复垦恢复",
+                "rule_version": "v1.5-trial-1",
+                "trial": true,
+                "zone_id": "Z214b5790bf",
+                "zone_name": "一号采坑",
+                "date": "2025-03",
+                "centroid_x": 116.302,
+                "centroid_y": 39.938,
+                "centroid_lon": 116.30160000000001,
+                "centroid_lat": 39.9384,
+                "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+                "area_m2": 48588.207,
+                "area": 48588.207033,
+                "unit": "m2",
+                "pixels": 128,
+                "before": {
+                  "NDVI": [
+                    -0.391304,
+                    0.833333
+                  ],
+                  "BSI": [
+                    0.52,
+                    -0.6
+                  ],
+                  "FVC": [
+                    0.0,
+                    0.979167
+                  ],
+                  "MNDWI": [
+                    null,
+                    null
+                  ],
+                  "LST": [
+                    null,
+                    null
+                  ]
+                },
+                "diff": {
+                  "NDVI": 1.224637,
+                  "BSI": -1.12,
+                  "FVC": 0.979167,
+                  "MNDWI": null,
+                  "LST": null
+                },
+                "source": "",
+                "confidence": "高·试算（阈值未经实地标定）",
+                "quality": "ok",
+                "batch": "run_20261216_113353_3cc1",
+                "review_status": "pending",
+                "review_history": [],
+                "evidence": {
+                  "before_png": null,
+                  "after_png": null
+                },
+                "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+                "geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        116.3008,
+                        39.94
+                      ],
+                      [
+                        116.30239999999999,
+                        39.94
+                      ],
+                      [
+                        116.30239999999999,
+                        39.9368
+                      ],
+                      [
+                        116.3008,
+                        39.9368
+                      ],
+                      [
+                        116.3008,
+                        39.94
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ],
+            "count": 1,
+            "files": {
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113353_3cc1\\patches\\patches_2025-03.csv",
+              "gpkg": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113353_3cc1\\patches\\patches_2025-03.gpkg",
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113353_3cc1\\patches\\patches_2025-03.json"
+            },
+            "profile": {
+              "height": 16,
+              "width": 16,
+              "crs": "EPSG:4326",
+              "transform": [
+                0.0002,
+                0.0,
+                116.3,
+                0.0,
+                -0.0002,
+                39.94
+              ]
+            },
+            "zones_source": "project_zones",
+            "previous_run_id": "run_20261216_113352_8a2b",
+            "previous_period": "2025-01",
+            "baseline_provenance": {
+              "target_run_id": "run_20261216_113353_3cc1",
+              "target_period": "2025-03",
+              "target_period_end": "2025-03-31",
+              "target_imaging_dates": [
+                "2025-03-10"
+              ],
+              "target_boundary_version": 1,
+              "target_boundary_retrospective": false,
+              "baseline_run_id": "run_20261216_113352_8a2b",
+              "baseline_period": "2025-01",
+              "baseline_period_end": "2025-01-31",
+              "baseline_imaging_dates": [
+                "2025-01-10"
+              ],
+              "baseline_boundary_version": 1,
+              "baseline_boundary_retrospective": false
+            },
+            "rule_summary": {
+              "new_mining": {
+                "label": "新增采掘",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 NDVI+BSI"
+                ],
+                "hits": []
+              },
+              "new_dump": {
+                "label": "新增排土",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 BSI+FVC"
+                ],
+                "hits": []
+              },
+              "reclamation": {
+                "label": "复垦恢复",
+                "candidate_pixels": 128,
+                "candidate_area": 48588.207033,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 128,
+                "kept_pixels": 128,
+                "patches": 1,
+                "excluded_reasons": [],
+                "hits": [
+                  {
+                    "patch_id": "e13812f5c69a8ef1",
+                    "rule": "reclamation",
+                    "evidence": {
+                      "NDVI": {
+                        "before": -0.391304,
+                        "after": 0.833333,
+                        "diff": 1.224637
+                      },
+                      "BSI": {
+                        "before": 0.52,
+                        "after": -0.6,
+                        "diff": -1.12
+                      },
+                      "FVC": {
+                        "before": 0.0,
+                        "after": 0.979167,
+                        "diff": 0.979167
+                      }
+                    },
+                    "excluded_conditions": [],
+                    "rule_version": "v1.5-trial-1",
+                    "trial": true
+                  }
+                ]
+              },
+              "new_water": {
+                "label": "新增积水",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 MNDWI 或 NDWI"
+                ],
+                "hits": []
+              },
+              "veg_degradation": {
+                "label": "植被退化",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需连续 3 期 NDVI/FVC"
+                ],
+                "hits": []
+              },
+              "thermal_anomaly": {
+                "label": "热异常",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 LST 与同期基线"
+                ],
+                "hits": []
+              }
+            },
+            "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+            "sub_status": [
+              {
+                "rule": "new_mining",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 NDVI+BSI"
+                ]
+              },
+              {
+                "rule": "new_dump",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 BSI+FVC"
+                ]
+              },
+              {
+                "rule": "reclamation",
+                "count": 1,
+                "trial": null,
+                "excluded_reasons": []
+              },
+              {
+                "rule": "new_water",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 MNDWI 或 NDWI"
+                ]
+              },
+              {
+                "rule": "veg_degradation",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需连续 3 期 NDVI/FVC"
+                ]
+              },
+              {
+                "rule": "thermal_anomaly",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 LST 与同期基线"
+                ]
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:54",
+          "finished_at": "2026-12-16 11:33:54",
+          "duration_s": 0.331,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "report",
+          "title": "待复核报告",
+          "status": "success",
+          "inputs": {
+            "project_id": "P0a67797e47",
+            "period": "2025-03"
+          },
+          "outputs": {
+            "report_id": "r_20261216_113354_dc23",
+            "version": 1,
+            "status": "draft",
+            "files": {
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113353_3cc1\\patches\\patches_2025-03.json",
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113353_3cc1\\patches\\patches_2025-03.csv",
+              "gpkg": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113353_3cc1\\patches\\patches_2025-03.gpkg"
+            },
+            "artifacts": 4
+          },
+          "started_at": "2026-12-16 11:33:54",
+          "finished_at": "2026-12-16 11:33:54",
+          "duration_s": 0.003,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        }
+      ],
+      "seq": 2
+    },
+    "run_20261216_113354_beb6": {
+      "run_id": "run_20261216_113354_beb6",
+      "execution_id": "ex_84d747456eb33a976ab96339",
+      "project_id": "P0a67797e47",
+      "period": "2025-04",
+      "cycle": "monthly",
+      "boundary_version": 1,
+      "template": {
+        "id": "veg_restoration",
+        "version": 1,
+        "spec_hash": "round2-snap",
+        "name": "植被恢复"
+      },
+      "trigger": "schedule",
+      "force": true,
+      "parent_run_id": null,
+      "previous_run_id": null,
+      "params": {
+        "NDVI": {},
+        "BSI": {},
+        "FVC": {
+          "endmember": "fixed",
+          "soil": 0.05,
+          "veg": 0.85
+        }
+      },
+      "product_ids": [],
+      "config": {
+        "bbox": [
+          116.3,
+          39.9368,
+          116.3032,
+          39.94
+        ],
+        "clip": null,
+        "indices": [
+          "NDVI",
+          "FVC",
+          "BSI"
+        ],
+        "params": {
+          "NDVI": {},
+          "BSI": {},
+          "FVC": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        },
+        "gopts": {
+          "mask": "none"
+        },
+        "source": "sentinel",
+        "max_cloud": 30,
+        "min_coverage": 60,
+        "min_effective_pct": 70,
+        "period": "2025-04",
+        "cycle": "monthly",
+        "period_window": {
+          "period": "2025-04",
+          "start": "2025-04-01",
+          "end": "2025-04-30",
+          "tz": "Asia/Shanghai"
+        },
+        "template_id": "veg_restoration",
+        "boundary_id": "Bcec42be7b5",
+        "boundary_version": 1
+      },
+      "policy": {
+        "candidate_replace": true,
+        "max_replace": 3,
+        "max_expand_days": 0,
+        "on_missing": "publish_missing",
+        "max_concurrent": 0,
+        "min_free_bytes": 0
+      },
+      "status": "success",
+      "created_at": "2026-12-16 11:33:54",
+      "updated_at": "2026-12-16 11:33:56",
+      "started_at": "2026-12-16 11:33:54",
+      "finished_at": "2026-12-16 11:33:56",
+      "cancel_requested": false,
+      "missing": null,
+      "budget": {
+        "ok": true,
+        "reason": ""
+      },
+      "notes": "",
+      "duplicate_of": null,
+      "retries": [],
+      "steps": [
+        {
+          "step": "search",
+          "title": "检索",
+          "status": "success",
+          "inputs": {
+            "bbox": [
+              116.3,
+              39.9368,
+              116.3032,
+              39.94
+            ],
+            "days": null,
+            "max_cloud": 30,
+            "min_coverage": 60,
+            "source": "sentinel"
+          },
+          "outputs": {
+            "candidates": [
+              {
+                "id": "SAMPLE_P4",
+                "name": "SAMPLE_P4",
+                "date": "2025-04-10",
+                "cloud": 0.0
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:54",
+          "finished_at": "2026-12-16 11:33:54",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "select",
+          "title": "优选",
+          "status": "success",
+          "inputs": {
+            "candidates": 1
+          },
+          "outputs": {
+            "product": {
+              "product_id": "SAMPLE_P4",
+              "name": "SAMPLE_P4",
+              "date": "2025-04-10",
+              "source": "sentinel"
+            },
+            "alternatives": [],
+            "rejected": []
+          },
+          "started_at": "2026-12-16 11:33:54",
+          "finished_at": "2026-12-16 11:33:54",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "download",
+          "title": "下载",
+          "status": "success",
+          "inputs": {
+            "product_id": "SAMPLE_P4",
+            "name": "SAMPLE_P4",
+            "date": "2025-04-10"
+          },
+          "outputs": {
+            "scene_id": "SAMPLE_P4",
+            "cached": true,
+            "skipped_reason": "样包使用本地已登记合成场景",
+            "downloads": {
+              "requests": 0,
+              "added_files": 0,
+              "added_bytes": 0,
+              "cached": true
+            }
+          },
+          "started_at": "2026-12-16 11:33:54",
+          "finished_at": "2026-12-16 11:33:54",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "quality",
+          "title": "质量复核",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P4"
+          },
+          "outputs": {
+            "passed": true,
+            "verified": true,
+            "basis": "矿区实测（scl）",
+            "quality": {
+              "effective_pct": 100.0,
+              "valid_pct": 100.0,
+              "cloud_pct": 0.0,
+              "shadow_pct": 0.0,
+              "cloud_shadow_union_pct": 0.0,
+              "snow_pct": 0.0,
+              "invalid_pct": 0.0,
+              "inside_pixels": 256,
+              "source": "scl",
+              "verified": true
+            },
+            "thresholds": {
+              "max_cloud": 30.0,
+              "min_effective_pct": 70.0
+            }
+          },
+          "started_at": "2026-12-16 11:33:54",
+          "finished_at": "2026-12-16 11:33:54",
+          "duration_s": 0.002,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "process",
+          "title": "预处理与指数",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P4",
+            "indices": [
+              "NDVI",
+              "FVC",
+              "BSI"
+            ],
+            "bbox": [
+              116.3,
+              39.9368,
+              116.3032,
+              39.94
+            ],
+            "clip": false,
+            "params": {
+              "NDVI": {},
+              "BSI": {},
+              "FVC": {
+                "endmember": "fixed",
+                "soil": 0.05,
+                "veg": 0.85
+              }
+            }
+          },
+          "outputs": {
+            "results": [
+              {
+                "index": "NDVI",
+                "scene_id": "SAMPLE_P4",
+                "scene_date": "2025-04-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P4\\NDVI\\NDVI.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P4\\NDVI",
+                "preview": "/api/result-image/SAMPLE_P4/NDVI/preview",
+                "class_preview": "/api/result-image/SAMPLE_P4/NDVI/class",
+                "stats": {
+                  "min": -0.3913,
+                  "max": 0.8333,
+                  "mean": 0.7568,
+                  "std": 0.2964,
+                  "p2": -0.3913,
+                  "p50": 0.8333,
+                  "p98": 0.8333,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113354_beb6",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113354_beb6\\SAMPLE_P4\\NDVI",
+                "manifest_digest": "348cb489ab393174a0d7447127de1b46c6e4f169e3d20209eab711d35f3ce14f",
+                "params": {},
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              },
+              {
+                "index": "FVC",
+                "scene_id": "SAMPLE_P4",
+                "scene_date": "2025-04-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4\\FVC.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4",
+                "preview": "/api/result-image/SAMPLE_P4/FVC/preview",
+                "class_preview": "/api/result-image/SAMPLE_P4/FVC/class",
+                "stats": {
+                  "min": 0.0,
+                  "max": 0.9792,
+                  "mean": 0.918,
+                  "std": 0.237,
+                  "p2": 0.0,
+                  "p50": 0.9792,
+                  "p98": 0.9792,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113354_beb6",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113354_beb6\\SAMPLE_P4\\FVC@07dc2ba4",
+                "manifest_digest": "f4e3a24b0fea22fc62df3a72958c8342ee5316edac3de8d2749d541aaab575a2",
+                "params": {
+                  "endmember": "fixed",
+                  "soil": 0.05,
+                  "veg": 0.85
+                },
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              },
+              {
+                "index": "BSI",
+                "scene_id": "SAMPLE_P4",
+                "scene_date": "2025-04-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P4\\BSI\\BSI.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P4\\BSI",
+                "preview": "/api/result-image/SAMPLE_P4/BSI/preview",
+                "class_preview": "/api/result-image/SAMPLE_P4/BSI/class",
+                "stats": {
+                  "min": -0.6,
+                  "max": 0.52,
+                  "mean": -0.53,
+                  "std": 0.2711,
+                  "p2": -0.6,
+                  "p50": -0.6,
+                  "p98": 0.52,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113354_beb6",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113354_beb6\\SAMPLE_P4\\BSI",
+                "manifest_digest": "bcb8b293fb86bf912ab8a887c8c7915572eba64d3953b1ac6e8ed83cdd4ddf9e",
+                "params": {},
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "sub_status": [
+              {
+                "index": "NDVI",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P4\\NDVI\\NDVI.tif",
+                "run_id": "run_20261216_113354_beb6",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113354_beb6\\SAMPLE_P4\\NDVI"
+              },
+              {
+                "index": "FVC",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P4\\FVC@07dc2ba4\\FVC.tif",
+                "run_id": "run_20261216_113354_beb6",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113354_beb6\\SAMPLE_P4\\FVC@07dc2ba4"
+              },
+              {
+                "index": "BSI",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P4\\BSI\\BSI.tif",
+                "run_id": "run_20261216_113354_beb6",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113354_beb6\\SAMPLE_P4\\BSI"
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:54",
+          "finished_at": "2026-12-16 11:33:55",
+          "duration_s": 0.823,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "stats",
+          "title": "分区统计",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P4",
+            "results": 3
+          },
+          "outputs": {
+            "report": {
+              "records": [
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-04",
+                  "index": "NDVI",
+                  "formula": {},
+                  "unit": "m2",
+                  "batch": "run_20261216_113354_beb6",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": -0.391304,
+                  "max": 0.833333,
+                  "mean": 0.756793,
+                  "median": 0.833333,
+                  "std": 0.296438,
+                  "p2": -0.391304,
+                  "p25": 0.833333,
+                  "p75": 0.833333,
+                  "p98": 0.833333,
+                  "count": 256
+                },
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-04",
+                  "index": "FVC",
+                  "formula": {
+                    "endmember": "fixed",
+                    "soil": 0.05,
+                    "veg": 0.85
+                  },
+                  "unit": "m2",
+                  "batch": "run_20261216_113354_beb6",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": 0.0,
+                  "max": 0.979167,
+                  "mean": 0.917969,
+                  "median": 0.979167,
+                  "std": 0.237019,
+                  "p2": 0.0,
+                  "p25": 0.979167,
+                  "p75": 0.979167,
+                  "p98": 0.979167,
+                  "count": 256
+                },
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-04",
+                  "index": "BSI",
+                  "formula": {},
+                  "unit": "m2",
+                  "batch": "run_20261216_113354_beb6",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": -0.6,
+                  "max": 0.52,
+                  "mean": -0.53,
+                  "median": -0.6,
+                  "std": 0.271109,
+                  "p2": -0.6,
+                  "p25": -0.6,
+                  "p75": -0.6,
+                  "p98": 0.52,
+                  "count": 256
+                }
+              ],
+              "diagnostics": {
+                "duplicate_ids": [],
+                "empty_zones": [],
+                "out_of_bounds": [],
+                "overlaps": [],
+                "sum_area": 97178.510572,
+                "union_area": 97178.510572,
+                "deducted_overlap_area": 0.0,
+                "unit": "m2"
+              },
+              "unit": "m2"
+            },
+            "summary": {
+              "mode": "exclusive",
+              "unit": "m2",
+              "total_area": 97178.510572,
+              "valid_area_sum": 291529.242198,
+              "avg_valid_rate_pct": 100.0,
+              "n_zones": 1,
+              "n_records": 3,
+              "overlap_pairs": 0
+            },
+            "files": {
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113354_beb6\\zone_stats_2025-04.json",
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113354_beb6\\zone_stats_2025-04.csv"
+            },
+            "zones_source": "project_zones",
+            "zones": [
+              {
+                "zone_id": "Z214b5790bf",
+                "zone_name": "一号采坑"
+              }
+            ],
+            "zone_count": 1,
+            "record_count": 3,
+            "common_valid_pct": 100.0,
+            "reclamation": [
+              {
+                "parcel_id": "Z214b5790bf",
+                "project": "P0a67797e47",
+                "zone_id": "Z214b5790bf",
+                "name": "一号采坑",
+                "before_period": "2025-03",
+                "current_period": "2025-04",
+                "indicators": {
+                  "fvc_increment": {
+                    "value": 18.3594,
+                    "quality_label": "可靠",
+                    "reason": null,
+                    "computed": true
+                  },
+                  "vegetation_recovery_area": {
+                    "value": 18220.577637,
+                    "quality_label": "可靠",
+                    "reason": null,
+                    "computed": true
+                  },
+                  "bare_soil_reduction_area": {
+                    "value": 18220.577637,
+                    "quality_label": "可靠",
+                    "reason": null,
+                    "computed": true
+                  },
+                  "eco_quality_change": {
+                    "value": null,
+                    "quality_label": "不可计算",
+                    "reason": "RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+                    "computed": false
+                  },
+                  "relative_recovery_level": {
+                    "value": null,
+                    "quality_label": "不可计算",
+                    "reason": "外围对照区不匹配或缺失（需同期、同传感器、同分辨率的自然植被对照）",
+                    "computed": false
+                  },
+                  "recovery_stability": {
+                    "value": null,
+                    "quality_label": "证据不足",
+                    "reason": "有效观测 0 期 < 最低 3 期，证据不足",
+                    "computed": false
+                  },
+                  "secondary_degradation_area": {
+                    "value": null,
+                    "quality_label": "不可计算",
+                    "reason": "缺少恢复后连续观测，无法判定二次退化",
+                    "computed": false
+                  }
+                },
+                "status": null
+              }
+            ],
+            "sub_status": [
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              },
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              },
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:55",
+          "finished_at": "2026-12-16 11:33:55",
+          "duration_s": 0.024,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "patches",
+          "title": "图斑提取",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P4",
+            "results": 3
+          },
+          "outputs": {
+            "patches": [
+              {
+                "patch_id": "bee40084bae83c18",
+                "tracking_id": "495b0f6904966ab6",
+                "geometry_fingerprint": "aaf1fcfe4483255f",
+                "before_period": "2025-03",
+                "after_period": "2025-04",
+                "project": "P0a67797e47",
+                "rule": "reclamation",
+                "rule_label": "复垦恢复",
+                "rule_version": "v1.5-trial-1",
+                "trial": true,
+                "zone_id": "Z214b5790bf",
+                "zone_name": "一号采坑",
+                "date": "2025-04",
+                "centroid_x": 116.301,
+                "centroid_y": 39.938,
+                "centroid_lon": 116.30050000000001,
+                "centroid_lat": 39.9384,
+                "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+                "area_m2": 18220.5776,
+                "area": 18220.577637,
+                "unit": "m2",
+                "pixels": 48,
+                "before": {
+                  "NDVI": [
+                    -0.391304,
+                    0.833333
+                  ],
+                  "BSI": [
+                    0.52,
+                    -0.6
+                  ],
+                  "FVC": [
+                    0.0,
+                    0.979167
+                  ],
+                  "MNDWI": [
+                    null,
+                    null
+                  ],
+                  "LST": [
+                    null,
+                    null
+                  ]
+                },
+                "diff": {
+                  "NDVI": 1.224637,
+                  "BSI": -1.12,
+                  "FVC": 0.979167,
+                  "MNDWI": null,
+                  "LST": null
+                },
+                "source": "",
+                "confidence": "高·试算（阈值未经实地标定）",
+                "quality": "ok",
+                "batch": "run_20261216_113354_beb6",
+                "review_status": "pending",
+                "review_history": [],
+                "evidence": {
+                  "before_png": null,
+                  "after_png": null
+                },
+                "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+                "geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        116.3002,
+                        39.94
+                      ],
+                      [
+                        116.3008,
+                        39.94
+                      ],
+                      [
+                        116.3008,
+                        39.9368
+                      ],
+                      [
+                        116.3002,
+                        39.9368
+                      ],
+                      [
+                        116.3002,
+                        39.94
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ],
+            "count": 1,
+            "files": {
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113354_beb6\\patches\\patches_2025-04.csv",
+              "gpkg": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113354_beb6\\patches\\patches_2025-04.gpkg",
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113354_beb6\\patches\\patches_2025-04.json"
+            },
+            "profile": {
+              "height": 16,
+              "width": 16,
+              "crs": "EPSG:4326",
+              "transform": [
+                0.0002,
+                0.0,
+                116.3,
+                0.0,
+                -0.0002,
+                39.94
+              ]
+            },
+            "zones_source": "project_zones",
+            "previous_run_id": "run_20261216_113353_3cc1",
+            "previous_period": "2025-03",
+            "baseline_provenance": {
+              "target_run_id": "run_20261216_113354_beb6",
+              "target_period": "2025-04",
+              "target_period_end": "2025-04-30",
+              "target_imaging_dates": [
+                "2025-04-10"
+              ],
+              "target_boundary_version": 1,
+              "target_boundary_retrospective": false,
+              "baseline_run_id": "run_20261216_113353_3cc1",
+              "baseline_period": "2025-03",
+              "baseline_period_end": "2025-03-31",
+              "baseline_imaging_dates": [
+                "2025-03-10"
+              ],
+              "baseline_boundary_version": 1,
+              "baseline_boundary_retrospective": false
+            },
+            "rule_summary": {
+              "new_mining": {
+                "label": "新增采掘",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 NDVI+BSI"
+                ],
+                "hits": []
+              },
+              "new_dump": {
+                "label": "新增排土",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 BSI+FVC"
+                ],
+                "hits": []
+              },
+              "reclamation": {
+                "label": "复垦恢复",
+                "candidate_pixels": 48,
+                "candidate_area": 18220.577637,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 48,
+                "kept_pixels": 48,
+                "patches": 1,
+                "excluded_reasons": [],
+                "hits": [
+                  {
+                    "patch_id": "bee40084bae83c18",
+                    "rule": "reclamation",
+                    "evidence": {
+                      "NDVI": {
+                        "before": -0.391304,
+                        "after": 0.833333,
+                        "diff": 1.224637
+                      },
+                      "BSI": {
+                        "before": 0.52,
+                        "after": -0.6,
+                        "diff": -1.12
+                      },
+                      "FVC": {
+                        "before": 0.0,
+                        "after": 0.979167,
+                        "diff": 0.979167
+                      }
+                    },
+                    "excluded_conditions": [],
+                    "rule_version": "v1.5-trial-1",
+                    "trial": true
+                  }
+                ]
+              },
+              "new_water": {
+                "label": "新增积水",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 MNDWI 或 NDWI"
+                ],
+                "hits": []
+              },
+              "veg_degradation": {
+                "label": "植被退化",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需连续 3 期 NDVI/FVC"
+                ],
+                "hits": []
+              },
+              "thermal_anomaly": {
+                "label": "热异常",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 LST 与同期基线"
+                ],
+                "hits": []
+              }
+            },
+            "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+            "sub_status": [
+              {
+                "rule": "new_mining",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 NDVI+BSI"
+                ]
+              },
+              {
+                "rule": "new_dump",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 BSI+FVC"
+                ]
+              },
+              {
+                "rule": "reclamation",
+                "count": 1,
+                "trial": null,
+                "excluded_reasons": []
+              },
+              {
+                "rule": "new_water",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 MNDWI 或 NDWI"
+                ]
+              },
+              {
+                "rule": "veg_degradation",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需连续 3 期 NDVI/FVC"
+                ]
+              },
+              {
+                "rule": "thermal_anomaly",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 LST 与同期基线"
+                ]
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:55",
+          "finished_at": "2026-12-16 11:33:56",
+          "duration_s": 0.233,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "report",
+          "title": "待复核报告",
+          "status": "success",
+          "inputs": {
+            "project_id": "P0a67797e47",
+            "period": "2025-04"
+          },
+          "outputs": {
+            "report_id": "r_20261216_113356_d001",
+            "version": 1,
+            "status": "draft",
+            "files": {
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113354_beb6\\patches\\patches_2025-04.json",
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113354_beb6\\patches\\patches_2025-04.csv",
+              "gpkg": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113354_beb6\\patches\\patches_2025-04.gpkg"
+            },
+            "artifacts": 4
+          },
+          "started_at": "2026-12-16 11:33:56",
+          "finished_at": "2026-12-16 11:33:56",
+          "duration_s": 0.003,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        }
+      ],
+      "seq": 3
+    },
+    "run_20261216_113356_756f": {
+      "run_id": "run_20261216_113356_756f",
+      "execution_id": "ex_f28ec01b70fc5de9c3cc1632",
+      "project_id": "P0a67797e47",
+      "period": "2025-02",
+      "cycle": "monthly",
+      "boundary_version": 1,
+      "template": {
+        "id": "veg_restoration",
+        "version": 1,
+        "spec_hash": "round2-snap",
+        "name": "植被恢复"
+      },
+      "trigger": "schedule",
+      "force": true,
+      "parent_run_id": null,
+      "previous_run_id": null,
+      "params": {
+        "NDVI": {},
+        "BSI": {},
+        "FVC": {
+          "endmember": "fixed",
+          "soil": 0.05,
+          "veg": 0.85
+        }
+      },
+      "product_ids": [],
+      "config": {
+        "bbox": [
+          116.3,
+          39.9368,
+          116.3032,
+          39.94
+        ],
+        "clip": null,
+        "indices": [
+          "NDVI",
+          "FVC",
+          "BSI"
+        ],
+        "params": {
+          "NDVI": {},
+          "BSI": {},
+          "FVC": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        },
+        "gopts": {
+          "mask": "none"
+        },
+        "source": "sentinel",
+        "max_cloud": 30,
+        "min_coverage": 60,
+        "min_effective_pct": 70,
+        "period": "2025-02",
+        "cycle": "monthly",
+        "period_window": {
+          "period": "2025-02",
+          "start": "2025-02-01",
+          "end": "2025-02-28",
+          "tz": "Asia/Shanghai"
+        },
+        "template_id": "veg_restoration",
+        "boundary_id": "Bcec42be7b5",
+        "boundary_version": 1
+      },
+      "policy": {
+        "candidate_replace": true,
+        "max_replace": 3,
+        "max_expand_days": 0,
+        "on_missing": "publish_missing",
+        "max_concurrent": 0,
+        "min_free_bytes": 0
+      },
+      "status": "success",
+      "created_at": "2026-12-16 11:33:56",
+      "updated_at": "2026-12-16 11:33:57",
+      "started_at": "2026-12-16 11:33:56",
+      "finished_at": "2026-12-16 11:33:57",
+      "cancel_requested": false,
+      "missing": null,
+      "budget": {
+        "ok": true,
+        "reason": ""
+      },
+      "notes": "",
+      "duplicate_of": null,
+      "retries": [],
+      "steps": [
+        {
+          "step": "search",
+          "title": "检索",
+          "status": "success",
+          "inputs": {
+            "bbox": [
+              116.3,
+              39.9368,
+              116.3032,
+              39.94
+            ],
+            "days": null,
+            "max_cloud": 30,
+            "min_coverage": 60,
+            "source": "sentinel"
+          },
+          "outputs": {
+            "candidates": [
+              {
+                "id": "SAMPLE_P2",
+                "name": "SAMPLE_P2",
+                "date": "2025-02-10",
+                "cloud": 0.0
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:56",
+          "finished_at": "2026-12-16 11:33:56",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "select",
+          "title": "优选",
+          "status": "success",
+          "inputs": {
+            "candidates": 1
+          },
+          "outputs": {
+            "product": {
+              "product_id": "SAMPLE_P2",
+              "name": "SAMPLE_P2",
+              "date": "2025-02-10",
+              "source": "sentinel"
+            },
+            "alternatives": [],
+            "rejected": []
+          },
+          "started_at": "2026-12-16 11:33:56",
+          "finished_at": "2026-12-16 11:33:56",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "download",
+          "title": "下载",
+          "status": "success",
+          "inputs": {
+            "product_id": "SAMPLE_P2",
+            "name": "SAMPLE_P2",
+            "date": "2025-02-10"
+          },
+          "outputs": {
+            "scene_id": "SAMPLE_P2",
+            "cached": true,
+            "skipped_reason": "样包使用本地已登记合成场景",
+            "downloads": {
+              "requests": 0,
+              "added_files": 0,
+              "added_bytes": 0,
+              "cached": true
+            }
+          },
+          "started_at": "2026-12-16 11:33:56",
+          "finished_at": "2026-12-16 11:33:56",
+          "duration_s": 0.0,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "quality",
+          "title": "质量复核",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P2"
+          },
+          "outputs": {
+            "passed": true,
+            "verified": true,
+            "basis": "矿区实测（scl）",
+            "quality": {
+              "effective_pct": 100.0,
+              "valid_pct": 100.0,
+              "cloud_pct": 0.0,
+              "shadow_pct": 0.0,
+              "cloud_shadow_union_pct": 0.0,
+              "snow_pct": 0.0,
+              "invalid_pct": 0.0,
+              "inside_pixels": 256,
+              "source": "scl",
+              "verified": true
+            },
+            "thresholds": {
+              "max_cloud": 30.0,
+              "min_effective_pct": 70.0
+            }
+          },
+          "started_at": "2026-12-16 11:33:56",
+          "finished_at": "2026-12-16 11:33:56",
+          "duration_s": 0.002,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "process",
+          "title": "预处理与指数",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P2",
+            "indices": [
+              "NDVI",
+              "FVC",
+              "BSI"
+            ],
+            "bbox": [
+              116.3,
+              39.9368,
+              116.3032,
+              39.94
+            ],
+            "clip": false,
+            "params": {
+              "NDVI": {},
+              "BSI": {},
+              "FVC": {
+                "endmember": "fixed",
+                "soil": 0.05,
+                "veg": 0.85
+              }
+            }
+          },
+          "outputs": {
+            "results": [
+              {
+                "index": "NDVI",
+                "scene_id": "SAMPLE_P2",
+                "scene_date": "2025-02-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P2\\NDVI\\NDVI.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P2\\NDVI",
+                "preview": "/api/result-image/SAMPLE_P2/NDVI/preview",
+                "class_preview": "/api/result-image/SAMPLE_P2/NDVI/class",
+                "stats": {
+                  "min": -0.3913,
+                  "max": 0.8333,
+                  "mean": 0.221,
+                  "std": 0.6123,
+                  "p2": -0.3913,
+                  "p50": 0.221,
+                  "p98": 0.8333,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113356_756f",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113356_756f\\SAMPLE_P2\\NDVI",
+                "manifest_digest": "4a26d5b15108304f8d857e7a3b61adb9096c3b6bb660920c0a888f79c75354c9",
+                "params": {},
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              },
+              {
+                "index": "FVC",
+                "scene_id": "SAMPLE_P2",
+                "scene_date": "2025-02-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P2\\FVC@07dc2ba4\\FVC.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P2\\FVC@07dc2ba4",
+                "preview": "/api/result-image/SAMPLE_P2/FVC/preview",
+                "class_preview": "/api/result-image/SAMPLE_P2/FVC/class",
+                "stats": {
+                  "min": 0.0,
+                  "max": 0.9792,
+                  "mean": 0.4896,
+                  "std": 0.4896,
+                  "p2": 0.0,
+                  "p50": 0.4896,
+                  "p98": 0.9792,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113356_756f",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113356_756f\\SAMPLE_P2\\FVC@07dc2ba4",
+                "manifest_digest": "653becb3a50481627e079e74d550c85a19ba9dc4ab989d654e62c320e37d5134",
+                "params": {
+                  "endmember": "fixed",
+                  "soil": 0.05,
+                  "veg": 0.85
+                },
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              },
+              {
+                "index": "BSI",
+                "scene_id": "SAMPLE_P2",
+                "scene_date": "2025-02-10",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P2\\BSI\\BSI.tif",
+                "out_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P2\\BSI",
+                "preview": "/api/result-image/SAMPLE_P2/BSI/preview",
+                "class_preview": "/api/result-image/SAMPLE_P2/BSI/class",
+                "stats": {
+                  "min": -0.6,
+                  "max": 0.52,
+                  "mean": -0.04,
+                  "std": 0.56,
+                  "p2": -0.6,
+                  "p50": -0.04,
+                  "p98": 0.52,
+                  "valid_pct": 100.0,
+                  "valid_px": 256,
+                  "area_km2": 0.097
+                },
+                "run_id": "run_20261216_113356_756f",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113356_756f\\SAMPLE_P2\\BSI",
+                "manifest_digest": "88b3e469162debe1dec17b96a5a422ff153bd67498c1d828d42d4154c5cb2bb7",
+                "params": {},
+                "quality": {
+                  "level": "ok",
+                  "warnings": []
+                }
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "sub_status": [
+              {
+                "index": "NDVI",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P2\\NDVI\\NDVI.tif",
+                "run_id": "run_20261216_113356_756f",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113356_756f\\SAMPLE_P2\\NDVI"
+              },
+              {
+                "index": "FVC",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P2\\FVC@07dc2ba4\\FVC.tif",
+                "run_id": "run_20261216_113356_756f",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113356_756f\\SAMPLE_P2\\FVC@07dc2ba4"
+              },
+              {
+                "index": "BSI",
+                "status": "success",
+                "tif": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\SAMPLE_P2\\BSI\\BSI.tif",
+                "run_id": "run_20261216_113356_756f",
+                "version_dir": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\__runs__\\P0a67797e47\\run_20261216_113356_756f\\SAMPLE_P2\\BSI"
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:56",
+          "finished_at": "2026-12-16 11:33:56",
+          "duration_s": 0.851,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "stats",
+          "title": "分区统计",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P2",
+            "results": 3
+          },
+          "outputs": {
+            "report": {
+              "records": [
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-02",
+                  "index": "NDVI",
+                  "formula": {},
+                  "unit": "m2",
+                  "batch": "run_20261216_113356_756f",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": -0.391304,
+                  "max": 0.833333,
+                  "mean": 0.221014,
+                  "median": 0.221014,
+                  "std": 0.612319,
+                  "p2": -0.391304,
+                  "p25": -0.391304,
+                  "p75": 0.833333,
+                  "p98": 0.833333,
+                  "count": 256
+                },
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-02",
+                  "index": "FVC",
+                  "formula": {
+                    "endmember": "fixed",
+                    "soil": 0.05,
+                    "veg": 0.85
+                  },
+                  "unit": "m2",
+                  "batch": "run_20261216_113356_756f",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": 0.0,
+                  "max": 0.979167,
+                  "mean": 0.489583,
+                  "median": 0.489583,
+                  "std": 0.489583,
+                  "p2": 0.0,
+                  "p25": 0.0,
+                  "p75": 0.979167,
+                  "p98": 0.979167,
+                  "count": 256
+                },
+                {
+                  "project": "P0a67797e47",
+                  "zone_id": "Z214b5790bf",
+                  "zone_name": "一号采坑",
+                  "land_type": "pit",
+                  "period": "2025-02",
+                  "index": "BSI",
+                  "formula": {},
+                  "unit": "m2",
+                  "batch": "run_20261216_113356_756f",
+                  "valid_pixels": 256,
+                  "total_pixels": 256,
+                  "invalid_pixels": 0,
+                  "geometric_area": 97178.510572,
+                  "raster_area": 97176.414066,
+                  "valid_area": 97176.414066,
+                  "invalid_area": 0.0,
+                  "common_valid_area": 97176.414066,
+                  "valid_rate_pct": 100.0,
+                  "quality": "ok",
+                  "grade_sum_area": 0.0,
+                  "grade_levels": "",
+                  "empty_reason": null,
+                  "min": -0.6,
+                  "max": 0.52,
+                  "mean": -0.04,
+                  "median": -0.04,
+                  "std": 0.56,
+                  "p2": -0.6,
+                  "p25": -0.6,
+                  "p75": 0.52,
+                  "p98": 0.52,
+                  "count": 256
+                }
+              ],
+              "diagnostics": {
+                "duplicate_ids": [],
+                "empty_zones": [],
+                "out_of_bounds": [],
+                "overlaps": [],
+                "sum_area": 97178.510572,
+                "union_area": 97178.510572,
+                "deducted_overlap_area": 0.0,
+                "unit": "m2"
+              },
+              "unit": "m2"
+            },
+            "summary": {
+              "mode": "exclusive",
+              "unit": "m2",
+              "total_area": 97178.510572,
+              "valid_area_sum": 291529.242198,
+              "avg_valid_rate_pct": 100.0,
+              "n_zones": 1,
+              "n_records": 3,
+              "overlap_pairs": 0
+            },
+            "files": {
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113356_756f\\zone_stats_2025-02.json",
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113356_756f\\zone_stats_2025-02.csv"
+            },
+            "zones_source": "project_zones",
+            "zones": [
+              {
+                "zone_id": "Z214b5790bf",
+                "zone_name": "一号采坑"
+              }
+            ],
+            "zone_count": 1,
+            "record_count": 3,
+            "common_valid_pct": 100.0,
+            "reclamation": [
+              {
+                "parcel_id": "Z214b5790bf",
+                "project": "P0a67797e47",
+                "zone_id": "Z214b5790bf",
+                "name": "一号采坑",
+                "before_period": "2025-01",
+                "current_period": "2025-02",
+                "indicators": {
+                  "fvc_increment": {
+                    "value": 24.4791,
+                    "quality_label": "可靠",
+                    "reason": null,
+                    "computed": true
+                  },
+                  "vegetation_recovery_area": {
+                    "value": 24294.103517,
+                    "quality_label": "可靠",
+                    "reason": null,
+                    "computed": true
+                  },
+                  "bare_soil_reduction_area": {
+                    "value": 24294.103517,
+                    "quality_label": "可靠",
+                    "reason": null,
+                    "computed": true
+                  },
+                  "eco_quality_change": {
+                    "value": null,
+                    "quality_label": "不可计算",
+                    "reason": "RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+                    "computed": false
+                  },
+                  "relative_recovery_level": {
+                    "value": null,
+                    "quality_label": "不可计算",
+                    "reason": "外围对照区不匹配或缺失（需同期、同传感器、同分辨率的自然植被对照）",
+                    "computed": false
+                  },
+                  "recovery_stability": {
+                    "value": null,
+                    "quality_label": "证据不足",
+                    "reason": "有效观测 0 期 < 最低 3 期，证据不足",
+                    "computed": false
+                  },
+                  "secondary_degradation_area": {
+                    "value": null,
+                    "quality_label": "不可计算",
+                    "reason": "缺少恢复后连续观测，无法判定二次退化",
+                    "computed": false
+                  }
+                },
+                "status": null
+              }
+            ],
+            "sub_status": [
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              },
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              },
+              {
+                "zone_id": "Z214b5790bf",
+                "land_type": "pit",
+                "status": "ok",
+                "effective_denominator": null
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:56",
+          "finished_at": "2026-12-16 11:33:56",
+          "duration_s": 0.028,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "patches",
+          "title": "图斑提取",
+          "status": "success",
+          "inputs": {
+            "scene_id": "SAMPLE_P2",
+            "results": 3
+          },
+          "outputs": {
+            "patches": [
+              {
+                "patch_id": "c9c5b2e75b441d7a",
+                "tracking_id": "5e753e3041ea4ff2",
+                "geometry_fingerprint": "f9ee9541f8f08830",
+                "before_period": "2025-01",
+                "after_period": "2025-02",
+                "project": "P0a67797e47",
+                "rule": "reclamation",
+                "rule_label": "复垦恢复",
+                "rule_version": "v1.5-trial-1",
+                "trial": true,
+                "zone_id": "Z214b5790bf",
+                "zone_name": "一号采坑",
+                "date": "2025-02",
+                "centroid_x": 116.302,
+                "centroid_y": 39.938,
+                "centroid_lon": 116.30199999999998,
+                "centroid_lat": 39.9384,
+                "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+                "area_m2": 24294.1035,
+                "area": 24294.103517,
+                "unit": "m2",
+                "pixels": 64,
+                "before": {
+                  "NDVI": [
+                    -0.391304,
+                    0.833333
+                  ],
+                  "BSI": [
+                    0.52,
+                    -0.6
+                  ],
+                  "FVC": [
+                    0.0,
+                    0.979167
+                  ],
+                  "MNDWI": [
+                    null,
+                    null
+                  ],
+                  "LST": [
+                    null,
+                    null
+                  ]
+                },
+                "diff": {
+                  "NDVI": 1.224637,
+                  "BSI": -1.12,
+                  "FVC": 0.979167,
+                  "MNDWI": null,
+                  "LST": null
+                },
+                "source": "",
+                "confidence": "高·试算（阈值未经实地标定）",
+                "quality": "ok",
+                "batch": "run_20261216_113356_756f",
+                "review_status": "pending",
+                "review_history": [],
+                "evidence": {
+                  "before_png": null,
+                  "after_png": null
+                },
+                "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+                "geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        116.3016,
+                        39.94
+                      ],
+                      [
+                        116.30239999999999,
+                        39.94
+                      ],
+                      [
+                        116.30239999999999,
+                        39.9368
+                      ],
+                      [
+                        116.3016,
+                        39.9368
+                      ],
+                      [
+                        116.3016,
+                        39.94
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ],
+            "count": 1,
+            "files": {
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113356_756f\\patches\\patches_2025-02.csv",
+              "gpkg": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113356_756f\\patches\\patches_2025-02.gpkg",
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113356_756f\\patches\\patches_2025-02.json"
+            },
+            "profile": {
+              "height": 16,
+              "width": 16,
+              "crs": "EPSG:4326",
+              "transform": [
+                0.0002,
+                0.0,
+                116.3,
+                0.0,
+                -0.0002,
+                39.94
+              ]
+            },
+            "zones_source": "project_zones",
+            "previous_run_id": "run_20261216_113352_8a2b",
+            "previous_period": "2025-01",
+            "baseline_provenance": {
+              "target_run_id": "run_20261216_113356_756f",
+              "target_period": "2025-02",
+              "target_period_end": "2025-02-28",
+              "target_imaging_dates": [
+                "2025-02-10"
+              ],
+              "target_boundary_version": 1,
+              "target_boundary_retrospective": false,
+              "baseline_run_id": "run_20261216_113352_8a2b",
+              "baseline_period": "2025-01",
+              "baseline_period_end": "2025-01-31",
+              "baseline_imaging_dates": [
+                "2025-01-10"
+              ],
+              "baseline_boundary_version": 1,
+              "baseline_boundary_retrospective": false
+            },
+            "rule_summary": {
+              "new_mining": {
+                "label": "新增采掘",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 NDVI+BSI"
+                ],
+                "hits": []
+              },
+              "new_dump": {
+                "label": "新增排土",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 BSI+FVC"
+                ],
+                "hits": []
+              },
+              "reclamation": {
+                "label": "复垦恢复",
+                "candidate_pixels": 64,
+                "candidate_area": 24294.103517,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 64,
+                "kept_pixels": 64,
+                "patches": 1,
+                "excluded_reasons": [],
+                "hits": [
+                  {
+                    "patch_id": "c9c5b2e75b441d7a",
+                    "rule": "reclamation",
+                    "evidence": {
+                      "NDVI": {
+                        "before": -0.391304,
+                        "after": 0.833333,
+                        "diff": 1.224637
+                      },
+                      "BSI": {
+                        "before": 0.52,
+                        "after": -0.6,
+                        "diff": -1.12
+                      },
+                      "FVC": {
+                        "before": 0.0,
+                        "after": 0.979167,
+                        "diff": 0.979167
+                      }
+                    },
+                    "excluded_conditions": [],
+                    "rule_version": "v1.5-trial-1",
+                    "trial": true
+                  }
+                ]
+              },
+              "new_water": {
+                "label": "新增积水",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 MNDWI 或 NDWI"
+                ],
+                "hits": []
+              },
+              "veg_degradation": {
+                "label": "植被退化",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需连续 3 期 NDVI/FVC"
+                ],
+                "hits": []
+              },
+              "thermal_anomaly": {
+                "label": "热异常",
+                "candidate_pixels": 0,
+                "candidate_area": 0.0,
+                "noise_removed_pixels": 0,
+                "after_filter_pixels": 0,
+                "kept_pixels": 0,
+                "patches": 0,
+                "excluded_reasons": [
+                  "需 LST 与同期基线"
+                ],
+                "hits": []
+              }
+            },
+            "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+            "sub_status": [
+              {
+                "rule": "new_mining",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 NDVI+BSI"
+                ]
+              },
+              {
+                "rule": "new_dump",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 BSI+FVC"
+                ]
+              },
+              {
+                "rule": "reclamation",
+                "count": 1,
+                "trial": null,
+                "excluded_reasons": []
+              },
+              {
+                "rule": "new_water",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 MNDWI 或 NDWI"
+                ]
+              },
+              {
+                "rule": "veg_degradation",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需连续 3 期 NDVI/FVC"
+                ]
+              },
+              {
+                "rule": "thermal_anomaly",
+                "count": 0,
+                "trial": null,
+                "excluded_reasons": [
+                  "需 LST 与同期基线"
+                ]
+              }
+            ]
+          },
+          "started_at": "2026-12-16 11:33:56",
+          "finished_at": "2026-12-16 11:33:57",
+          "duration_s": 0.297,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        },
+        {
+          "step": "report",
+          "title": "待复核报告",
+          "status": "success",
+          "inputs": {
+            "project_id": "P0a67797e47",
+            "period": "2025-02"
+          },
+          "outputs": {
+            "report_id": "r_20261216_113357_cf68",
+            "version": 1,
+            "status": "draft",
+            "files": {
+              "json": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113356_756f\\patches\\patches_2025-02.json",
+              "csv": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113356_756f\\patches\\patches_2025-02.csv",
+              "gpkg": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round3_20261216\\03_results\\mining\\flow\\run_20261216_113356_756f\\patches\\patches_2025-02.gpkg"
+            },
+            "artifacts": 4
+          },
+          "started_at": "2026-12-16 11:33:57",
+          "finished_at": "2026-12-16 11:33:57",
+          "duration_s": 0.003,
+          "attempts": 1,
+          "error": "",
+          "note": "",
+          "continue_if": "上一步成功且本步无错误；失败/取消则停在此步等待恢复"
+        }
+      ],
+      "seq": 4
+    }
+  },
+  "seq": 4
+}

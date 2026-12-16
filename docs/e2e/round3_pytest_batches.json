@@ -1,0 +1,79 @@
+{
+  "generated": "2026-12-16",
+  "baseline_original": {
+    "label": "V2.2 独立复验交接包原始输出（7 项新增用例）",
+    "result": "7 failed in 4.90s",
+    "source": "G:/rs_system/_review_work/round3/handoff/七项新增测试原始输出.txt",
+    "failures": [
+      "test_v22_approved_run（V01 基期选中第二次未确认运行）",
+      "test_v22_retry_across_steps（V02 资产处理顺序 A B B）",
+      "test_v22_missing_band_after_download（V03 缺 red 仍 ok=True）",
+      "test_v22_report_link（V04 重算后报告链接返回其他文件）",
+      "test_v22_missing_version（V05 不存在 run_id 返回 200）",
+      "test_v22_project_id（V06 复垦 JSON project 为空）",
+      "test_v22_pdf_in_batch（V07 整批 zip 无 PDF）"
+    ]
+  },
+  "baseline_isolated_copy": {
+    "label": "本轮隔离副本（79fe020 归档 + 原样 tests/test_v22_extra.py）复现",
+    "command": "python -m pytest tests/test_v22_extra.py -q --tb=short --basetemp=G:/rs_system/_review_work/round3/pytest_tmp_v22_baseline",
+    "result": "7 failed in 6.88s",
+    "log": "docs/e2e/round3_pytest_baseline.txt"
+  },
+  "fixed_new_tests": {
+    "label": "修复后新增七例（隔离副本 acceptance_copy）",
+    "command": "python -m pytest tests/test_v22_extra.py -q --tb=short --basetemp=G:/rs_system/_review_work/round3/pytest_tmp_v22_post",
+    "result": "7 passed in 6.42s",
+    "log": "docs/e2e/round3_pytest_fixed.txt",
+    "note": "tests/test_v22_extra.py 与交接包逐字节一致（SHA-256 899685ed947b82a011fe68ea93f3285d1945027004095d80de09906925dca208），未修改任何断言"
+  },
+  "selected_regression": {
+    "label": "原五例+正向+样包+相关回归",
+    "tests": [
+      "tests/test_acceptance_20261216.py",
+      "tests/test_acceptance_positive_20261216.py",
+      "tests/test_round2_round2pack_20261216.py",
+      "tests/test_v22_extra.py",
+      "tests/test_review_f05_download_quality.py",
+      "tests/test_review_f07_flow_chain.py",
+      "tests/test_review_f08_reporting.py",
+      "tests/test_flow_v20.py",
+      "tests/test_review_f04_align.py"
+    ],
+    "result": "53 passed, 2 warnings in 33.11s",
+    "log": "docs/e2e/round3_pytest_selected.txt"
+  },
+  "full_regression": {
+    "label": "完整回归（隔离副本 acceptance_copy，含新增七例）",
+    "command": "python -m pytest tests -q --tb=short --basetemp=G:/rs_system/_review_work/round3/pytest_tmp_v22_full",
+    "result": "910 passed, 6 skipped, 49 warnings in 201.18s (0:03:21)",
+    "skipped": [
+      "tests/test_gf.py 3 例（合成 GF 产品/场景未生成）",
+      "tests/test_buildings_sam.py 2 例（副本无 models/ 权重，模块级 skipif）",
+      "tests/test_worldcover_ab.py 1 例（无端到端指数 TIF）"
+    ],
+    "log": "docs/e2e/round3_pytest_full.txt"
+  },
+  "batches": [
+    {
+      "batch": "二轮独立核验原批次（2026-12-16 交接）",
+      "result": "806 例：803 passed / 2 failed / 1 skipped"
+    },
+    {
+      "batch": "上轮复验整改批次（2026-12-15，5223953）",
+      "result": "889 passed / 3 skipped / 0 failed"
+    },
+    {
+      "batch": "二轮整改批次（2026-12-16，5af4637）",
+      "result": "906 passed / 3 skipped / 0 failed"
+    },
+    {
+      "batch": "三轮整改原五例复核（隔离副本，含新增七例前）",
+      "result": "见 docs/e2e/round2_pytest_batches.json；本轮原五例随 selected_regression 再次通过"
+    },
+    {
+      "batch": "三轮整改新批次（2026-12-16，含 tests/test_v22_extra.py 7 例）",
+      "result": "910 passed / 6 skipped / 0 failed（201.18s）"
+    }
+  ]
+}

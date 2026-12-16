@@ -687,6 +687,25 @@ def _sync_scene_assets(scene: dict, product: dict, source: str, version: str,
     return n
 
 
+def _check_scene_bands(scene: dict, need_bands: list) -> tuple[list, list]:
+    """V03：下载/发布前核对必要波段存在性、非空与可读性（rasterio 可打开）。"""
+    missing, unreadable = [], []
+    bands = scene.get("bands") or {}
+    import rasterio
+    for b in need_bands:
+        p = bands.get(b)
+        if not p or not os.path.isfile(p) or os.path.getsize(p) <= 0:
+            missing.append(b)
+            continue
+        try:
+            with rasterio.open(p) as ds:
+                if int(ds.width) <= 0 or int(ds.height) <= 0 or int(ds.count) <= 0:
+                    unreadable.append(f"{b}:空尺寸")
+        except Exception as e:
+            unreadable.append(f"{b}:{type(e).__name__}")
+    return missing, unreadable
+
+
 def _verified_cache() -> dict:
     """读取缓存并对每个条目做文件/校验值核验；损坏或缺失标记 stale 需补齐。"""
     from .downloader import jobs
@@ -744,6 +763,8 @@ def _ensure_product_assets(ctx: dict, product: dict, cfg: dict) -> dict:
 
     if scene and not scene_missing and not plan.get("need_download"):
         metrics["cached"] = True
+        metrics["download_completed"] = False
+        metrics["verified_for_indices"] = True
         return {"ok": True, "scene_id": scene.get("scene_id"),
                 "scene": scene, "plan": plan, "downloads": metrics,
                 "skipped_reason": "资产已缓存且校验通过（无新增下载）"}
@@ -779,11 +800,36 @@ def _ensure_product_assets(ctx: dict, product: dict, cfg: dict) -> dict:
     if not scene:
         return {"ok": False, "error": "下载完成但未找到已登记场景",
                 "plan": plan, "downloads": metrics, "product_id": pid}
-    # 新来源已通过 DownloadJob 完整性校验，允许更新可信摘要
+    # V03：下载任务返回 done 仅表示传输结束；发布/返回成功前必须重新核对
+    # 必要波段是否齐全、可读，并确认摘要已按新文件刷新且无待补齐项。
+    metrics["download_completed"] = True
+    metrics["verified_for_indices"] = False
+    missing_after, unreadable_after = _check_scene_bands(scene, need_bands)
+    if missing_after or unreadable_after:
+        # 不把未核实的文件标为可信：不写 trust=True，保留/记录实际摘要待核
+        _sync_scene_assets(scene, prod, source, version, bounds, trust=False)
+        plan_bad = jobs.build_asset_plan(
+            indices, prod, cached=_verified_cache(), version=version,
+            quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt)
+        return {"ok": False,
+                "error": (f"下载完成但必要波段不可用于本次指数计算："
+                          f"缺失 {missing_after or '无'}；不可读 {unreadable_after or '无'}"),
+                "scene_id": scene.get("scene_id"), "scene": scene,
+                "plan": plan_bad, "downloads": metrics, "product_id": pid,
+                "missing_bands": missing_after, "unreadable_bands": unreadable_after}
+    # 必要波段全部存在且可读后，才允许把新来源校验值写入可信摘要
     _sync_scene_assets(scene, prod, source, version, bounds, trust=True)
     plan_after = jobs.build_asset_plan(
         indices, prod, cached=_verified_cache(), version=version,
         quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt)
+    still = list(plan_after.get("need_download") or [])
+    if still:
+        return {"ok": False,
+                "error": f"下载完成后资产核验仍存在待补齐项：{'、'.join(map(str, still))}",
+                "scene_id": scene.get("scene_id"), "scene": scene,
+                "plan": plan_after, "downloads": metrics, "product_id": pid,
+                "missing_bands": still, "unreadable_bands": []}
+    metrics["verified_for_indices"] = True
     return {"ok": True, "scene_id": scene.get("scene_id"), "scene": scene,
             "plan": plan_after, "downloads": metrics}
 
@@ -877,6 +923,31 @@ def _replacement_policy(run: dict) -> tuple[bool, int]:
     return enabled, max(0, max_n)
 
 
+def _mark_candidates_consumed(run: dict, ctx: dict, sel: dict,
+                              chosen: dict | None, consumed: int) -> None:
+    """V02：把本次下载阶段已尝试/选中的候选同步回运行记录与 select 输出。
+
+    下载与质检阶段共用同一替补额度：已用候选从 alternatives 移除、替换次数
+    累加到 run.replace_count、select 步骤输出持久化落盘，随后质检失败或断点
+    恢复时不会再次消耗同一候选。
+    """
+    if consumed <= 0:
+        return
+    alts = list(sel.get("alternatives") or [])
+    sel["alternatives"] = alts[consumed:]
+    if chosen:
+        sel["product"] = chosen
+    sel["replaced"] = int(sel.get("replaced") or 0) + consumed
+    run["replace_count"] = int(run.get("replace_count") or 0) + consumed
+    ctx.setdefault("outputs", {})["select"] = sel
+    for st in run.get("steps") or []:
+        if st.get("step") == "select":
+            st["outputs"] = copy.deepcopy(sel)
+            if chosen:
+                st["note"] = ("候选替换：改用 "
+                              f"{chosen.get('name') or chosen.get('id') or chosen.get('product_id')}")
+
+
 def _adapter_download(ctx: dict) -> dict:
     """默认下载：资产计划 → 缓存核验 → 差量补齐 → 实际下载；失败按备选替补。
 
@@ -909,13 +980,17 @@ def _adapter_download(ctx: dict) -> dict:
                   if x and x is not product][:budget]
     rejected = {}
     tried = []
-    for cand in cands:
+    for i, cand in enumerate(cands):
         pid = cand.get("product_id") or cand.get("id") or cand.get("name")
         out = _ensure_product_assets(ctx, cand, cfg)
         tried.append({"product_id": pid, "ok": bool(out.get("ok")),
                       "error": out.get("error")})
         if out.get("ok"):
             downloads = out.get("downloads") or {}
+            # V02：替补成功后立即同步已用候选与剩余额度（下载/质检共用）
+            if i > 0:
+                _mark_candidates_consumed(run, ctx, sel, cand, i)
+            used_after = used + i
             res = {
                 "scene_id": out.get("scene_id"),
                 "cached": bool(downloads.get("cached")),
@@ -926,19 +1001,34 @@ def _adapter_download(ctx: dict) -> dict:
                 "skipped_reason": out.get("skipped_reason") or "",
                 "product_id": pid,
                 "replacement_policy": {"enabled": enabled, "max": max_n,
-                                       "used_before": used, "budget": budget},
+                                       "used_before": used, "budget": budget,
+                                       "used_after": used_after,
+                                       "remaining": max(0, max_n - used_after),
+                                       "selected_product_id": pid,
+                                       "candidates_tried": [t.get("product_id") for t in tried]},
             }
             return res
         rejected[pid] = out.get("error") or "下载失败"
+    # 全部候选失败：同步已消耗的替补次数，避免质检/恢复阶段重复尝试同一候选
+    consumed = len(cands) - 1
+    if consumed > 0:
+        _mark_candidates_consumed(run, ctx, sel, None, consumed)
     # 全部候选失败：按 choose_fallback 给出明确处置（达上限记缺测不造值）
     from .downloader import jobs
     dec = jobs.choose_fallback(cands, rejected)
     if dec.get("action") == "fallback" and dec.get("candidate"):
         # 理论上不会到这里（已在循环内尝试），保留结构一致性
         return {"error": "备选调度异常：候选未执行", "fallback": dec}
+    used_after = used + max(0, consumed)
     return {"error": "全部候选下载失败：" + "；".join(
         f"{k}: {v}" for k, v in list(rejected.items())[:3]),
-        "fallback": dec, "tried": tried}
+        "fallback": dec, "tried": tried,
+        "replacement_policy": {"enabled": enabled, "max": max_n,
+                               "used_before": used, "budget": budget,
+                               "used_after": used_after,
+                               "remaining": max(0, max_n - used_after),
+                               "selected_product_id": None,
+                               "candidates_tried": [t.get("product_id") for t in tried]}}
 
 
 def _adapter_quality(ctx: dict) -> dict:
@@ -1125,16 +1215,41 @@ def _period_end(run: dict) -> str:
 
 
 def _run_approved(run: dict) -> bool:
-    """该运行的报告是否已复核确认（同期多版本以批准版本优先）。"""
-    if run.get("approved"):
-        return True
+    """该运行的报告是否已复核确认（同期多版本以批准版本优先）。
+
+    V01 修复：确认动作更新的是报告版本库（flow_reports），运行快照里的 report
+    步骤输出仍停留在创建草稿时的 draft 状态。这里改为按「报告 ↔ 运行」关联
+    （report_id / created_by_run / payload.run_id）查询实际批准状态；确认新版本后
+    新版本同样为已批准，由调用方按运行序号优先选择，旧报告与下游已选基期保持可追溯。
+    """
+    rid = None
     for st in run.get("steps") or []:
         if st.get("step") != "report":
             continue
         o = st.get("outputs") or {}
-        if isinstance(o, dict) and (o.get("is_confirmed") or
-                                    o.get("status") == "confirmed"):
-            return True
+        if isinstance(o, dict):
+            if o.get("report_id"):
+                rid = o.get("report_id")
+            if o.get("is_confirmed") or o.get("status") == "confirmed":
+                return True
+    if run.get("approved"):
+        return True
+    try:
+        from . import flow_reports as fr
+        if rid:
+            try:
+                if fr.get_report(rid).get("status") == "confirmed":
+                    return True
+            except Exception:
+                pass
+        rows = fr.list_reports(project_id=run.get("project_id"), status="confirmed")
+        for rec in rows:
+            if str(rec.get("created_by_run") or "") == str(run.get("run_id") or ""):
+                return True
+            if str((rec.get("payload") or {}).get("run_id") or "") == str(run.get("run_id") or ""):
+                return True
+    except Exception:
+        pass
     return False
 
 
@@ -1321,6 +1436,8 @@ def _adapter_stats(ctx: dict) -> dict:
                     for z in zones:
                         parcel = {
                             "parcel_id": z.get("zone_id"),
+                            "project": run.get("project_id"),
+                            "zone_id": z.get("zone_id"),
                             "name": z.get("zone_name"),
                             "before": {"date": prev.get("period"),
                                        "arrays": dict(prev_arrs)},
@@ -1333,6 +1450,8 @@ def _adapter_stats(ctx: dict) -> dict:
                             inds = rep.get("indicators") or {}
                             reclam.append({
                                 "parcel_id": z.get("zone_id"),
+                                "project": run.get("project_id"),
+                                "zone_id": z.get("zone_id"),
                                 "name": z.get("zone_name"),
                                 "before_period": prev.get("period"),
                                 "current_period": run.get("period"),
@@ -1502,12 +1621,15 @@ def _adapter_report(ctx: dict) -> dict:
             continue
         idx = r["index"]
         scene = r.get("scene_id")
+        ver_id = r.get("run_id") or run["run_id"]
+        # V04：下载链接绑定本次运行的不可变版本（run_id），重算其他版本后仍取回本版成果
         indices[idx] = {
             "tif": r.get("tif"), "scene_id": scene,
-            "run_id": r.get("run_id"), "version_dir": r.get("version_dir"),
+            "run_id": ver_id, "version_dir": r.get("version_dir"),
             "manifest_digest": r.get("manifest_digest"),
             "stats": r.get("stats"),
-            "download_url": (f"/api/download-result/{scene}/{idx}" if scene else None),
+            "download_url": (f"/api/download-result/{scene}/{idx}?run_id={ver_id}"
+                             if scene else None),
             "status": "failed" if r.get("error") else "success",
         }
     files = {}
@@ -1701,7 +1823,9 @@ def run_flow(run_id: str, adapters: dict | None = None) -> dict:
             st["outputs"] = None
             # 候选替换：下载/质量失败且 policy 允许 -> 换下一候选重试本次步骤
             if name in ("download", "quality") and _try_replace(run, ctx, ad):
-                replaced += 1
+                # V02：以下载/质检阶段已同步的 replace_count 为基数累加，
+                # 避免覆盖下载阶段已消耗的替补次数
+                replaced = int(run.get("replace_count") or 0) + 1
                 st["status"] = "pending"
                 st["note"] = f"候选替换第 {replaced} 次"
                 st["error"] = ""

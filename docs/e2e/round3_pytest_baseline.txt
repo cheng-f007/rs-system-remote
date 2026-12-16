@@ -1,0 +1,76 @@
+FFFFFFF                                                                  [100%]
+================================== FAILURES ===================================
+____________________________ test_v22_approved_run ____________________________
+tests\test_v22_extra.py:31: in test_v22_approved_run
+    assert chosen['run_id']==a['run_id'], (a['run_id'],b['run_id'],chosen['run_id'])
+E   AssertionError: ('run_20261216_112723_46b4', 'run_20261216_112723_abc9', 'run_20261216_112723_abc9')
+E   assert 'run_20261216_112723_abc9' == 'run_20261216_112723_46b4'
+E     
+E     - run_20261216_112723_46b4
+E     ?                     ^^ ^
+E     + run_20261216_112723_abc9
+E     ?                     ^ ^^
+_________________________ test_v22_retry_across_steps _________________________
+tests\test_v22_extra.py:48: in test_v22_retry_across_steps
+    assert seen==['A','B'],seen
+E   AssertionError: ['A', 'B', 'B']
+E   assert ['A', 'B', 'B'] == ['A', 'B']
+E     
+E     Left contains one more item: 'B'
+E     Use -v to get more diff
+____________________ test_v22_missing_band_after_download _____________________
+tests\test_v22_extra.py:61: in test_v22_missing_band_after_download
+    assert not out.get('ok'),out['plan']['need_download']
+E   AssertionError: ['red']
+E   assert not True
+E    +  where True = <built-in method get of dict object at 0x0000027101D34BC0>('ok')
+E    +    where <built-in method get of dict object at 0x0000027101D34BC0> = {'ok': True, 'scene_id': 'S2_P1', 'scene': {'scene_id': 'S2_P1', 'name': 'S2_P1', 'source': 'sentinel', 'date': '2025-01-10', ...}, 'plan': {'product': 'S2_P1', 'source': 'sentinel', 'fmt': 'bands', 'channel': 'CDSE', ...}, ...}.get
+---------------------------- Captured stderr call -----------------------------
+2026-12-16 11:27:24,106 INFO [rs-system.checksum] 下载校验通过：file=blue.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 11:27:24,111 INFO [rs-system.checksum] 下载校验通过：file=green.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 11:27:24,115 INFO [rs-system.checksum] 下载校验通过：file=nir.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 11:27:24,119 INFO [rs-system.checksum] 下载校验通过：file=swir1.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 11:27:24,122 INFO [rs-system.checksum] 下载校验通过：file=swir2.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 11:27:24,126 INFO [rs-system.checksum] 下载校验通过：file=scl.tif size=616 algo=md5 official=1 integrity=raster
+------------------------------ Captured log call ------------------------------
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=blue.tif size=1384 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=green.tif size=1384 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=nir.tif size=1384 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=swir1.tif size=1384 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=swir2.tif size=1384 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=scl.tif size=616 algo=md5 official=1 integrity=raster
+____________________________ test_v22_report_link _____________________________
+tests\test_v22_extra.py:73: in test_v22_report_link
+    assert response.status_code==200 and response.content==expected,(response.status_code,row['download_url'])
+E   AssertionError: (200, '/api/download-result/F07_BEFORE/FVC')
+E   assert (200 == 200 and b'II*\x00\x08...8\xa6\x1e\x01' == b'II*\x00\x08...\xef\xa5 \x01'
+E    +  where 200 = <Response [200 OK]>.status_code
+E     
+E     At index 18 diff: b'\n' != b'\x10'
+E     Use -v to get more diff)
+__________________________ test_v22_missing_version ___________________________
+tests\test_v22_extra.py:80: in test_v22_missing_version
+    assert response.status_code in (404,410),response.status_code
+E   AssertionError: 200
+E   assert 200 in (404, 410)
+E    +  where 200 = <Response [200 OK]>.status_code
+_____________________________ test_v22_project_id _____________________________
+tests\test_v22_extra.py:95: in test_v22_project_id
+    assert rec.get('project')==m['project']['project_id'] and rec['parcel_id']
+E   AssertionError: assert ('' == 'Pda028977e3'
+E     
+E     - Pda028977e3)
+____________________________ test_v22_pdf_in_batch ____________________________
+tests\test_v22_extra.py:102: in test_v22_pdf_in_batch
+    assert any(z.read(n)==pdf for n in z.namelist() if n.lower().endswith('.pdf'))
+E   assert False
+E    +  where False = any(<generator object test_v22_pdf_in_batch.<locals>.<genexpr> at 0x0000027104325990>)
+=========================== short test summary info ===========================
+FAILED tests/test_v22_extra.py::test_v22_approved_run - AssertionError: ('run...
+FAILED tests/test_v22_extra.py::test_v22_retry_across_steps - AssertionError:...
+FAILED tests/test_v22_extra.py::test_v22_missing_band_after_download - Assert...
+FAILED tests/test_v22_extra.py::test_v22_report_link - AssertionError: (200, ...
+FAILED tests/test_v22_extra.py::test_v22_missing_version - AssertionError: 200
+FAILED tests/test_v22_extra.py::test_v22_project_id - AssertionError: assert ...
+FAILED tests/test_v22_extra.py::test_v22_pdf_in_batch - assert False
+7 failed in 6.88s

@@ -1402,36 +1402,46 @@ def _clip_for_history(clip_ctx: dict | None, raw: dict | None) -> dict | None:
 
 
 def _result_key_dir(scene_id: str, index_name: str, run_id: str | None = None) -> str:
-    """定位指数结果目录：支持默认入口名、参数隔离目录（@hash）与不可变运行目录。"""
+    """定位指数结果目录：支持默认入口名、参数隔离目录（@hash）与不可变运行目录。
+
+    V05：指定 run_id 时严格按不可变运行目录查找（__runs__/<项目>/<运行>/<场景>/<指数>），
+    找不到即 404（已归档/被替换也不回退到当前视图或最新版本，避免下载到其他批次成果）。
+    未指定 run_id 时保持旧语义：当前视图目录优先，否则取最新修改的匹配目录。
+    """
     _safe_comp(scene_id, "场景标识")
     _safe_comp(index_name, "指数名")
     base = results_dir(scene_id)
     direct = os.path.join(base, index_name)
-    if os.path.isdir(direct) and not run_id:
-        return direct
-    candidates = []
-    if os.path.isdir(base):
-        for nm in os.listdir(base):
-            if nm == index_name or nm.split("@")[0] == index_name:
-                if run_id and run_id not in nm:
-                    pass
-                candidates.append(os.path.join(base, nm))
     if run_id:
         _safe_comp(run_id, "运行编号")
         root = get_results_root()
         runs_root = os.path.join(root, "__runs__")
         found = []
         if os.path.isdir(runs_root):
-            for proj in os.listdir(runs_root):
+            for proj in sorted(os.listdir(runs_root)):
                 rd = os.path.join(runs_root, proj, run_id, os.path.basename(base))
                 if not os.path.isdir(rd):
                     rd = os.path.join(runs_root, proj, run_id, scene_id)
                 if os.path.isdir(rd):
-                    for nm in os.listdir(rd):
-                        if nm == index_name or nm.split("@")[0] == index_name:
-                            found.append(os.path.join(rd, nm))
+                    names = sorted(os.listdir(rd))
+                    exact = [nm for nm in names if nm == index_name]
+                    variant = [nm for nm in names
+                               if nm != index_name and nm.split("@")[0] == index_name]
+                    for nm in (exact + variant):
+                        p = os.path.join(rd, nm)
+                        if os.path.isdir(p):
+                            found.append(p)
         if found:
             return found[0]
+        raise HTTPException(404, f"指定运行版本不存在或已归档：run_id={run_id}，"
+                                 f"场景 {scene_id}，指数 {index_name}")
+    if os.path.isdir(direct):
+        return direct
+    candidates = []
+    if os.path.isdir(base):
+        for nm in os.listdir(base):
+            if nm == index_name or nm.split("@")[0] == index_name:
+                candidates.append(os.path.join(base, nm))
     if candidates:
         candidates.sort(key=lambda p: os.path.getmtime(p), reverse=True)
         return candidates[0]
@@ -4116,7 +4126,35 @@ def api_v15_reclamation(body: dict):
         return {"date": spec.get("date"), "arrays": {
             k.upper(): arrays[(label, k.upper())] for k in need}}
 
-    parcel = {"parcel_id": body.get("parcel_id"), "name": body.get("name"),
+    # V06：复垦成果必须带项目号，并记录地块与项目分区的映射（显式 zone_id 或
+    # parcel_id 命中分区时自动关联分区几何/名称，便于归档 JSON 直接核对归属）
+    project_id = str(body.get("project_id") or body.get("project") or "").strip()
+    zone_req = str(body.get("zone_id") or "").strip()
+    zone_meta = None
+    zones_map = []
+    if project_id:
+        try:
+            all_zones = projects_mod.list_zones(project_id, active_only=True)
+            for z in all_zones:
+                zones_map.append({"zone_id": z.get("zone_id"), "zone_name": z.get("name"),
+                                  "type": z.get("type"), "version": z.get("version")})
+            if zone_req:
+                zone_meta = next((z for z in all_zones
+                                  if str(z.get("zone_id")) == zone_req), None)
+                if zone_meta is None:
+                    zone_meta = next((z for z in projects_mod.list_zones(
+                        project_id, active_only=False)
+                        if str(z.get("zone_id")) == zone_req), None)
+            elif body.get("parcel_id"):
+                zone_meta = next((z for z in all_zones
+                                  if str(z.get("zone_id")) == str(body.get("parcel_id"))), None)
+        except Exception:
+            zone_meta = None
+
+    parcel = {"parcel_id": body.get("parcel_id"),
+              "project": project_id, "project_id": project_id,
+              "zone_id": (zone_meta.get("zone_id") if zone_meta else (zone_req or None)),
+              "name": body.get("name") or (zone_meta.get("name") if zone_meta else None),
               "implementation_date": body.get("implementation_date")}
     series = []
     for key, label, spec in jobs:
@@ -4167,10 +4205,24 @@ def api_v15_reclamation(body: dict):
     if body.get("geometry"):
         from shapely.geometry import shape as _shp_shape
         parcel["geometry"] = _shp_shape(body["geometry"])
+    elif zone_meta and zone_meta.get("geojson"):
+        from shapely.geometry import shape as _shp_shape
+        parcel["geometry"] = _shp_shape(zone_meta["geojson"])
     try:
         rep = mining.v15_reclamation(parcel, prof0, body.get("config"))
     except Exception as e:
         raise HTTPException(400, f"复垦评价失败：{e}")
+    # V06：显式回填项目/地块/分区映射（不把请求项目号当作输出值，输出取实际 parcel）
+    rep["project"] = str(rep.get("project") or parcel.get("project") or "")
+    rep["parcel_id"] = str(rep.get("parcel_id") or parcel.get("parcel_id") or "")
+    rep["parcel"] = {"parcel_id": rep["parcel_id"], "name": parcel.get("name") or "",
+                     "project": rep["project"], "zone_id": parcel.get("zone_id") or ""}
+    rep["zone_mapping"] = {
+        "project": rep["project"], "parcel_id": rep["parcel_id"],
+        "zone_id": (zone_meta.get("zone_id") if zone_meta else (zone_req or None)),
+        "zone_name": (zone_meta.get("name") if zone_meta else None),
+        "mapped": bool(zone_meta), "zones": zones_map,
+    }
     # 趋势数据（有年度序列时随评价一并返回，前端直接绘图）
     try:
         trend = mining.v15_trend_data(rep, parcel)
@@ -4767,12 +4819,52 @@ def api_reporting_gis_bundle(body: dict):
     return out
 
 
+def _augment_confirmed_report_items(items: list, meta: dict) -> list:
+    """V07：整批归档时把确认版报告的实际导出件（Word/PDF）并入归档清单。
+
+    优先按 meta.report_id 精确定位；否则取 meta.project + meta.period 的最新确认版。
+    已按相同路径存在的条目不重复加入；只补真实存在且登记为报告附件的文件。
+    """
+    rec = None
+    try:
+        rid = meta.get("report_id")
+        if rid:
+            rec = flow_reports_mod.get_report(str(rid))
+        elif meta.get("project") and meta.get("period"):
+            rows = flow_reports_mod.list_reports(project_id=str(meta.get("project")),
+                                                 period=str(meta.get("period")),
+                                                 status="confirmed")
+            if rows:
+                rows.sort(key=lambda r: int(r.get("version") or 0))
+                rec = rows[-1]
+    except Exception:
+        rec = None
+    if not rec:
+        return items
+    have = {os.path.abspath(str(it.get("src"))) for it in items
+            if isinstance(it, dict) and it.get("src")}
+    arts = rec.get("artifacts") or {}
+    for k in ("docx", "pdf"):
+        p = arts.get(k)
+        if not p or not os.path.isfile(p):
+            continue
+        ap = os.path.abspath(p)
+        if ap in have:
+            continue
+        items.append({"id": f"report_{k}", "category": "10监测报告", "src": p,
+                      "version": f"v{rec.get('version')}",
+                      "report_id": rec.get("report_id")})
+        have.add(ap)
+    return items
+
+
 @app.post("/api/reporting/archive")
 def api_reporting_archive(body: dict):
     """M10-05：11 类目录归档、整批或选择性导出，文件名规范防覆盖。
 
     未显式给 items 时按项目+期次（或 run_id）自动汇总该次运行的真实成果；
     无成果可归档或指定成果均不存在时返回 400，不得以空清单报成功。
+    整批归档（未给 selective_ids）自动并入该期最新确认版报告的 Word 与 PDF。
     """
     out_dir = os.path.join(get_results_root(), "archives")
     os.makedirs(out_dir, exist_ok=True)
@@ -4786,6 +4878,10 @@ def api_reporting_archive(body: dict):
             meta.setdefault("project", run.get("project_id"))
             meta.setdefault("period", run.get("period"))
             meta.setdefault("run_id", run.get("run_id"))
+    selective = bool(body.get("selective_ids"))
+    meta.setdefault("archive_mode", "selective" if selective else "full_batch")
+    if not selective:
+        items = _augment_confirmed_report_items(items, meta)
     if not items:
         raise HTTPException(400, "归档失败：没有可归档的成果（请先完成项目期次运行，或指定要归档的成果）")
     name = reporting_mod.build_archive_name(meta)
@@ -4808,6 +4904,7 @@ def api_reporting_archive(body: dict):
         raise HTTPException(400, "归档失败：指定的成果文件均不存在，未生成归档包")
     if isinstance(out, dict):
         out["zip"] = zp
+        out["archive_mode"] = meta.get("archive_mode")
         out["download_url"] = _reporting_url(zp)
     return out
 
