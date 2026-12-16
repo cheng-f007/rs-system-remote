@@ -260,3 +260,22 @@
 | 台账回填 | `tools/backfill_round4_ledger.py` → `docs/RS-System-V2.2独立复验台账-已回填-20261216-四轮R3.xlsx`：既有单元格 0 改动；sheet1 追加 M~P（7 行）、sheet2 追加 N~Q 与第 16~23 行（8 行记录）、sheet3 追加第 10 行、sheet4~9 追加 2 列（命中 13 行：开发任务 7/整改复验 2/综合验收 4）；底稿备份 `_review_work/round4/backup/` |
 | 未实测/受阻（不标通过） | 两源真实在线下载闭环（仅元数据检索）、真实 `data/` 迁移回退、桌面 Office/GIS 人工打开、实机调度唤醒与 E2E-13 性能签认、目标机 SAM 依赖自检、管理/制度签认、旧样包 2 个缺日期图斑人工核对、生产数据无历史运行/报告/归档样本可核、未逐项人工签认 |
 | 下一项编号 | **R4-01 独立复验确认**（R3-01~R3-04 及本轮回归/样包/页面证据）；随后外部环境外验补做 |
+
+## 五轮 R4-02 整改批次（2026-12-16，V2.2 四轮核验后整改，代码提交 ad213fb）
+
+| 项 | 内容 |
+|---|---|
+| 依据与范围 | 交接包《RS-System-四轮独立核验与下一步计划》《WorkBuddy-R4-02复垦范围整改指令》《新增三例实测日志》《项目回归分组记录》《四期复算-期间-指标-栅格均值-分区表均值》；附件 `tests/test_r4_scope.py` 原样纳入（SHA-256 `24331186…e29b`，未改断言）；完整报告 `docs/复验整改与复测报告-20261216-五轮R4-02范围坐标系.md`、变更 `docs/变更清单-20261216-五轮R4-02范围坐标系.md` |
+| 基线复现 | 交接包原始 3 failed in 1.17s；隔离副本（`3886d04` 归档 + 原样测试）**3 failed in 2.01s**；`docs/e2e/round5_pytest_handoff_3failed.txt`、`round5_pytest_baseline.txt` |
+| R4-02-A 复垦评价坐标系统一 | `backend/app.py::_project_geom_to_grid/_crs_text/_same_crs/_geom_declared_crs/api_v15_reclamation`：分区几何（WGS84）/显式 GeoJSON（`geometry_crs` 优先，默认 WGS84）/对照区几何统一 `pyproj` 投影到主影像 `prof0` CRS；同口径完成原始校验→投影→一致性比较→栅格化预检→指标掩膜→对照区掩膜→导出/头/日志；对照区影像跨 CRS `rasterio.warp.reproject`；缺 CRS/无法识别/地理坐标越界/对照区空区 400 带提示；`flow._adapter_stats` 复垦分区同步投影并写 `scope`；页面增 `#v2-mr-geo-crs`、`#v2-mr-control-crs`；测试 EPSG:32650 左半 128 像元、增量 0，带孔 124，对照区相对恢复≈0 |
+| R4-02-B 分区缺参阻断与旧版可追踪 | `api_v15_reclamation`：`scope=zone` 强制 `project_id`+`zone_id`（缺则 400 不输出指标）；无效分区 404、跨项目 409；`scope=geometry` 无几何 400；非法 scope 400；显式 `scope=full` 才全图；旧版无 scope 请求按结果标 `legacy_unscoped`/`legacy_inferred`，`scope.compat_source/legacy_inferred/requested_scope`、响应头 `X-RS-Scope-Source`、日志 `reclamation scope:` 可区分；`frontend/v2.js::reclamationBody` 分区模式缺参直接抛错不发请求并始终显式提交 scope/project_id/zone_id |
+| 新增三例与补测 | 新增三例 **3 passed in 1.92s**；补测 `tests/test_round5_extra.py` 4 函数 + 新增三例 **7 passed in 4.28s**；`docs/e2e/round5_pytest_fixed.txt`、`round5_pytest_extra.txt` |
+| 选定回归 | V01~V07+原五例+正向+样包+相关 14 文件 **95 passed, 2 warnings in 32.21s**；`docs/e2e/round5_pytest_selected.txt` |
+| 完整回归 | **926 passed / 6 skipped / 0 failed（187.55s）**；6 skipped=GF 合成夹具 3+副本无 SAM 权重 2+WorldCover 无端到端 TIF 1；`docs/e2e/round5_pytest_full.txt`、`round5_pytest_batches.json`；交接包独立核验环境 1 failed/837 passed/1 skipped（SAM 动态库加载失败、WorldCover 无 TIF）单列不替代 |
+| 独立复算与掩膜图 | `tools/verify_round5_scope.py` → `docs/e2e/round5_scope_check.json`（all_ok=true）：EPSG:32650（`from_origin(500000,4420000,10,10)`）左半分区/显式几何=128 像元（面积 12800m²=交集、128px）、FVC 0→0 增量 0；带孔 124 像元/12400m²；对照区 128 像元相对恢复 0；空区 400、缺参 400、显式全区 200/−14.0625；掩膜图 `round5_scope_mask_{geometry,zone,hole}.png`（浅绿范围/深灰区外） |
+| 真实页面操作 | `tools/verify_round5_ui.py`（Edge headless，8902，隔离状态 `uishow_r5`）→ `docs/e2e/ui_real_page_round5_20261216.json`（ok=True steps=6 fail=0）：缺项目/缺分区页面阻断 0 请求；正常分区（`Zb3e58e0d90`）请求体显式 `scope=zone`、`mask_pixels=256`、增量 68.75；明确全区请求体仅 `scope=full`、`full_extent/explicit`；截图 `docs/e2e/round5_ui_evidence/01~04*.png` |
+| 四期样包重建与独立复算 | `docs/e2e/sample_pack_round5_20261216/`：306 文件、0 失配、18 项断言全过（历史样包未覆盖）；`tools/verify_round5_sample_pack.py` → `docs/e2e/round5_sample_pack_check.json`（ok=true）：四期 NDVI/FVC/BSI 均值一致（FVC 0.244792/0.489583/0.734375/0.917969）；复垦导出 `scope/zone_mapping/control_scope` 全字段，独立复算 mask 256=256、mask_area_m2=97176.4141、FVC 增量 67.3177、`compat_source=legacy_inferred` |
+| 历史只读筛查 | `tools/audit_round5_scope_history.py` → `docs/e2e/round5_scope_audit.json`：生产 `data/`（projects 1、zones 0、scenes 8、history 18 无复垦、tasks 32 无复垦、无 flow_runs/reports）无历史复垦批次；4 个历史样包只读列出（无重算；均 EPSG:4326、独立栅格化 256=分母 256；导出 JSON SHA-256 前后一致） |
+| 台账回填 | `tools/backfill_round5_ledger.py` → `docs/RS-System-V2.2独立复验台账-已回填-20261216-五轮R4-02.xlsx`：既有单元格 0 改动；sheet1 追加 Q~T（7 行）、sheet2 追加 R~U 与第 24~29 行（6 行记录）、sheet3 第 11 行、sheet4~9 追加 2 列（命中 4 行：开发任务 2/综合验收 2）；底稿备份 `_review_work/round5/backup/` |
+| 未实测/受阻（不标通过） | R4-03 两源授权下载与端到端（需有效 CDSE/Landsat 凭据+外网+可移交矿区与多期数据）；R4-04 目标机 SAM 动态库排查（VC++ 2015-2022/torch-CUDA/PATH/权重）、WorldCover 结果 TIF、脱敏旧数据迁移回退、调度唤醒/长稳/性能签认；R4-05 桌面 Office/GIS 人工打开、旧样包 2 个缺日期图斑、制度/留存/许可签认、生产首次运行核对、220 行逐项签认、授权环境版本同步 |
+| 下一项编号 | **R5-01 独立复验确认（R4-02）**；随后 R4-03 / R4-04 / R4-05 外验 |
