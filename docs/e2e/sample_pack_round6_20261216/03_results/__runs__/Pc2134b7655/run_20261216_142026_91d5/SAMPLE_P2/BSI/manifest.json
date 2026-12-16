@@ -1,0 +1,69 @@
+{
+  "run_id": "run_20261216_142026_91d5",
+  "project_id": "Pc2134b7655",
+  "scene_id": "SAMPLE_P2",
+  "index": "BSI",
+  "isolation_key": "BSI",
+  "manifest": {
+    "files": [
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216\\03_results\\__runs__\\Pc2134b7655\\run_20261216_142026_91d5\\SAMPLE_P2\\BSI\\BSI.clr",
+        "rel": "BSI.clr",
+        "size": 257,
+        "sha256": "fcb7cdb2f66ff0ea6072d7591c1633ea9b47aac8712813d0b70d740e4371703c"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216\\03_results\\__runs__\\Pc2134b7655\\run_20261216_142026_91d5\\SAMPLE_P2\\BSI\\BSI.tif",
+        "rel": "BSI.tif",
+        "size": 1615,
+        "sha256": "e7b0f5ca84349a6398a1d7bf2f01e59a30c30f7fee35a494e636e60c3489ab17"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216\\03_results\\__runs__\\Pc2134b7655\\run_20261216_142026_91d5\\SAMPLE_P2\\BSI\\BSI_class.lyrx",
+        "rel": "BSI_class.lyrx",
+        "size": 8162,
+        "sha256": "eb171dfec2082340a7db39e735dcecdfa170fd12376ee54f4d6f16abd12a3306"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216\\03_results\\__runs__\\Pc2134b7655\\run_20261216_142026_91d5\\SAMPLE_P2\\BSI\\BSI_class.png",
+        "rel": "BSI_class.png",
+        "size": 89,
+        "sha256": "571238699a8687a91058956f2df5543782f056ee0981b45bb9302640db1b3fe9"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216\\03_results\\__runs__\\Pc2134b7655\\run_20261216_142026_91d5\\SAMPLE_P2\\BSI\\BSI_class.qml",
+        "rel": "BSI_class.qml",
+        "size": 1130,
+        "sha256": "f958e3e5885f77dd06ee85bc47c9c4d3d4614e986014034ddb29aff008158e0c"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216\\03_results\\__runs__\\Pc2134b7655\\run_20261216_142026_91d5\\SAMPLE_P2\\BSI\\BSI_class.tif",
+        "rel": "BSI_class.tif",
+        "size": 2454,
+        "sha256": "14b099c5cdf342c5f721c06e86e6d9d8ad30265dba248dbae496df71cf0944e6"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216\\03_results\\__runs__\\Pc2134b7655\\run_20261216_142026_91d5\\SAMPLE_P2\\BSI\\BSI_preview.png",
+        "rel": "BSI_preview.png",
+        "size": 89,
+        "sha256": "e80c793e261fbf8cc53aa3b708bd9765f7b5d6e808ff6946af4aba1d03e9bb6c"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216\\03_results\\__runs__\\Pc2134b7655\\run_20261216_142026_91d5\\SAMPLE_P2\\BSI\\BSI_symbology.json",
+        "rel": "BSI_symbology.json",
+        "size": 1314,
+        "sha256": "f1ff99c818635e8a33cb04d5839e1f8932b31a842fdcabb4eaeacfe79393fecb"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216\\03_results\\__runs__\\Pc2134b7655\\run_20261216_142026_91d5\\SAMPLE_P2\\BSI\\stats.json",
+        "rel": "stats.json",
+        "size": 6185,
+        "sha256": "52b09d58221616e67a8d29c83f9bebacdd86ac9e1e2b540dd19bcbf5356434fa"
+      }
+    ],
+    "count": 9,
+    "total_bytes": 21295,
+    "archive_hint": null
+  },
+  "digest": "bb367f9c3665bd008390979880aebc3f9452cc3cefb646eac948df4d588beb37"
+}

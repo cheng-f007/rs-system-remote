@@ -82,7 +82,8 @@ def build(out_dir, clean=False):
         proj = projects_mod.create_project({
             "name": "二轮四期样包矿", "number": "SAMPLE-ROUND2-2026",
             "mineral": "煤", "mining_method": "露天", "timezone": "Asia/Shanghai",
-            "default_source": "sentinel", "template": "veg_restoration"})
+            "default_source": "sentinel", "template": "veg_restoration",
+            "params": {"FVC": {"endmember": "fixed", "soil": 0.05, "veg": 0.85}}})
         pid = proj["project_id"]
         boundary = projects_mod.add_boundary(
             pid, "monitoring", _poly(), name="矿区监测范围", effective_date="2025-01-01")
@@ -191,11 +192,10 @@ def build(out_dir, clean=False):
         map1_d, map2_d = map1.json(), map2.json()
 
         rec_body = {
-            "parcel_id": "R-ROUND2-01", "project_id": pid, "zone_id": zid,
+            "scope": "zone", "parcel_id": "R-ROUND2-01", "project_id": pid, "zone_id": zid,
             "name": "一号采坑东帮复垦区", "implementation_date": "2025-01-15",
             "indices": ["FVC", "BSI"],
-            "options": {"mask": "none", "params": {
-                "FVC": {"endmember": "fixed", "soil": 0.05, "veg": 0.85}}},
+            "options": {"mask": "none"},
             "before": {"scene_id": "SAMPLE_P1", "date": "2025-01-10"},
             "after": {"scene_id": "SAMPLE_P2", "date": "2025-02-10"},
             "current": {"scene_id": "SAMPLE_P4", "date": "2025-04-10"},
@@ -251,6 +251,31 @@ def build(out_dir, clean=False):
         with open(rec_json, "w", encoding="utf-8") as f:
             json.dump(rec_d, f, ensure_ascii=False, indent=2)
         exp["reclamation_json"] = rec_json
+        ps_obj = rec_d.get("params_snapshot") or {}
+        ps_ver = ps_obj.get("version") or "noversion"
+        snap_json = os.path.join(exports, f"参数快照_{ps_ver}.json")
+        with open(snap_json, "w", encoding="utf-8") as f:
+            json.dump(ps_obj, f, ensure_ascii=False, indent=2)
+        exp["params_snapshot_json"] = snap_json
+        # 复垦评价报告（同一参数快照版本、同一 FVC 数值进入 Word/PDF）
+        rec_rep = c.post("/api/reporting/report", json={
+            "project_id": pid, "params_snapshot": ps_obj,
+            "report": {
+                "title": "复垦评价报告_2025-04",
+                "project": {"name": proj.get("name"), "period": "2025-01→2025-04",
+                            "batch_id": ps_ver},
+                "overview": f"复垦评价（参数快照版本 {ps_ver}，端元方法 {ps_obj.get('method_label') or '-'}）",
+                "data_inventory": [], "methods": [], "quality": {},
+                "thematic_results": [], "zoning_stats": [], "cross_period_stats": [],
+                "reclamation": rec_d, "params_snapshot": ps_obj, "patches": [],
+                "limitations": ["遥感结果仅作线索，未经现场核查不得宣称成因或治理验收"],
+                "review_opinion": "", "attachment_index": [],
+            }})
+        if rec_rep.status_code != 200:
+            raise RuntimeError(f"复垦评价报告导出失败：{rec_rep.text}")
+        rec_rep_d = rec_rep.json()
+        exp["reclamation_report_docx"] = ec(rec_rep_d["docx"], "复垦评价报告_2025-04.docx")
+        exp["reclamation_report_pdf"] = ec(rec_rep_d["pdf"], "复垦评价报告_2025-04.pdf")
         # 统计 Excel（报告第 3 节：整批归档补 Excel；用 reporting.export_table 真实生成 xlsx）
         with open(stats_out["files"]["csv"], encoding="utf-8-sig") as f:
             zrows = list(csv.DictReader(f))
@@ -270,6 +295,11 @@ def build(out_dir, clean=False):
             {"id": "patches_csv", "category": "07变化图斑", "src": pat_out["files"]["csv"]},
             {"id": "patches_json", "category": "07变化图斑", "src": pat_out["files"]["json"]},
             {"id": "reclamation_json", "category": "06多期变化分析", "src": rec_json},
+            {"id": "params_snapshot", "category": "11数据质量及处理记录", "src": snap_json},
+            {"id": "reclamation_report_docx", "category": "10监测报告",
+             "src": exp["reclamation_report_docx"]},
+            {"id": "reclamation_report_pdf", "category": "10监测报告",
+             "src": exp["reclamation_report_pdf"]},
             {"id": "gis_bundle", "category": "11数据质量及处理记录", "src": gb_d["zip"]},
         ]
         if pat_out["files"].get("gpkg") and os.path.isfile(pat_out["files"]["gpkg"]):
@@ -280,7 +310,9 @@ def build(out_dir, clean=False):
                                "category": "03遥感指数成果", "src": res_row["tif"]})
         arc = c.post("/api/reporting/archive", json={
             "meta": {"project": pid, "period": "2025-04", "scene": "SAMPLE_P4",
-                     "note": "二轮四期整批归档（含报告/地图/统计/图斑/复垦/指数TIF/Excel/GIS包）"},
+                     "params_version": ps_ver,
+                     "params_snapshot": ps_obj,
+                     "note": "二轮四期整批归档（含报告/地图/统计/图斑/复垦/参数快照/指数TIF/Excel/GIS包）"},
             "items": arch_items})
         if arc.status_code != 200:
             raise RuntimeError(f"整批归档失败：{arc.text}")
@@ -439,6 +471,52 @@ def build(out_dir, clean=False):
             {"project": pid, "zone_id": zid},
             {"project": arc_rec.get("project"),
              "zone_id": (arc_rec.get("zone_mapping") or {}).get("zone_id")})
+        # R4-02 收尾：参数快照贯通复垦 JSON / 报告 / 归档
+        _ps = rec_file.get("params_snapshot") or {}
+        _ps_ver = _ps.get("version")
+        _rec_scope = rec_file.get("scope") or {}
+        chk("reclamation_explicit_scope",
+            _rec_scope.get("mode") == "zone" and _rec_scope.get("compat_source") == "explicit"
+            and _rec_scope.get("requested_scope") == "zone" and _rec_scope.get("zone_id") == zid,
+            {"mode": "zone", "compat_source": "explicit", "zone_id": zid},
+            {k: _rec_scope.get(k) for k in ("mode", "compat_source", "requested_scope", "zone_id")})
+        _fvc_cfg = ((_ps.get("indices") or {}).get("FVC") or {})
+        _resolved = _ps.get("resolved_endmembers") or {}
+        chk("reclamation_params_snapshot",
+            bool(_ps_ver) and _ps.get("method") == "fixed"
+            and _fvc_cfg.get("soil") == 0.05 and _fvc_cfg.get("veg") == 0.85
+            and all(abs(float((_resolved.get(k) or {}).get("soil") or -1) - 0.05) < 1e-6
+                    and abs(float((_resolved.get(k) or {}).get("veg") or -1) - 0.85) < 1e-6
+                    for k in ("before", "current")),
+            {"version": _ps_ver, "method": "fixed", "soil": 0.05, "veg": 0.85},
+            {"version": _ps_ver, "method": _ps.get("method"),
+             "indices_FVC": _fvc_cfg,
+             "resolved": {k: _resolved.get(k) for k in ("before", "current")}})
+        _fvc_val = rec_file.get("indicators", {}).get("fvc_increment", {}).get("value")
+        rec_rep_text, _, _ = _docx_text(exp["reclamation_report_docx"])
+        chk("report_contains_params_snapshot_and_fvc_value",
+            bool(_ps_ver) and _ps_ver in rec_rep_text
+            and (_ps.get("method_label") or "固定端元") in rec_rep_text
+            and str(_fvc_val) in rec_rep_text
+            and _ps_ver in full_text,
+            {"version": _ps_ver, "value": _fvc_val},
+            {"version_in_report": bool(_ps_ver and _ps_ver in rec_rep_text),
+             "method_in_report": bool((_ps.get("method_label") or "x") in rec_rep_text),
+             "value_in_report": bool(str(_fvc_val) in rec_rep_text),
+             "version_in_main_report": bool(_ps_ver in full_text)})
+        with zipfile.ZipFile(exp["archive"]) as _z2:
+            _snap_names = [n for n in _z2.namelist() if "参数快照_" + str(_ps_ver) + ".json" in n]
+            _arc_snap = json.loads(_z2.read(_snap_names[0]).decode("utf-8")) if _snap_names else {}
+        chk("archive_params_snapshot_matches_reclamation",
+            bool(_snap_names) and _arc_snap.get("version") == _ps_ver
+            and arc_rec.get("params_snapshot", {}).get("version") == _ps_ver
+            and arc_rec.get("indicators", {}).get("fvc_increment", {}).get("value") == _fvc_val
+            and aman.get("meta", {}).get("params_version") == _ps_ver,
+            {"version": _ps_ver, "fvc_increment": _fvc_val},
+            {"snapshot_version": _arc_snap.get("version"),
+             "archive_rec_version": arc_rec.get("params_snapshot", {}).get("version"),
+             "manifest_params_version": aman.get("meta", {}).get("params_version"),
+             "fvc_increment": arc_rec.get("indicators", {}).get("fvc_increment", {}).get("value")})
         aman_meta = aman.get("meta") if isinstance(aman.get("meta"), dict) else aman
         chk("archive_manifest_matches_project_period",
             str(aman_meta.get("project")) == pid and str(aman_meta.get("period")) == "2025-04"

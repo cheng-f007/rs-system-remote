@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "active_project_id": "Pc2134b7655",
+  "projects": [
+    {
+      "name": "二轮四期样包矿",
+      "number": "SAMPLE-ROUND2-2026",
+      "mineral": "煤",
+      "mining_method": "露天",
+      "crs": null,
+      "timezone": "Asia/Shanghai",
+      "cycle": null,
+      "default_source": "sentinel",
+      "template": "veg_restoration",
+      "params": {
+        "FVC": {
+          "endmember": "fixed",
+          "soil": 0.05,
+          "veg": 0.85
+        }
+      },
+      "output_dir": null,
+      "project_id": "Pc2134b7655",
+      "archived": false,
+      "created": "2026-12-16T14:20:23",
+      "updated": "2026-12-16T14:20:23"
+    }
+  ],
+  "archived": [],
+  "deleted": [],
+  "boundaries": [
+    {
+      "boundary_id": "B31a3a334a3",
+      "project_id": "Pc2134b7655",
+      "kind": "monitoring",
+      "name": "矿区监测范围",
+      "version": 1,
+      "effective_date": "2025-01-01",
+      "approximate": false,
+      "buffer_m": null,
+      "crs": "EPSG:4326",
+      "created": "2026-12-16T14:20:23",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              116.3,
+              39.9368
+            ],
+            [
+              116.3032,
+              39.9368
+            ],
+            [
+              116.3032,
+              39.94
+            ],
+            [
+              116.3,
+              39.94
+            ],
+            [
+              116.3,
+              39.9368
+            ]
+          ]
+        ]
+      },
+      "bbox": [
+        116.3,
+        39.9368,
+        116.3032,
+        39.94
+      ],
+      "area_km2": 0.0972
+    }
+  ],
+  "zones": [
+    {
+      "zone_id": "Z010c62cda7",
+      "project_id": "Pc2134b7655",
+      "type": "pit",
+      "name": "一号采坑",
+      "version": 1,
+      "effective_date": "2026-12-16",
+      "approximate": false,
+      "active": true,
+      "created": "2026-12-16T14:20:23",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              116.3,
+              39.9368
+            ],
+            [
+              116.3032,
+              39.9368
+            ],
+            [
+              116.3032,
+              39.94
+            ],
+            [
+              116.3,
+              39.94
+            ],
+            [
+              116.3,
+              39.9368
+            ]
+          ]
+        ]
+      },
+      "bbox": [
+        116.3,
+        39.9368,
+        116.3032,
+        39.94
+      ],
+      "area_km2": 0.0972
+    }
+  ]
+}

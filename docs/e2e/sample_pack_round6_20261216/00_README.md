@@ -1,0 +1,35 @@
+# 二轮四期乱序样包（N01~N05 整改证据）
+
+- 生成时间：2026-12-16 14:20:31
+- 项目：二轮四期样包矿（Pc2134b7655）
+- 创建顺序：2025-01 → 2025-03 → 2025-04 → 2025-02（02 为补跑）
+- 各期运行与基准：
+  - 2025-01：run_20261216_142023_2d02，基准=None（None），partial
+  - 2025-03：run_20261216_142024_69a1，基准=2025-01（run_20261216_142023_2d02），success
+  - 2025-04：run_20261216_142025_df82，基准=2025-03（run_20261216_142024_69a1），success
+  - 2025-02：run_20261216_142026_91d5，基准=2025-01（run_20261216_142023_2d02），success
+
+- 文件 313，可打开 313，失败 0
+- 一致性断言：
+  - [通过] n01_backfill_baseline_is_january
+  - [通过] n01_all_baselines_strictly_earlier
+  - [通过] n02_boundary_effective_all_periods
+  - [通过] n02_imaging_dates_recorded
+  - [通过] n03_all_results_have_manifest
+  - [通过] fvc_mean_monotonic_across_four_periods
+  - [通过] n05_feb_reviewed
+  - [通过] n05_april_patches_independent_pending
+  - [通过] report_confirmed_status
+  - [通过] report_no_pending_in_confirmed_text
+  - [通过] report_contains_batch_id
+  - [通过] reclamation_has_project_and_parcel
+  - [通过] archive_full_delivery_categories
+  - [通过] archive_delivery_file_types
+  - [通过] archive_confirmed_pdf_matches_export
+  - [通过] archive_confirmed_docx_matches_export
+  - [通过] archive_reclamation_json_matches_export
+  - [通过] reclamation_explicit_scope
+  - [通过] reclamation_params_snapshot
+  - [通过] report_contains_params_snapshot_and_fvc_value
+  - [通过] archive_params_snapshot_matches_reclamation
+  - [通过] archive_manifest_matches_project_period

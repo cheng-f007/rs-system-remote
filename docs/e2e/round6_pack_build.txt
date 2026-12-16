@@ -1,0 +1,3 @@
+2026-12-16 14:20:30,937 INFO [rs-system] reclamation scope: mode=zone source=explicit requested=zone project=Pc2134b7655 zone=Z010c62cda7 geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+2026-12-16 14:20:30,938 INFO [rs-system] reclamation params: version=ps-47ecf9439e58 method=fixed source=project project=Pc2134b7655 zone=Z010c62cda7
+{"ok": true, "out": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round6_20261216", "files": 313, "open_failed": 0, "checks_failed": [], "seconds": 9.37}

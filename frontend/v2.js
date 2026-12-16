@@ -1296,14 +1296,29 @@
       const geoCrs = ((q("#v2-mr-geo-crs") || {}).value || "").trim();
       if (geoCrs) body.geometry_crs = geoCrs;
     } else {
-      // R4-02：新页面分区模式始终显式传 scope/project_id/zone_id，缺参前端即提示，不省略范围参数
+      // R4-02 收尾：显式分区模式前后端独立校验 project_id 与 zone_id，parcel_id 不得静默代填
       if (!projId) throw new Error("按项目分区评价时须填写项目编号");
-      const zid = zoneId || parcelId;
-      if (!zid) throw new Error("按项目分区评价时须填写分区编号");
+      if (!zoneId) throw new Error("按项目分区评价时须填写分区编号（不能用地块编号代替）");
       body.scope = "zone";
       body.project_id = projId;
-      body.zone_id = zid;
+      body.zone_id = zoneId;
     }
+    // 项目参数快照：页面显式选择的 FVC 端元/参数随请求送达实际计算；未选“跟随项目”时提交 options.params
+    const emMode = ((q("#v2-mr-em-mode") || {}).value || "project").trim();
+    if (emMode && emMode !== "project") {
+      const fvc = { endmember: emMode };
+      if (emMode === "fixed") {
+        const soil = parseFloat((q("#v2-mr-em-soil") || {}).value);
+        const veg = parseFloat((q("#v2-mr-em-veg") || {}).value);
+        if (!Number.isFinite(soil) || !Number.isFinite(veg)) {
+          throw new Error("固定端元须填写有效的 soil 与 veg 数值");
+        }
+        fvc.soil = soil;
+        fvc.veg = veg;
+      }
+      body.options = Object.assign({}, body.options || {}, { params: { FVC: fvc } });
+    }
+    if (((q("#v2-mr-params-save") || {}).checked)) body.save_project_params = true;
     if (ctrl) {
       const c = { scene_id: ctrl, date: sceneDateOf(ctrl) };
       const geoTxt = ((q("#v2-mr-control-geo") || {}).value || "").trim();
@@ -1357,11 +1372,76 @@
         { t: "质量", k: "quality" }, { t: "说明", k: "reason" },
       ], rows, "暂无指标结果");
       q("#v2-mr-out").textContent = d.disclaimer || "";
+      if (q("#v2-mr-params-out")) {
+        const ps = d.params_snapshot || {};
+        const parts = [`参数快照 ${ps.version || "-"}：${ps.method_label || "默认参数"}（来源 ${ps.source || "-"}）`];
+        const resolved = ps.resolved_endmembers || {};
+        Object.keys(resolved).forEach((k) => {
+          const x = resolved[k] || {};
+          parts.push(`${k}:${x.scene_id || "-"} soil=${x.soil} veg=${x.veg} ${x.method || ""} (${x.version || "-"})`);
+        });
+        q("#v2-mr-params-out").textContent = parts.join("；");
+      }
       if (d.trend) {
         q("#v2-mr-trend-out").textContent = trendTextView(d.trend);
       }
       const nOk = rows.filter((r) => r.value !== "无法计算").length;
-      setStatus("#v2-mr-status", `复垦评价完成：${nOk}/${rows.length} 项可计算（含对照区/序列/趋势）`);
+      setStatus("#v2-mr-status", `复垦评价完成：${nOk}/${rows.length} 项可计算（含对照区/序列/趋势）；参数版本 ${d.params_version || "-"}`);
+    } catch (e) { setStatus("#v2-mr-status", e.message, true); }
+  });
+
+  q("#v2-mr-report") && q("#v2-mr-report").addEventListener("click", async () => {
+    try {
+      if (!MIN.report) throw new Error("请先执行复垦评价");
+      setStatus("#v2-mr-status", "生成复垦报告…");
+      const ps = MIN.report.params_snapshot || {};
+      const pid = (MIN.parcel || {}).project_id || ((q("#v2-mr-project") || {}).value || "").trim();
+      const period = ((q("#v2-mr-date") || {}).value || "").trim() || (ps.version || "复垦评价");
+      const title = ((q("#v2-mr-name") || {}).value || "").trim() + "复垦监测报告";
+      const report = {
+        title,
+        project: { name: pid || "复垦评价", period, batch_id: ps.version || "-" },
+        overview: `复垦评价报告；参数快照版本 ${ps.version || "-"}，端元方法 ${ps.method_label || "-"}。`,
+        data_inventory: [], methods: [], quality: {}, thematic_results: [],
+        zoning_stats: [], cross_period_stats: [], reclamation: MIN.report,
+        params_snapshot: ps, patches: [], limitations: ["遥感结果仅作线索，未经现场核查不得宣称成因或治理验收"],
+        review_opinion: "", attachment_index: [],
+      };
+      const d = await api("/api/reporting/report", { method: "POST", body: {
+        project_id: pid || undefined, params_snapshot: ps, report,
+      } });
+      MIN.reportFile = d;
+      const links = [];
+      if (d.docx_url) links.push({ label: "复垦报告 Word", url: d.docx_url });
+      if (d.pdf_url) links.push({ label: "复垦报告 PDF", url: d.pdf_url });
+      renderLinks("#v2-mr-links", links);
+      setStatus("#v2-mr-status", `复垦报告已生成：参数版本 ${d.params_version || ps.version || "-"}`);
+    } catch (e) { setStatus("#v2-mr-status", e.message, true); }
+  });
+
+  q("#v2-mr-archive") && q("#v2-mr-archive").addEventListener("click", async () => {
+    try {
+      if (!MIN.report) throw new Error("请先执行复垦评价");
+      setStatus("#v2-mr-status", "归档复垦成果…");
+      const ps = MIN.report.params_snapshot || {};
+      const pid = (MIN.parcel || {}).project_id || ((q("#v2-mr-project") || {}).value || "").trim();
+      const period = ((q("#v2-mr-date") || {}).value || "").trim() || (ps.version || "复垦评价");
+      const items = [];
+      if (MIN.reportFile && MIN.reportFile.docx) {
+        items.push({ id: "report_docx", category: "10监测报告", src: MIN.reportFile.docx });
+      }
+      if (MIN.reportFile && MIN.reportFile.pdf) {
+        items.push({ id: "report_pdf", category: "10监测报告", src: MIN.reportFile.pdf });
+      }
+      const d = await api("/api/reporting/archive", { method: "POST", body: {
+        meta: { project: pid || undefined, period, params_version: ps.version || "-",
+                params_snapshot: ps, archive_mode: "full_batch" },
+        reclamation: MIN.report, params_snapshot: ps, items,
+      } });
+      const links = [];
+      if (d.download_url) links.push({ label: "复垦归档包 ZIP", url: d.download_url });
+      renderLinks("#v2-mr-links", links);
+      setStatus("#v2-mr-status", `复垦成果已归档：参数版本 ${ps.version || d.params_version || "-"}`);
     } catch (e) { setStatus("#v2-mr-status", e.message, true); }
   });
 

@@ -72,6 +72,10 @@ def run_fvc(ctx, save: bool = True) -> dict:
         # 主告警取第一条，notes 保留全部，避免多条件同时触发时丢信息
         extra["warning"] = warns[0]
         extra["notes"] = list(warns)
+    if not save:
+        # 非落盘计算（compute_array）把本次实际端元随 profile 回传，供参数快照记录
+        # 自动端元各期真实 soil/veg；不写入 GeoTIFF profile。
+        ctx.profile["_extra"] = dict(extra)
     return emit(ctx, "FVC", fvc, extra=extra, save=save)
 
 

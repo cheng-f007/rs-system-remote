@@ -1599,6 +1599,15 @@
         <label>地块名称 <input id="v2-mr-name" placeholder="如 一号排土场东侧"></label>
         <label>复垦实施日期 <input id="v2-mr-date" type="date"></label>
         <label>指数（逗号分隔） <input id="v2-mr-indices" value="FVC,BSI"></label>
+        <label>FVC 端元方式 <select id="v2-mr-em-mode">
+          <option value="project">跟随项目参数快照（未保存时按指数默认）</option>
+          <option value="auto">自动端元（P5/P98 分位 + 物理约束）</option>
+          <option value="percentile">纯分位端元（P5/P95）</option>
+          <option value="fixed">固定端元（指定裸土/植被 NDVI）</option>
+        </select></label>
+        <label>裸土端元 soil（fixed 生效） <input id="v2-mr-em-soil" type="number" step="0.01" min="-0.3" max="0.4" value="0.05"></label>
+        <label>植被端元 veg（fixed 生效） <input id="v2-mr-em-veg" type="number" step="0.01" min="0.3" max="1" value="0.85"></label>
+        <label><input id="v2-mr-params-save" type="checkbox"> 保存为项目参数快照（下次默认沿用）</label>
         <label style="grid-column:1/-1">评价范围几何（GeoJSON，范围模式=显式几何时必填，可含内环；默认 WGS84 经纬度）
           <input id="v2-mr-geo" placeholder='{"type":"Polygon","coordinates":[[...]]}'></label>
         <label>评价范围坐标系（GeoJSON 默认 WGS84） <input id="v2-mr-geo-crs" placeholder="可空，如 EPSG:32650"></label>
@@ -1615,9 +1624,13 @@
       <div class="v2-row">
         <button id="v2-mr-eval" class="btn primary" type="button">评价</button>
         <button id="v2-mr-trend" class="btn ghost" type="button">趋势数据</button>
+        <button id="v2-mr-report" class="btn ghost" type="button">生成复垦报告</button>
+        <button id="v2-mr-archive" class="btn ghost" type="button">归档复垦成果</button>
         <span id="v2-mr-status" class="status" aria-live="polite"></span>
       </div>
       <div class="table-wrap"><table id="v2-mr-table"></table></div>
+      <div id="v2-mr-params-out" class="hint tight"></div>
+      <div id="v2-mr-links" class="v2-links"></div>
       <div id="v2-mr-out" class="hint tight"></div>
       <pre id="v2-mr-trend-out" class="v2-pre"></pre>
     </div>

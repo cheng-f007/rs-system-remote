@@ -1,0 +1,131 @@
+{
+  "generated": "2026-12-16",
+  "round": "六轮 R4-02 收尾（严格缺参 + 参数快照贯通 + flow_runs 替换失败原始错误保留 + R4-03 真实两源准备）",
+  "suite_under_review": "tests/test_r5_accept.py（交接包附件，原样放入隔离副本与仓库 tests/，SHA-256 0b6d472f462b018d98c58c6db8772e5309dbcffc7dd00d1dc585c255f9c6e6e0，未修改任何断言；第一例为严格缺参验收，第二例仅打印参数对照）",
+  "baseline_handoff": {
+    "label": "交接包《RS-System-第五轮独立复验与下一步计划》《分区缺参与端元对照.txt》《重点102例重跑.txt》《扩大选测首次记录.txt》（独立核验环境）",
+    "acceptance_print": {
+      "failed": "test_explicit_zone_without_zone_id：scope=zone + 有效 project_id、省略 zone_id、parcel_id 设为已有分区号 → 200（未回退全图但静默代填，故“缺 zone_id 一律 400”不成立）",
+      "comparison": "{} 256 68.75；{'mask':'none'} 256 68.75；固定端元 0.05/0.85 + mask none：256 67.3177",
+      "result": "1 failed, 1 passed in 1.16s"
+    },
+    "selected_102": "102 passed, 2 warnings in 24.86s（交接环境 r5verify）",
+    "expanded_selection_first_run": "846 例首轮：842 passed / 1 failed / 1 skipped / 2 errors；两项准备错误来自同一次 flow_runs.json 替换被 Windows 拒绝（PermissionError: [WinError 5] 拒绝访问。: '…\\flow_runs.json.tmp' -> '…\\flow_runs.json'，backend/flow.py:91 os.replace ← _save_unlocked:110 ← _write_run:2042 run_flow ← tools/build_round2_four_period_pack.py:128，测试 test_v22_extra.py::test_v22_project_id、test_v22_pdf_in_batch 的 four_period_pack fixture），随后纳入 102 例重跑通过，不得重复相加；SAM 动态库加载失败、WorldCover 缺 TIF 跳过",
+    "note": "交接环境记录来自独立核验环境，与本机复跑结果分别登记、不互相替代。"
+  },
+  "baseline_isolated_copy": {
+    "label": "隔离副本 acceptance_copy（复验基线 3d2bf6f 代码 + 原样 tests/test_r5_accept.py）复现",
+    "command": "python -m pytest tests/test_r5_accept.py -qs --tb=short --basetemp=G:/rs_system/_review_work/round6/pytest_tmp_r6_base",
+    "result": "1 failed, 1 passed in 2.00s",
+    "failures": [
+      "test_explicit_zone_without_zone_id：assert 200 == 400（输出 zone_id omitted, parcel_id equals known zone 200 zone）"
+    ],
+    "log": "docs/e2e/round6_pytest_baseline.txt"
+  },
+  "fixed_new_tests": {
+    "label": "修复后交接包附件测试（隔离副本 acceptance_copy）",
+    "command": "python -m pytest tests/test_r5_accept.py -qs --tb=short --basetemp=G:/rs_system/_review_work/round6/pytest_tmp_r6_accept",
+    "result": "2 passed in 1.89s",
+    "print_output": [
+      "zone_id omitted, parcel_id equals known zone 400 None",
+      "{} 256 68.75",
+      "{'mask': 'none'} 256 68.75",
+      "{'mask': 'none', 'params': {'FVC': {'endmember': 'fixed', 'soil': 0.05, 'veg': 0.85}}} 256 67.3177"
+    ],
+    "log": "docs/e2e/round6_pytest_accept.txt",
+    "note": "三次 200 评价解析日志：{} → ps-f8039dc9c917 method=auto source=defaults；{'mask':'none'} → ps-2a4b106b4509 method=auto source=defaults（全局掩膜进入版本哈希）；固定端元请求 → ps-47ecf9439e58 method=fixed source=request。版本由参数内容哈希决定，非硬编码；第一例缺 zone_id 返回 400 且无指标输出。"
+  },
+  "extra_tests": {
+    "label": "本轮补测 tests/test_round6_extra.py（5 函数）＋交接包附件两例",
+    "command": "python -m pytest tests/test_r5_accept.py tests/test_round6_extra.py -q --tb=short --basetemp=G:/rs_system/_review_work/round6/pytest_tmp_r6_new3",
+    "result": "7 passed in 3.35s",
+    "log": "docs/e2e/round6_pytest_extra.txt",
+    "cases": [
+      "test_r6_explicit_zone_requires_project_and_zone_independently：scope=zone 缺 project_id → 400（含 project_id 提示、无 indicators）；缺 zone_id（parcel_id 填已有分区号）→ 400（含 zone_id 提示、无 indicators）；两者都缺 → 400；完整显式 → 200、compat_source=explicit、mode=zone；旧版无 scope + project + parcel_id=分区号 → 400 不回退全图；旧版无 scope 无 project 仅 parcel_id → 200 且 x-rs-scope-source=legacy_unscoped",
+      "test_r6_fixed_and_auto_endmember_snapshots：自动端元示例 68.75（source=defaults、method=auto、resolved_endmembers 含 fvc-em- 版本）；固定 0.05/0.85 → 67.3177（source=request、method=fixed、indices.FVC 与 resolved 端元匹配、版本与自动不同）；另一固定 0.08/0.80 版本数值均不同；项目 params 固定后不带 params → source=project 同版本；请求覆盖 auto → source=project_override、值≈68.75、项目参数不被改写",
+      "test_r6_same_param_version_cross_end_consistency：固定（67.3177）与自动（68.75）两组分别走 evaluate → /api/reporting/report → /api/reporting/archive，校验接口 JSON、Word/PDF 文本与字节、归档内 参数快照_<ver>.json / 复垦评价_<ver>.json / manifest meta 版本与数值跨端一致（同一参数版本）",
+      "test_r6_flow_runs_atomic_write_preserves_original_error：注入前两次 PermissionError(WinError 5)，唯一临时名 + 重试成功且告警日志保留原始错误文本；持续失败 → 抛出含原始错误文本的 PermissionError（附原始错误 note）、日志含最终失败、无残留 .tmp、原文件未破坏",
+      "test_r6_frontend_has_param_controls_and_no_parcel_fallback：页面包含端元方式/soil/veg/保存参数/参数输出/报告/归档/链接控件；v2.js 不含 zoneId||parcelId 代填、含缺分区编号阻断文案、save_project_params 与 params_snapshot 贯通"
+    ]
+  },
+  "selected_regression": {
+    "label": "V01~V07 + 原五例 + 正向 + 样包 + 相关回归（14 个文件）+ 五轮三例 + 五轮补测四函数 = 102 例",
+    "tests": [
+      "tests/test_v22_extra.py",
+      "tests/test_acceptance_20261216.py",
+      "tests/test_acceptance_positive_20261216.py",
+      "tests/test_round2_round2pack_20261216.py",
+      "tests/test_review_f04_align.py",
+      "tests/test_review_f05_download_quality.py",
+      "tests/test_review_f07_flow_chain.py",
+      "tests/test_review_f08_reporting.py",
+      "tests/test_flow_v20.py",
+      "tests/test_flow_reports_v20.py",
+      "tests/test_mine_business_v15.py",
+      "tests/test_migrate_v20.py",
+      "tests/test_r3_business.py",
+      "tests/test_round4_extra.py",
+      "tests/test_r4_scope.py",
+      "tests/test_round5_extra.py"
+    ],
+    "command": "python -m pytest <上述16个文件> -q --tb=short --basetemp=G:/rs_system/_review_work/round6/pytest_tmp_r6_102b",
+    "result": "102 passed, 2 warnings in 65.05s (0:01:05)",
+    "log": "docs/e2e/round6_pytest_102.txt",
+    "note": "本机首轮 102 例未复现交接环境的 flow_runs.json 偶发替换失败；已用注入测试单独验证根因修复与原始错误保留。"
+  },
+  "full_regression": {
+    "label": "完整回归（隔离副本 acceptance_copy，含交接包附件两例 + 本轮补测五函数）",
+    "command": "python -m pytest tests -q --tb=short --basetemp=G:/rs_system/_review_work/round6/pytest_tmp_full6",
+    "result": "933 passed, 6 skipped, 49 warnings in 228.17s (0:03:48)",
+    "skipped": [
+      "tests/test_gf.py 3 例（合成 GF 产品/场景未生成）",
+      "tests/test_buildings_sam.py 2 例（副本无 models/ 权重，模块级 skipif）",
+      "tests/test_worldcover_ab.py 1 例（无端到端指数 TIF）"
+    ],
+    "log": "docs/e2e/round6_pytest_full.txt"
+  },
+  "flow_runs_replace_failure": {
+    "symptom": "交接环境扩大选测首轮 2 项准备错误：PermissionError [WinError 5] 拒绝访问。 '…\\flow_runs.json.tmp' -> '…\\flow_runs.json'（_save_unlocked 固定临时名直接 os.replace）",
+    "root_cause": "固定临时文件名 flow_runs.json.tmp + 直接 os.replace 在 Windows 遭遇短暂占用/并发写时抛 WinError 5/32；旧 _load_unlocked 对读失败静默返回空库，存在覆盖写风险",
+    "fix": "唯一临时名（pid/线程/uuid）+ fsync；_replace_file 重试（默认 12 次，可用 RS_FLOW_RUNS_REPLACE_RETRIES 配置）；每次失败与最终失败均写告警/错误日志保留原始异常类型、消息、winerror、tmp 路径；最终 re-raise 原始异常对象并 add_note；finally 清理残留 tmp；_load_unlocked(strict=True) 在写入路径保留原始读错误",
+    "test": "tests/test_round6_extra.py::test_r6_flow_runs_atomic_write_preserves_original_error（过）"
+  },
+  "batches": [
+    {
+      "batch": "上轮复验整改批次（2026-12-15，5223953）",
+      "result": "889 passed / 3 skipped / 0 failed"
+    },
+    {
+      "batch": "二轮整改批次（2026-12-16，5af4637）",
+      "result": "906 passed / 3 skipped / 0 failed"
+    },
+    {
+      "batch": "三轮整改批次（2026-12-16，f45bed3，含 tests/test_v22_extra.py 7 例）",
+      "result": "910 passed / 6 skipped / 0 failed（201.18s）"
+    },
+    {
+      "batch": "四轮 R3 整改批次（2026-12-16，含 tests/test_r3_business.py 4 例 + tests/test_round4_extra.py 5 例）",
+      "result": "919 passed / 6 skipped / 0 failed（178.53s）"
+    },
+    {
+      "batch": "五轮 R4-02 整改批次（2026-12-16，含 tests/test_r4_scope.py 3 例 + tests/test_round5_extra.py 4 例）",
+      "result": "926 passed / 6 skipped / 0 failed（187.55s）"
+    },
+    {
+      "batch": "六轮 R4-02 收尾批次（2026-12-16，含 tests/test_r5_accept.py 2 例 + tests/test_round6_extra.py 5 例）",
+      "result": "933 passed / 6 skipped / 0 failed（228.17s）"
+    }
+  ],
+  "isolation": {
+    "work_root": "G:/rs_system/_review_work/round6",
+    "copy": "G:/rs_system/_review_work/round6/acceptance_copy",
+    "basetemp": [
+      "G:/rs_system/_review_work/round6/pytest_tmp_r6_base",
+      "G:/rs_system/_review_work/round6/pytest_tmp_r6_accept",
+      "G:/rs_system/_review_work/round6/pytest_tmp_r6_new3",
+      "G:/rs_system/_review_work/round6/pytest_tmp_r6_102b",
+      "G:/rs_system/_review_work/round6/pytest_tmp_full6"
+    ],
+    "note": "全部测试在隔离副本中执行，新建独立临时目录；未改动生产 data/ 与历史样包 sample_pack_20261215 / round2~round5；样包重生成输出到新目录 docs/e2e/sample_pack_round6_20261216。"
+  }
+}

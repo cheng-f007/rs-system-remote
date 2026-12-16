@@ -789,6 +789,94 @@ def _docx_document_xml(report: dict, figures: list[str]) -> tuple[str, dict]:
     return doc, rels
 
 
+def summarize_reclamation(rec) -> dict:
+    """把复垦评价结果压成报告可读摘要，保留参数快照版本、FVC 端元方法/实际端元与指标值。"""
+    if rec is None:
+        return {}
+    if not isinstance(rec, dict):
+        return rec
+    if not rec:
+        return {}
+    if "indicators" not in rec and "params_snapshot" not in rec:
+        return dict(rec)
+    out = {}
+    ps = rec.get("params_snapshot") if isinstance(rec.get("params_snapshot"), dict) else {}
+    if ps:
+        out["参数快照版本"] = ps.get("version")
+        out["参数快照来源"] = ps.get("source")
+        if ps.get("method_label"):
+            out["FVC 端元方法"] = ps.get("method_label")
+        if ps.get("method"):
+            out["FVC 端元方式"] = ps.get("method")
+        if ps.get("indices"):
+            out["参数快照内容"] = json.dumps(ps.get("indices"), ensure_ascii=False, sort_keys=True)
+        resolved = ps.get("resolved_endmembers") or {}
+        if resolved:
+            parts = []
+            for k, v in resolved.items():
+                if not isinstance(v, dict):
+                    continue
+                parts.append(f"{k}:{v.get('scene_id')} soil={v.get('soil')} "
+                             f"veg={v.get('veg')} ({v.get('version')})")
+            if parts:
+                out["FVC 实际端元"] = "；".join(parts)
+    zm = rec.get("zone_mapping") if isinstance(rec.get("zone_mapping"), dict) else {}
+    if zm:
+        if zm.get("mode"):
+            out["范围模式"] = zm.get("mode")
+        if zm.get("zone_id"):
+            out["分区"] = zm.get("zone_id")
+        if zm.get("mask_pixels") is not None:
+            out["范围像元数"] = zm.get("mask_pixels")
+        if zm.get("mask_area_m2") is not None:
+            out["范围面积m2"] = zm.get("mask_area_m2")
+        if zm.get("params_version"):
+            out["范围映射参数版本"] = zm.get("params_version")
+    inds = rec.get("indicators")
+    if isinstance(inds, dict):
+        for k, v in inds.items():
+            if not isinstance(v, dict):
+                continue
+            label = v.get("label") or k
+            if v.get("computed") and v.get("value") is not None:
+                val = f"{v.get('value')}"
+                if v.get("unit"):
+                    val += f" {v.get('unit')}"
+                val += f"（{v.get('quality_label') or '-'}）"
+                out[label] = val
+            else:
+                out[label] = f"不可计算：{v.get('reason') or '条件不足'}"
+    for k in ("params_version", "fvc_method", "scope_mode", "status", "disclaimer"):
+        if k in rec and k not in out and not isinstance(rec[k], (dict, list)):
+            out[k] = rec[k]
+    return out
+
+
+def normalize_report_for_write(report: dict) -> dict:
+    """写报告前统一整理：参数快照进入处理方法并保留版本/端元方法；复垦结果转可读摘要。"""
+    rep = dict(report or {})
+    rec = rep.get("reclamation")
+    snap = rep.get("params_snapshot")
+    if not isinstance(snap, dict) and isinstance(rec, dict) \
+            and isinstance(rec.get("params_snapshot"), dict):
+        snap = rec.get("params_snapshot")
+    if isinstance(snap, dict) and snap.get("version"):
+        rep["params_snapshot"] = snap
+        methods = list(rep.get("methods") or [])
+        try:
+            from .params_snapshot import snapshot_lines
+            lines = snapshot_lines(snap)
+        except Exception:
+            lines = [f"参数快照版本：{snap.get('version')}"]
+        for line in lines:
+            if line not in methods:
+                methods.append(line)
+        rep["methods"] = methods
+    if rec:
+        rep["reclamation"] = summarize_reclamation(rec)
+    return rep
+
+
 def write_monitoring_report(docx_path: str, *, report: dict, figures: list[str] | None = None,
                             pdf_path: str | None = None) -> dict:
     """M10-04：生成可编辑 Word(.docx) + PDF。数字完全取 report 内的真实统计字典。
@@ -798,6 +886,7 @@ def write_monitoring_report(docx_path: str, *, report: dict, figures: list[str] 
     reclamation{}, patches[], limitations[], review_opinion, attachment_index[]。
     """
     _ensure_dir(os.path.dirname(os.path.abspath(docx_path)))
+    report = normalize_report_for_write(report)
     doc_xml, fig_rels = _docx_document_xml(report, figures or [])
     ctypes = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
               '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -938,7 +1027,8 @@ def archive_batch(out_zip: str, *, items: list[dict], meta: dict | None = None,
     with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as z:
         for it in chosen:
             src = it.get("src")
-            if not src or not os.path.isfile(src):
+            content = it.get("content")
+            if content is None and (not src or not os.path.isfile(src)):
                 continue
             cat = it.get("category")
             if isinstance(cat, int) or (isinstance(cat, str) and cat.isdigit()):
@@ -946,6 +1036,14 @@ def archive_batch(out_zip: str, *, items: list[dict], meta: dict | None = None,
                 cat = ARCHIVE_CATEGORIES[idx - 1] if 1 <= idx <= 11 else "11数据质量及处理记录"
             cat = cat if cat in ARCHIVE_CATEGORIES else "11数据质量及处理记录"
             sub = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff_\-.]", "_", str(it.get("subdir") or ""))
+            if content is not None:
+                filename = os.path.basename(str(it.get("filename") or it.get("name") or "data.json"))
+                rel = "/".join([cat] + ([sub] if sub else []) + [filename])
+                data = content.encode("utf-8") if isinstance(content, str) else bytes(content)
+                z.writestr(rel, data)
+                manifest.append({"id": it.get("id"), "path": rel, "bytes": len(data),
+                                 "sha256": hashlib.sha256(data).hexdigest()})
+                continue
             rel = "/".join([cat] + ([sub] if sub else []) + [os.path.basename(src)])
             z.write(src, rel)
             with open(src, "rb") as f:

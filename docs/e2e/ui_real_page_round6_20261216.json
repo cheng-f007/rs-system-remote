@@ -1,0 +1,479 @@
+{
+  "base": "http://127.0.0.1:8903",
+  "started": "2026-12-16 14:22:54",
+  "mode": "native_page_controls_only",
+  "isolation_copy": "G:/rs_system/_review_work/round6/uishow_r6",
+  "steps": [
+    {
+      "step": "进入矿山业务页，复垦表单与场景候选由页面原生加载（含新增端元控件）",
+      "ok": true,
+      "detail": {
+        "scene_options": [
+          "SAMPLE_P1",
+          "SAMPLE_P2",
+          "SAMPLE_P3",
+          "SAMPLE_P4",
+          "SAMPLE_CTRL"
+        ],
+        "screenshot": "docs/e2e/round6_ui_evidence/01_reclamation_form.png"
+      }
+    },
+    {
+      "step": "显式分区缺 project_id：页面阻断、未发评价请求",
+      "ok": true,
+      "detail": {
+        "status": "按项目分区评价时须填写项目编号",
+        "evaluate_requests": 0,
+        "screenshot": "docs/e2e/round6_ui_evidence/02_missing_project_blocked.png"
+      }
+    },
+    {
+      "step": "显式分区缺 zone_id（parcel_id=已有分区号）：页面阻断、未发评价请求",
+      "ok": true,
+      "detail": {
+        "status": "按项目分区评价时须填写分区编号（不能用地块编号代替）",
+        "evaluate_requests": 0,
+        "screenshot": "docs/e2e/round6_ui_evidence/03_missing_zone_parcel_is_zone_blocked.png"
+      }
+    },
+    {
+      "step": "项目参数快照：页面默认跟随项目（固定端元 0.05/0.85），数值/版本/端元展示一致",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "fvc_increment": 67.3177,
+        "params_version": "ps-912cf321bb65",
+        "method": "fixed",
+        "source": "project",
+        "method_label": "固定端元（soil=0.05, veg=0.85）",
+        "status_text": "复垦评价完成：4/7 项可计算（含对照区/序列/趋势）；参数版本 ps-912cf321bb65",
+        "params_out": "参数快照 ps-912cf321bb65：固定端元（soil=0.05, veg=0.85）（来源 project）；before:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)；after:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)；current:SAMPLE_P4 soil=0.05 veg=0.85 fixed (fvc-em-47765e2a)；control:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)",
+        "headers": {
+          "X-RS-Params-Version": "ps-912cf321bb65",
+          "X-RS-FVC-Method": "fixed"
+        },
+        "request_options": null,
+        "table_rows": [
+          "指标\t数值\t质量\t说明",
+          "FVC 增量\t67.318 百分点\t可靠\t",
+          "植被恢复面积\t66808.785 m2\t可靠\t",
+          "裸土减少面积\t66808.785 m2\t可靠\t",
+          "生态质量变化\t无法计算\t不可计算\tRSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+          "相对恢复水平\t0.673 差值(0~1)/比值\t可靠\t",
+          "恢复稳定性\t无法计算\t证据不足\t有效观测 0 期 < 最低 3 期，证据不足",
+          "二次退化面积\t无法计算\t不可计算\t缺少恢复后连续观测，无法判定二次退化"
+        ],
+        "screenshot": "docs/e2e/round6_ui_evidence/04_project_fixed_endmember.png"
+      }
+    },
+    {
+      "step": "页面切换自动端元：请求带 options.params.FVC=auto，数值/自动端元/版本随计算更新",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "fvc_increment": 68.75,
+        "params_version": "ps-f8039dc9c917",
+        "method": "auto",
+        "source": "project_override",
+        "method_label": "自动端元（P5/P98 分位 + 物理约束）",
+        "request_options": {
+          "params": {
+            "FVC": {
+              "endmember": "auto"
+            }
+          }
+        },
+        "params_out": "参数快照 ps-f8039dc9c917：自动端元（P5/P98 分位 + 物理约束）（来源 project_override）；before:SAMPLE_P1 soil=0.03 veg=0.8333 auto (fvc-em-67e5abe8)；after:SAMPLE_P1 soil=0.03 veg=0.8333 auto (fvc-em-67e5abe8)；current:SAMPLE_P4 soil=0.03 veg=0.8333 auto (fvc-em-9c197267)；control:SAMPLE_P1 soil=0.03 veg=0.8333 auto (fvc-em-67e5abe8)",
+        "status_text": "复垦评价完成：4/7 项可计算（含对照区/序列/趋势）；参数版本 ps-f8039dc9c917",
+        "screenshot": "docs/e2e/round6_ui_evidence/05_auto_endmember.png"
+      }
+    },
+    {
+      "step": "页面显式固定端元 0.05/0.85：数值与版本回到项目快照同一版本",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "fvc_increment": 67.3177,
+        "params_version": "ps-912cf321bb65",
+        "expected_version": "ps-912cf321bb65",
+        "source": "project",
+        "params_out": "参数快照 ps-912cf321bb65：固定端元（soil=0.05, veg=0.85）（来源 project）；before:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)；after:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)；current:SAMPLE_P4 soil=0.05 veg=0.85 fixed (fvc-em-47765e2a)；control:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)",
+        "screenshot": "docs/e2e/round6_ui_evidence/06_explicit_fixed_endmember.png"
+      }
+    },
+    {
+      "step": "勾选保存为项目参数快照：请求带 save_project_params，响应标注 project_saved",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "request_save_flag": true,
+        "source": "project_saved",
+        "version": "ps-912cf321bb65",
+        "screenshot": "docs/e2e/round6_ui_evidence/07_save_project_params.png"
+      }
+    },
+    {
+      "step": "刷新页面后默认沿用项目参数快照：无请求参数覆盖、source=project、数值一致",
+      "ok": true,
+      "detail": {
+        "em_mode_default": "project",
+        "status": 200,
+        "source": "project",
+        "version": "ps-912cf321bb65",
+        "fvc_increment": 67.3177,
+        "request_options": null,
+        "screenshot": "docs/e2e/round6_ui_evidence/08_reload_project_snapshot_reused.png"
+      }
+    },
+    {
+      "step": "页面生成复垦报告：Word/PDF 链接可下载，状态含参数版本",
+      "ok": true,
+      "detail": {
+        "status_text": "复垦报告已生成：参数版本 ps-912cf321bb65",
+        "links": [
+          {
+            "text": "复垦报告 Word",
+            "href": "/api/reporting/file?path=reports/页面验收-一号采坑复垦监测报告_2.docx"
+          },
+          {
+            "text": "复垦报告 PDF",
+            "href": "/api/reporting/file?path=reports/页面验收-一号采坑复垦监测报告_2.pdf"
+          }
+        ],
+        "downloads": [
+          {
+            "label": "复垦报告 Word",
+            "href": "/api/reporting/file?path=reports/页面验收-一号采坑复垦监测报告_2.docx",
+            "status": 200,
+            "bytes": 2485,
+            "text_has_version": true,
+            "text_has_method_label": true,
+            "text_has_fvc_value": true
+          },
+          {
+            "label": "复垦报告 PDF",
+            "href": "/api/reporting/file?path=reports/页面验收-一号采坑复垦监测报告_2.pdf",
+            "status": 200,
+            "bytes": 106051
+          }
+        ],
+        "screenshot": "docs/e2e/round6_ui_evidence/09_report_generated.png"
+      }
+    },
+    {
+      "step": "页面归档复垦成果：ZIP 含 参数快照/复垦评价/复垦报告，manifest 版本与数值一致",
+      "ok": true,
+      "detail": {
+        "status_text": "复垦成果已归档：参数版本 ps-912cf321bb65",
+        "links": [
+          {
+            "text": "复垦归档包 ZIP",
+            "href": "/api/reporting/file?path=archives/Pc2134b7655_2025-04-15_-_-_-_-_-_20261216T062259_386432Z_3236af39.zip"
+          }
+        ],
+        "archive": {
+          "status": 200,
+          "bytes": 85498,
+          "entry_count": 5,
+          "entries": [
+            "10监测报告/页面验收-一号采坑复垦监测报告_2.docx",
+            "10监测报告/页面验收-一号采坑复垦监测报告_2.pdf",
+            "11数据质量及处理记录/参数快照_ps-912cf321bb65.json",
+            "06多期变化分析/复垦评价_ps-912cf321bb65.json",
+            "manifest.json"
+          ],
+          "meta_params_version": "ps-912cf321bb65",
+          "meta_version_match": true,
+          "has_snapshot_entry": true,
+          "has_reclamation_entry": true,
+          "has_report_docx": true,
+          "has_report_pdf": true,
+          "reclamation_version_match": true,
+          "reclamation_fvc_value": 67.3177,
+          "reclamation_value_match": true
+        },
+        "screenshot": "docs/e2e/round6_ui_evidence/10_archive_generated.png"
+      }
+    },
+    {
+      "step": "页面评价请求计数与异常检查（仅 5 次有效请求、无 4xx/5xx、无控制台错误）",
+      "ok": true,
+      "detail": {
+        "evaluate_requests": 5,
+        "bad_responses": [],
+        "console_errors": []
+      }
+    }
+  ],
+  "cases": {
+    "missing_project": {
+      "status": "按项目分区评价时须填写项目编号",
+      "request_sent": false,
+      "evaluate_request_total": 0,
+      "screenshot": "docs/e2e/round6_ui_evidence/02_missing_project_blocked.png"
+    },
+    "missing_zone_with_parcel_equal_zone": {
+      "status": "按项目分区评价时须填写分区编号（不能用地块编号代替）",
+      "parcel_id_filled": "Z010c62cda7",
+      "request_sent": false,
+      "evaluate_request_total": 0,
+      "screenshot": "docs/e2e/round6_ui_evidence/03_missing_zone_parcel_is_zone_blocked.png"
+    },
+    "project_fixed_endmember": {
+      "request": {
+        "scope": "zone",
+        "project_id": "Pc2134b7655",
+        "zone_id": "Z010c62cda7",
+        "parcel_id": "R-R6-UI",
+        "indices": [
+          "FVC",
+          "BSI"
+        ],
+        "options": null
+      },
+      "status": 200,
+      "fvc_increment": 67.3177,
+      "params_version": "ps-912cf321bb65",
+      "method": "fixed",
+      "source": "project",
+      "method_label": "固定端元（soil=0.05, veg=0.85）",
+      "resolved_endmembers": {
+        "before": {
+          "scene_id": "SAMPLE_P1",
+          "date": "2025-01-10",
+          "method": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "version": "fvc-em-42b8c3b5"
+        },
+        "after": {
+          "scene_id": "SAMPLE_P1",
+          "date": "2025-01-10",
+          "method": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "version": "fvc-em-42b8c3b5"
+        },
+        "current": {
+          "scene_id": "SAMPLE_P4",
+          "date": "2025-04-10",
+          "method": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "version": "fvc-em-47765e2a"
+        },
+        "control": {
+          "scene_id": "SAMPLE_P1",
+          "date": "2025-01-10",
+          "method": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "version": "fvc-em-42b8c3b5"
+        }
+      },
+      "status_text": "复垦评价完成：4/7 项可计算（含对照区/序列/趋势）；参数版本 ps-912cf321bb65",
+      "params_out": "参数快照 ps-912cf321bb65：固定端元（soil=0.05, veg=0.85）（来源 project）；before:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)；after:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)；current:SAMPLE_P4 soil=0.05 veg=0.85 fixed (fvc-em-47765e2a)；control:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)",
+      "table_rows": [
+        "指标\t数值\t质量\t说明",
+        "FVC 增量\t67.318 百分点\t可靠\t",
+        "植被恢复面积\t66808.785 m2\t可靠\t",
+        "裸土减少面积\t66808.785 m2\t可靠\t",
+        "生态质量变化\t无法计算\t不可计算\tRSEI 模型/权重/归一化不一致或缺失，禁止跨期比较",
+        "相对恢复水平\t0.673 差值(0~1)/比值\t可靠\t",
+        "恢复稳定性\t无法计算\t证据不足\t有效观测 0 期 < 最低 3 期，证据不足",
+        "二次退化面积\t无法计算\t不可计算\t缺少恢复后连续观测，无法判定二次退化"
+      ],
+      "screenshot": "docs/e2e/round6_ui_evidence/04_project_fixed_endmember.png"
+    },
+    "auto_endmember_from_page": {
+      "request_options": {
+        "params": {
+          "FVC": {
+            "endmember": "auto"
+          }
+        }
+      },
+      "status": 200,
+      "fvc_increment": 68.75,
+      "params_version": "ps-f8039dc9c917",
+      "method": "auto",
+      "source": "project_override",
+      "method_label": "自动端元（P5/P98 分位 + 物理约束）",
+      "resolved_endmembers": {
+        "before": {
+          "scene_id": "SAMPLE_P1",
+          "date": "2025-01-10",
+          "method": "auto",
+          "soil": 0.03,
+          "veg": 0.8333,
+          "version": "fvc-em-67e5abe8",
+          "warnings": [
+            "裸土端元 P5 过低（<0.03，可能混入阴影/水体残留），已抬升到 0.03；如场景确无裸土建议手动指定端元"
+          ]
+        },
+        "after": {
+          "scene_id": "SAMPLE_P1",
+          "date": "2025-01-10",
+          "method": "auto",
+          "soil": 0.03,
+          "veg": 0.8333,
+          "version": "fvc-em-67e5abe8",
+          "warnings": [
+            "裸土端元 P5 过低（<0.03，可能混入阴影/水体残留），已抬升到 0.03；如场景确无裸土建议手动指定端元"
+          ]
+        },
+        "current": {
+          "scene_id": "SAMPLE_P4",
+          "date": "2025-04-10",
+          "method": "auto",
+          "soil": 0.03,
+          "veg": 0.8333,
+          "version": "fvc-em-9c197267",
+          "warnings": [
+            "裸土端元 P5 过低（<0.03，可能混入阴影/水体残留），已抬升到 0.03；如场景确无裸土建议手动指定端元"
+          ]
+        },
+        "control": {
+          "scene_id": "SAMPLE_P1",
+          "date": "2025-01-10",
+          "method": "auto",
+          "soil": 0.03,
+          "veg": 0.8333,
+          "version": "fvc-em-67e5abe8",
+          "warnings": [
+            "裸土端元 P5 过低（<0.03，可能混入阴影/水体残留），已抬升到 0.03；如场景确无裸土建议手动指定端元"
+          ]
+        }
+      },
+      "params_out": "参数快照 ps-f8039dc9c917：自动端元（P5/P98 分位 + 物理约束）（来源 project_override）；before:SAMPLE_P1 soil=0.03 veg=0.8333 auto (fvc-em-67e5abe8)；after:SAMPLE_P1 soil=0.03 veg=0.8333 auto (fvc-em-67e5abe8)；current:SAMPLE_P4 soil=0.03 veg=0.8333 auto (fvc-em-9c197267)；control:SAMPLE_P1 soil=0.03 veg=0.8333 auto (fvc-em-67e5abe8)",
+      "status_text": "复垦评价完成：4/7 项可计算（含对照区/序列/趋势）；参数版本 ps-f8039dc9c917",
+      "screenshot": "docs/e2e/round6_ui_evidence/05_auto_endmember.png"
+    },
+    "explicit_fixed_endmember": {
+      "request_options": {
+        "params": {
+          "FVC": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        }
+      },
+      "status": 200,
+      "fvc_increment": 67.3177,
+      "params_version": "ps-912cf321bb65",
+      "expected_version": "ps-912cf321bb65",
+      "source": "project",
+      "params_out": "参数快照 ps-912cf321bb65：固定端元（soil=0.05, veg=0.85）（来源 project）；before:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)；after:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)；current:SAMPLE_P4 soil=0.05 veg=0.85 fixed (fvc-em-47765e2a)；control:SAMPLE_P1 soil=0.05 veg=0.85 fixed (fvc-em-42b8c3b5)",
+      "screenshot": "docs/e2e/round6_ui_evidence/06_explicit_fixed_endmember.png"
+    },
+    "save_and_reload_project_params": {
+      "save_request_save_flag": true,
+      "save_response_source": "project_saved",
+      "save_response_version": "ps-912cf321bb65",
+      "reload_em_mode_default": "project",
+      "reload_request_options": null,
+      "reload_source": "project",
+      "reload_version": "ps-912cf321bb65",
+      "reload_fvc_increment": 67.3177,
+      "screenshots": [
+        "docs/e2e/round6_ui_evidence/07_save_project_params.png",
+        "docs/e2e/round6_ui_evidence/08_reload_project_snapshot_reused.png"
+      ]
+    },
+    "report_from_page": {
+      "status_text": "复垦报告已生成：参数版本 ps-912cf321bb65",
+      "links": [
+        {
+          "text": "复垦报告 Word",
+          "href": "/api/reporting/file?path=reports/页面验收-一号采坑复垦监测报告_2.docx"
+        },
+        {
+          "text": "复垦报告 PDF",
+          "href": "/api/reporting/file?path=reports/页面验收-一号采坑复垦监测报告_2.pdf"
+        }
+      ],
+      "downloads": [
+        {
+          "label": "复垦报告 Word",
+          "href": "/api/reporting/file?path=reports/页面验收-一号采坑复垦监测报告_2.docx",
+          "status": 200,
+          "bytes": 2485,
+          "text_has_version": true,
+          "text_has_method_label": true,
+          "text_has_fvc_value": true
+        },
+        {
+          "label": "复垦报告 PDF",
+          "href": "/api/reporting/file?path=reports/页面验收-一号采坑复垦监测报告_2.pdf",
+          "status": 200,
+          "bytes": 106051
+        }
+      ],
+      "screenshot": "docs/e2e/round6_ui_evidence/09_report_generated.png"
+    },
+    "archive_from_page": {
+      "status_text": "复垦成果已归档：参数版本 ps-912cf321bb65",
+      "links": [
+        {
+          "text": "复垦归档包 ZIP",
+          "href": "/api/reporting/file?path=archives/Pc2134b7655_2025-04-15_-_-_-_-_-_20261216T062259_386432Z_3236af39.zip"
+        }
+      ],
+      "archive": {
+        "status": 200,
+        "bytes": 85498,
+        "entry_count": 5,
+        "entries": [
+          "10监测报告/页面验收-一号采坑复垦监测报告_2.docx",
+          "10监测报告/页面验收-一号采坑复垦监测报告_2.pdf",
+          "11数据质量及处理记录/参数快照_ps-912cf321bb65.json",
+          "06多期变化分析/复垦评价_ps-912cf321bb65.json",
+          "manifest.json"
+        ],
+        "meta_params_version": "ps-912cf321bb65",
+        "meta_version_match": true,
+        "has_snapshot_entry": true,
+        "has_reclamation_entry": true,
+        "has_report_docx": true,
+        "has_report_pdf": true,
+        "reclamation_version_match": true,
+        "reclamation_fvc_value": 67.3177,
+        "reclamation_value_match": true
+      },
+      "screenshot": "docs/e2e/round6_ui_evidence/10_archive_generated.png"
+    }
+  },
+  "fail": [],
+  "evaluate_requests": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8903/api/mining/v15/reclamation/evaluate",
+      "body": "{\"project_id\":\"Pc2134b7655\",\"parcel_id\":\"R-R6-UI\",\"name\":\"页面验收-一号采坑\",\"implementation_date\":\"2025-04-15\",\"indices\":[\"FVC\",\"BSI\"],\"before\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"after\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"current\":{\"scene_id\":\"SAMPLE_P4\",\"date\":\"2025-04-10\"},\"scope\":\"zone\",\"zone_id\":\"Z010c62cda7\",\"control\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"}}"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8903/api/mining/v15/reclamation/evaluate",
+      "body": "{\"project_id\":\"Pc2134b7655\",\"parcel_id\":\"R-R6-UI\",\"name\":\"页面验收-一号采坑\",\"implementation_date\":\"2025-04-15\",\"indices\":[\"FVC\",\"BSI\"],\"before\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"after\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"current\":{\"scene_id\":\"SAMPLE_P4\",\"date\":\"2025-04-10\"},\"scope\":\"zone\",\"zone_id\":\"Z010c62cda7\",\"options\":{\"params\":{\"FVC\":{\"endmember\":\"auto\"}}},\"control\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"}}"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8903/api/mining/v15/reclamation/evaluate",
+      "body": "{\"project_id\":\"Pc2134b7655\",\"parcel_id\":\"R-R6-UI\",\"name\":\"页面验收-一号采坑\",\"implementation_date\":\"2025-04-15\",\"indices\":[\"FVC\",\"BSI\"],\"before\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"after\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"current\":{\"scene_id\":\"SAMPLE_P4\",\"date\":\"2025-04-10\"},\"scope\":\"zone\",\"zone_id\":\"Z010c62cda7\",\"options\":{\"params\":{\"FVC\":{\"endmember\":\"fixed\",\"soil\":0.05,\"veg\":0.85}}},\"control\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"}}"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8903/api/mining/v15/reclamation/evaluate",
+      "body": "{\"project_id\":\"Pc2134b7655\",\"parcel_id\":\"R-R6-UI\",\"name\":\"页面验收-一号采坑\",\"implementation_date\":\"2025-04-15\",\"indices\":[\"FVC\",\"BSI\"],\"before\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"after\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"current\":{\"scene_id\":\"SAMPLE_P4\",\"date\":\"2025-04-10\"},\"scope\":\"zone\",\"zone_id\":\"Z010c62cda7\",\"options\":{\"params\":{\"FVC\":{\"endmember\":\"fixed\",\"soil\":0.05,\"veg\":0.85}}},\"save_project_params\":true,\"control\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"}}"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8903/api/mining/v15/reclamation/evaluate",
+      "body": "{\"project_id\":\"Pc2134b7655\",\"parcel_id\":\"R-R6-UI\",\"name\":\"页面验收-一号采坑\",\"implementation_date\":\"2025-04-15\",\"indices\":[\"FVC\",\"BSI\"],\"before\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"after\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"},\"current\":{\"scene_id\":\"SAMPLE_P4\",\"date\":\"2025-04-10\"},\"scope\":\"zone\",\"zone_id\":\"Z010c62cda7\",\"control\":{\"scene_id\":\"SAMPLE_P1\",\"date\":\"2025-01-10\"}}"
+    }
+  ],
+  "bad_responses": [],
+  "console_errors": [],
+  "ok": true,
+  "finished": "2026-12-16 14:22:59"
+}

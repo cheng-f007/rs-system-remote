@@ -1,0 +1,217 @@
+{
+  "patches": [
+    {
+      "patch_id": "c011b1a327277b75",
+      "tracking_id": "03780804261378ac",
+      "geometry_fingerprint": "f9ee9541f8f08830",
+      "before_period": "2025-01",
+      "after_period": "2025-02",
+      "project": "Pc2134b7655",
+      "rule": "reclamation",
+      "rule_label": "复垦恢复",
+      "rule_version": "v1.5-trial-1",
+      "trial": true,
+      "zone_id": "Z010c62cda7",
+      "zone_name": "一号采坑",
+      "date": "2025-02",
+      "centroid_x": 116.302,
+      "centroid_y": 39.938,
+      "centroid_lon": 116.30199999999998,
+      "centroid_lat": 39.9384,
+      "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+      "area_m2": 24294.1035,
+      "area": 24294.103517,
+      "unit": "m2",
+      "pixels": 64,
+      "before": {
+        "NDVI": [
+          -0.391304,
+          0.833333
+        ],
+        "BSI": [
+          0.52,
+          -0.6
+        ],
+        "FVC": [
+          0.0,
+          0.979167
+        ],
+        "MNDWI": [
+          null,
+          null
+        ],
+        "LST": [
+          null,
+          null
+        ]
+      },
+      "diff": {
+        "NDVI": 1.224637,
+        "BSI": -1.12,
+        "FVC": 0.979167,
+        "MNDWI": null,
+        "LST": null
+      },
+      "source": "",
+      "confidence": "高·试算（阈值未经实地标定）",
+      "quality": "ok",
+      "batch": "run_20261216_142026_91d5",
+      "review_status": "pending",
+      "review_history": [],
+      "evidence": {
+        "before_png": null,
+        "after_png": null
+      },
+      "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              116.3016,
+              39.94
+            ],
+            [
+              116.30239999999999,
+              39.94
+            ],
+            [
+              116.30239999999999,
+              39.9368
+            ],
+            [
+              116.3016,
+              39.9368
+            ],
+            [
+              116.3016,
+              39.94
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "rule_summary": {
+    "new_mining": {
+      "label": "新增采掘",
+      "candidate_pixels": 0,
+      "candidate_area": 0.0,
+      "noise_removed_pixels": 0,
+      "after_filter_pixels": 0,
+      "kept_pixels": 0,
+      "patches": 0,
+      "excluded_reasons": [
+        "需 NDVI+BSI"
+      ],
+      "hits": []
+    },
+    "new_dump": {
+      "label": "新增排土",
+      "candidate_pixels": 0,
+      "candidate_area": 0.0,
+      "noise_removed_pixels": 0,
+      "after_filter_pixels": 0,
+      "kept_pixels": 0,
+      "patches": 0,
+      "excluded_reasons": [
+        "需 BSI+FVC"
+      ],
+      "hits": []
+    },
+    "reclamation": {
+      "label": "复垦恢复",
+      "candidate_pixels": 64,
+      "candidate_area": 24294.103517,
+      "noise_removed_pixels": 0,
+      "after_filter_pixels": 64,
+      "kept_pixels": 64,
+      "patches": 1,
+      "excluded_reasons": [],
+      "hits": [
+        {
+          "patch_id": "c011b1a327277b75",
+          "rule": "reclamation",
+          "evidence": {
+            "NDVI": {
+              "before": -0.391304,
+              "after": 0.833333,
+              "diff": 1.224637
+            },
+            "BSI": {
+              "before": 0.52,
+              "after": -0.6,
+              "diff": -1.12
+            },
+            "FVC": {
+              "before": 0.0,
+              "after": 0.979167,
+              "diff": 0.979167
+            }
+          },
+          "excluded_conditions": [],
+          "rule_version": "v1.5-trial-1",
+          "trial": true
+        }
+      ]
+    },
+    "new_water": {
+      "label": "新增积水",
+      "candidate_pixels": 0,
+      "candidate_area": 0.0,
+      "noise_removed_pixels": 0,
+      "after_filter_pixels": 0,
+      "kept_pixels": 0,
+      "patches": 0,
+      "excluded_reasons": [
+        "需 MNDWI 或 NDWI"
+      ],
+      "hits": []
+    },
+    "veg_degradation": {
+      "label": "植被退化",
+      "candidate_pixels": 0,
+      "candidate_area": 0.0,
+      "noise_removed_pixels": 0,
+      "after_filter_pixels": 0,
+      "kept_pixels": 0,
+      "patches": 0,
+      "excluded_reasons": [
+        "需连续 3 期 NDVI/FVC"
+      ],
+      "hits": []
+    },
+    "thermal_anomaly": {
+      "label": "热异常",
+      "candidate_pixels": 0,
+      "candidate_area": 0.0,
+      "noise_removed_pixels": 0,
+      "after_filter_pixels": 0,
+      "kept_pixels": 0,
+      "patches": 0,
+      "excluded_reasons": [
+        "需 LST 与同期基线"
+      ],
+      "hits": []
+    }
+  },
+  "baseline_provenance": {
+    "target_run_id": "run_20261216_142026_91d5",
+    "target_period": "2025-02",
+    "target_period_end": "2025-02-28",
+    "target_imaging_dates": [
+      "2025-02-10"
+    ],
+    "target_boundary_version": 1,
+    "target_boundary_retrospective": false,
+    "baseline_run_id": "run_20261216_142023_2d02",
+    "baseline_period": "2025-01",
+    "baseline_period_end": "2025-01-31",
+    "baseline_imaging_dates": [
+      "2025-01-10"
+    ],
+    "baseline_boundary_version": 1,
+    "baseline_boundary_retrospective": false
+  },
+  "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。"
+}

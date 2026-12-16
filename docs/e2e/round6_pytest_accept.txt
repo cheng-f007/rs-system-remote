@@ -1,0 +1,12 @@
+zone_id omitted, parcel_id equals known zone 400 None
+.2026-12-16 14:16:28,094 INFO [rs-system] reclamation scope: mode=zone source=explicit requested=zone project=P1628388a63 zone=Zaed7853b95 geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+2026-12-16 14:16:28,094 INFO [rs-system] reclamation params: version=ps-f8039dc9c917 method=auto source=defaults project=P1628388a63 zone=Zaed7853b95
+2026-12-16 14:16:28,116 INFO [rs-system] reclamation scope: mode=zone source=explicit requested=zone project=P1628388a63 zone=Zaed7853b95 geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+2026-12-16 14:16:28,116 INFO [rs-system] reclamation params: version=ps-2a4b106b4509 method=auto source=defaults project=P1628388a63 zone=Zaed7853b95
+2026-12-16 14:16:28,143 INFO [rs-system] reclamation scope: mode=zone source=explicit requested=zone project=P1628388a63 zone=Zaed7853b95 geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+2026-12-16 14:16:28,143 INFO [rs-system] reclamation params: version=ps-47ecf9439e58 method=fixed source=request project=P1628388a63 zone=Zaed7853b95
+{} 256 68.75
+{'mask': 'none'} 256 68.75
+{'mask': 'none', 'params': {'FVC': {'endmember': 'fixed', 'soil': 0.05, 'veg': 0.85}}} 256 67.3177
+.
+2 passed in 1.89s

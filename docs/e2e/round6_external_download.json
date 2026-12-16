@@ -1,0 +1,674 @@
+{
+  "generated": "2026-12-16 14:30:56",
+  "purpose": "R4-03 真实两源（Sentinel-2 CDSE / Landsat-8 USGS M2M）下载与缓存复用验证记录",
+  "isolation": {
+    "dest_root": "G:/rs_system/_review_work/round6/ext/dl",
+    "state_dir": "G:/rs_system/_review_work/round6/ext/data",
+    "note": "下载目标、场景登记与资产缓存均在隔离目录；生产 data/ 未写入；凭据从既有加密配置读取，未输出/未落盘任何明文。"
+  },
+  "credentials": {
+    "sentinel_username_set": true,
+    "sentinel_password_set": true,
+    "landsat_username_set": true,
+    "landsat_token_set": true,
+    "note": "仅登记布尔状态，不含任何凭据内容"
+  },
+  "live_search": {
+    "sentinel_cdse_extra_march": {
+      "bbox": [
+        109.2554,
+        38.2609,
+        109.4154,
+        38.4209
+      ],
+      "window": "2025-02-20~2025-04-07",
+      "max_cloud": 25,
+      "count": 6,
+      "note": "为形成更长变化间隔（2025-03-23→2025-04-14）追加下载 S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE（id 62402463-f6a8-42ed-ba19-547ad0997561，云量 1.86）"
+    },
+    "sentinel_cdse": {
+      "bbox": [
+        109.2554,
+        38.2609,
+        109.4154,
+        38.4209
+      ],
+      "window": "2025-04-01~2025-05-10",
+      "max_cloud": 20,
+      "count": 3,
+      "items": [
+        {
+          "id": "79f30c3d-c4c0-4aa4-9688-2c010a22444d",
+          "name": "S2B_MSIL2A_20250417T032519_N0511_R018_T49SCC_20250417T083022.SAFE",
+          "date": "2025-04-17",
+          "cloud": 4.42
+        },
+        {
+          "id": "9bcdf0ad-2f27-4698-b703-85afa22b96ec",
+          "name": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+          "date": "2025-04-14",
+          "cloud": 0.01
+        },
+        {
+          "id": "0d4ac854-4ca5-418c-9604-48630ddb4c52",
+          "name": "S2B_MSIL2A_20250407T032519_N0511_R018_T49SCC_20250407T053307.SAFE",
+          "date": "2025-04-07",
+          "cloud": 1.48
+        }
+      ]
+    },
+    "landsat_m2m": {
+      "bbox": [
+        109.25,
+        38.26,
+        109.42,
+        38.43
+      ],
+      "window": "2025-04-01~2025-05-10",
+      "max_cloud": 20,
+      "count": 9,
+      "selected": {
+        "id": "LC81270332025113LGN00",
+        "name": "LC08_L2SP_127033_20250423_20250429_02_T1",
+        "date": "2025-04-23",
+        "cloud": 2
+      }
+    }
+  },
+  "downloads": [
+    {
+      "key": "sentinel_s2a_20250414",
+      "kind": "sentinel",
+      "ok": true,
+      "elapsed_s": 95.3,
+      "product_id": "9bcdf0ad-2f27-4698-b703-85afa22b96ec",
+      "name": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+      "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+      "date": "2025-04-14",
+      "provider": null,
+      "bytes_on_disk": 599144922,
+      "file_count": 7,
+      "total_sha256_of_files": "7e415d981cbc4fdbda3bb681af3d6a522fb9bcf39c4bae79ebf456466a3369d2",
+      "files": [
+        {
+          "name": "T49SCC_20250414T033151_B02_10m.jp2",
+          "bytes": 126365214,
+          "sha256": "f87a04e1c25a123d11f45a626aaa6aed0d4353d092f204f3bc75134b1eadffd0"
+        },
+        {
+          "name": "T49SCC_20250414T033151_B03_10m.jp2",
+          "bytes": 133698246,
+          "sha256": "eb5a627e56e677800f602d545615be94fcaa6497a4c239336637e77bf0bcd07c"
+        },
+        {
+          "name": "T49SCC_20250414T033151_B04_10m.jp2",
+          "bytes": 135597639,
+          "sha256": "1dc4785a155ea4139a41bb15c31a44de09a8a064231c80d0825f96ed9606a59d"
+        },
+        {
+          "name": "T49SCC_20250414T033151_B08_10m.jp2",
+          "bytes": 135515920,
+          "sha256": "d5ed694d51dae761192f377124e6fe67e96219e7aadc360898d5d1228031a149"
+        },
+        {
+          "name": "T49SCC_20250414T033151_B11_20m.jp2",
+          "bytes": 33838059,
+          "sha256": "0a19ca691f13606118e06398bbaea3e227cb949fba5c3a02b33a051a00f90aad"
+        },
+        {
+          "name": "T49SCC_20250414T033151_B12_20m.jp2",
+          "bytes": 33891619,
+          "sha256": "1e5642ef7c2468c58d1a4fb98953bc504f8adf51b403638f978dd8a58fbfcb10"
+        },
+        {
+          "name": "T49SCC_20250414T033151_SCL_20m.jp2",
+          "bytes": 238225,
+          "sha256": "480874fad2574dfbb4afa82dd4188559704f02e5b807b08a1470f8563edab5cf"
+        }
+      ]
+    },
+    {
+      "key": "sentinel_s2b_20250407",
+      "kind": "sentinel",
+      "ok": true,
+      "elapsed_s": 127.8,
+      "product_id": "0d4ac854-4ca5-418c-9604-48630ddb4c52",
+      "name": "S2B_MSIL2A_20250407T032519_N0511_R018_T49SCC_20250407T053307.SAFE",
+      "scene_id": "S2B_MSIL2A_20250407T032519_N0511_R018_T49SCC_20250407T053307.SAFE",
+      "date": "2025-04-07",
+      "provider": null,
+      "bytes_on_disk": 608435619,
+      "file_count": 7,
+      "total_sha256_of_files": "e79e6ebee17125c864d9aa4d477b3f9a63816b9636f73ef4cebfff5ae7dbb4ff",
+      "files": [
+        {
+          "name": "T49SCC_20250407T032519_B02_10m.jp2",
+          "bytes": 134036404,
+          "sha256": "2577a3ffef52dd9dfe31750d55dce0801c24f6a1d875112e6e834783b477388f"
+        },
+        {
+          "name": "T49SCC_20250407T032519_B03_10m.jp2",
+          "bytes": 135339570,
+          "sha256": "35353522286b583d9adc8811c631f216de43a6d6470f368719c96efd2625083e"
+        },
+        {
+          "name": "T49SCC_20250407T032519_B04_10m.jp2",
+          "bytes": 135404608,
+          "sha256": "ae2bdd243793f66c0954cba3663adafb8151d83eb3fb9e18c519d01dadbd5c5c"
+        },
+        {
+          "name": "T49SCC_20250407T032519_B08_10m.jp2",
+          "bytes": 135557189,
+          "sha256": "2e978267728f1f1a776c2e8f3ee5eb873d318941baed422ab7da60b8c3b3e9e3"
+        },
+        {
+          "name": "T49SCC_20250407T032519_B11_20m.jp2",
+          "bytes": 33901662,
+          "sha256": "b6ca723426ee4cbf6c7d26712fb9bc62d64fd373077d321b61073610fd6e2100"
+        },
+        {
+          "name": "T49SCC_20250407T032519_B12_20m.jp2",
+          "bytes": 33913370,
+          "sha256": "5e7d593076150e27f3bda321e24627428fcf522a855304196322783470e5f31e"
+        },
+        {
+          "name": "T49SCC_20250407T032519_SCL_20m.jp2",
+          "bytes": 282816,
+          "sha256": "d4105d60e691ec781ae31c60d985605a30f1a136387eede4f22e3df72dd85009"
+        }
+      ]
+    },
+    {
+      "key": "landsat_lc08_20250423",
+      "kind": "landsat",
+      "ok": true,
+      "elapsed_s": 144.9,
+      "product_id": "LC08_L2SP_127033_20250423_20250429_02_T1",
+      "name": "LC08_L2SP_127033_20250423_20250429_02_T1",
+      "scene_id": "LC81270332025113LGN00",
+      "date": "2025-04-23",
+      "provider": "usgs-m2m",
+      "bytes_on_disk": 852733379,
+      "file_count": 24,
+      "total_sha256_of_files": "5a3111fb0571b11d41454ee3e0a1a8f3bd26ff053380bb3c4b50b82819b76d49",
+      "files": [
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ANG.txt",
+          "bytes": 117392,
+          "sha256": "d7da8b5472f7d9c261a2a862f96dee1021c9f8459dd93bb4e210b6f4535e8a0b"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_MTL.json",
+          "bytes": 18706,
+          "sha256": "f58ff595a1bb279fb737ffb346b9a1446347fdf1792da141b64e982294fee4db"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_MTL.txt",
+          "bytes": 15411,
+          "sha256": "522be23d2013b22f380091e24af5c9e8a883e0a414462437221d7e6dae5cbcfa"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_MTL.xml",
+          "bytes": 22713,
+          "sha256": "f769f6a6a5e9b9850fbdbee94303d38ab8fa9db79ce6baae3eae5a057bbd71da"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_QA_PIXEL.TIF",
+          "bytes": 1134672,
+          "sha256": "31a5d7a902344646096d4f0867e94f77ae529eab79a950977f5b559ec3eab89d"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_SR_B2.TIF",
+          "bytes": 86602899,
+          "sha256": "5a3432df25e4a729ea913a58db2a18212168d634b887a7366695c7dc268c8da3"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_SR_B3.TIF",
+          "bytes": 90244367,
+          "sha256": "68be95413d94e2e08141a13f80ff236a1dca8545fa35013e04ddcb8ffdfa96ce"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_SR_B4.TIF",
+          "bytes": 93177105,
+          "sha256": "9d82cd07b827cb8b3542e47d57c8fc0483f60ff641af11a63e012d76b4799d5e"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_SR_B5.TIF",
+          "bytes": 94055320,
+          "sha256": "daeb569846cc211d835584984785c53c3ccf2c6c7d191920d25c7467e749a957"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_SR_B6.TIF",
+          "bytes": 94880302,
+          "sha256": "c6410caa2f7dbe7a7dfd2d7eb8eb27e70169d0acb88b05b5ab0c289221226ac3"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_SR_B7.TIF",
+          "bytes": 95294878,
+          "sha256": "b0acb863a7d8d80694e0f7741975307d91547ab62493ef78c504ecd98660436e"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_SR_stac.json",
+          "bytes": 46362,
+          "sha256": "c1a9c4a7115159ab7a17a1e08f5019e52cfa25de110985838c425213cb7e971b"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_ATRAN.TIF",
+          "bytes": 21083601,
+          "sha256": "9991fcda53e23e4a92fca998040078540ab7e93716bfc4d3ab8324e15cda5481"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_B10.TIF",
+          "bytes": 84329131,
+          "sha256": "00db455fbda862631bdf713ca59af458ae06583a9fd523696f3e82bb3150155c"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_CDIST.TIF",
+          "bytes": 22999895,
+          "sha256": "775c1214b56af3a3835fa53a80f149d32f50cde8778097b96c5e9fa045e800a4"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_DRAD.TIF",
+          "bytes": 12673038,
+          "sha256": "7fc1516532fe0acea09ba2321ffe3a58caf63d4ab23a50b24073f3a2af6a68fe"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_EMIS.TIF",
+          "bytes": 19507039,
+          "sha256": "cb62ca1dc57d2b946201816edf0849e9c82bc1ecfc70338a68c3045d8b2d99d1"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_EMSD.TIF",
+          "bytes": 14574952,
+          "sha256": "ec81a67f2edb2b2a26c44fecaf30f4f7592fb20e930a6170d937e9e05bd8f87c"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_QA.TIF",
+          "bytes": 24621638,
+          "sha256": "41bef014adfdb49cd0d4884e77eefa857b2623e9220851a302eaa0d63318a19e"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_TRAD.TIF",
+          "bytes": 78481421,
+          "sha256": "f7c109b6f897708680fe3bcebdc9564f066446f2dbf06f273d54c89f6cff47b2"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_URAD.TIF",
+          "bytes": 18735724,
+          "sha256": "77f08ddc45514f1101f9920f61d21a572b48a7b5eb3926ecf79d632b417d6e66"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_ST_stac.json",
+          "bytes": 41313,
+          "sha256": "7e84b449178969c9cbc9b5086969da20ef08bbc0d3b9f9767793e23bb41d501f"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_thumb_large.jpeg",
+          "bytes": 66296,
+          "sha256": "0e4e2cd60d4c57f6673095807761eec365cad7aafb751a762b9e11418d69fa29"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1_thumb_small.jpeg",
+          "bytes": 9204,
+          "sha256": "1b6fd5ffc0a51fe1552da88fc056fc0607b0431c1240fe5ff677ed7c0137758a"
+        }
+      ]
+    },
+    {
+      "key": "sentinel_s2c_20250323",
+      "kind": "sentinel",
+      "ok": true,
+      "elapsed_s": 77.5,
+      "product_id": "62402463-f6a8-42ed-ba19-547ad0997561",
+      "name": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+      "scene_id": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+      "date": "2025-03-23",
+      "provider": null,
+      "bytes_on_disk": 588315937,
+      "file_count": 7,
+      "total_sha256_of_files": "9ee51fdd15d21db1863354421f9c1df65af6d6d3b7f6bf7823ab3889f926617b",
+      "files": [
+        {
+          "name": "T49SCC_20250323T032541_B02_10m.jp2",
+          "bytes": 124143860,
+          "sha256": "c9d0952a15a9404e660772161e7f1601611b500b9db9ebe4f4f2acb43e29b390"
+        },
+        {
+          "name": "T49SCC_20250323T032541_B03_10m.jp2",
+          "bytes": 130373794,
+          "sha256": "c2b451d8f0a7c134c45017706bcaf6eb5471f61eeba71e52be0ff82810f205c5"
+        },
+        {
+          "name": "T49SCC_20250323T032541_B04_10m.jp2",
+          "bytes": 132916375,
+          "sha256": "6d6924c416fee901927d091258a0eef72712c8a74dad14762ae716f3f6d6a464"
+        },
+        {
+          "name": "T49SCC_20250323T032541_B08_10m.jp2",
+          "bytes": 132770397,
+          "sha256": "536eecc5090c47bc1cf6b3fead4544753fe7bdc209f0772610c0fd208e437435"
+        },
+        {
+          "name": "T49SCC_20250323T032541_B11_20m.jp2",
+          "bytes": 33822489,
+          "sha256": "347ffc79ee29a664c564d36003e9dad3456ef653a0a16c3154945b68e752fd02"
+        },
+        {
+          "name": "T49SCC_20250323T032541_B12_20m.jp2",
+          "bytes": 33833168,
+          "sha256": "114a1d76717df40319c4f7a173435fd9a82fc24b91be3897b1a6465256b455c9"
+        },
+        {
+          "name": "T49SCC_20250323T032541_SCL_20m.jp2",
+          "bytes": 455854,
+          "sha256": "0d98a9426e38450d7a86776d87ac9a231d505b1ec8e1cb9e5dd11abe5eb2d4b5"
+        }
+      ]
+    }
+  ],
+  "cache_reuse": {
+    "indices_for_plan": [
+      "ndvi",
+      "fvc",
+      "rsei",
+      "evi"
+    ],
+    "plan_note": "NDVI/FVC 需 red+nir；BSI 需 red+nir+swir1+blue，jobs.INDEX_BANDS 未单列 bsi，故用 rsei(red/nir/green/swir1)+evi(red/nir/blue) 取并集覆盖 BSI 波段",
+    "asset_cache_file": "G:/rs_system/_review_work/round6/ext/data/asset_cache.json",
+    "scenes": {
+      "S2B_MSIL2A_20250407T032519_N0511_R018_T49SCC_20250407T053307.SAFE": {
+        "source": "sentinel",
+        "date": "2025-04-07",
+        "bands_indexed": 7,
+        "asset_plan": {
+          "necessary": [
+            "red",
+            "nir",
+            "green",
+            "swir1",
+            "blue",
+            "scl"
+          ],
+          "cached": [
+            "red",
+            "nir",
+            "green",
+            "swir1",
+            "blue",
+            "scl"
+          ],
+          "missing": [],
+          "needs_update": [],
+          "need_download": []
+        },
+        "cache_verify": {
+          "blue": {
+            "ok": true,
+            "size": 134036404,
+            "reason": null
+          },
+          "green": {
+            "ok": true,
+            "size": 135339570,
+            "reason": null
+          },
+          "red": {
+            "ok": true,
+            "size": 135404608,
+            "reason": null
+          },
+          "nir": {
+            "ok": true,
+            "size": 135557189,
+            "reason": null
+          },
+          "swir1": {
+            "ok": true,
+            "size": 33901662,
+            "reason": null
+          },
+          "swir2": {
+            "ok": true,
+            "size": 33913370,
+            "reason": null
+          },
+          "scl": {
+            "ok": true,
+            "size": 282816,
+            "reason": null
+          }
+        },
+        "asset_plan_repeat": {
+          "need_download": [],
+          "cached_count": 6
+        }
+      },
+      "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE": {
+        "source": "sentinel",
+        "date": "2025-04-14",
+        "bands_indexed": 7,
+        "asset_plan": {
+          "necessary": [
+            "red",
+            "nir",
+            "green",
+            "swir1",
+            "blue",
+            "scl"
+          ],
+          "cached": [
+            "red",
+            "nir",
+            "green",
+            "swir1",
+            "blue",
+            "scl"
+          ],
+          "missing": [],
+          "needs_update": [],
+          "need_download": []
+        },
+        "cache_verify": {
+          "blue": {
+            "ok": true,
+            "size": 126365214,
+            "reason": null
+          },
+          "green": {
+            "ok": true,
+            "size": 133698246,
+            "reason": null
+          },
+          "red": {
+            "ok": true,
+            "size": 135597639,
+            "reason": null
+          },
+          "nir": {
+            "ok": true,
+            "size": 135515920,
+            "reason": null
+          },
+          "swir1": {
+            "ok": true,
+            "size": 33838059,
+            "reason": null
+          },
+          "swir2": {
+            "ok": true,
+            "size": 33891619,
+            "reason": null
+          },
+          "scl": {
+            "ok": true,
+            "size": 238225,
+            "reason": null
+          }
+        },
+        "asset_plan_repeat": {
+          "need_download": [],
+          "cached_count": 6
+        }
+      },
+      "LC81270332025113LGN00": {
+        "source": "landsat",
+        "date": "2025-04-23",
+        "bands_indexed": 8,
+        "asset_plan": {
+          "necessary": [
+            "red",
+            "nir",
+            "green",
+            "swir1",
+            "blue",
+            "qa"
+          ],
+          "cached": [
+            "red",
+            "nir",
+            "green",
+            "swir1",
+            "blue",
+            "qa"
+          ],
+          "missing": [],
+          "needs_update": [],
+          "need_download": []
+        },
+        "cache_verify": {
+          "qa": {
+            "ok": true,
+            "size": 1134672,
+            "reason": null
+          },
+          "blue": {
+            "ok": true,
+            "size": 86602899,
+            "reason": null
+          },
+          "green": {
+            "ok": true,
+            "size": 90244367,
+            "reason": null
+          },
+          "red": {
+            "ok": true,
+            "size": 93177105,
+            "reason": null
+          },
+          "nir": {
+            "ok": true,
+            "size": 94055320,
+            "reason": null
+          },
+          "swir1": {
+            "ok": true,
+            "size": 94880302,
+            "reason": null
+          },
+          "swir2": {
+            "ok": true,
+            "size": 95294878,
+            "reason": null
+          },
+          "st": {
+            "ok": true,
+            "size": 21083601,
+            "reason": null
+          }
+        },
+        "asset_plan_repeat": {
+          "need_download": [],
+          "cached_count": 6
+        }
+      },
+      "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE": {
+        "source": "sentinel",
+        "date": "2025-03-23",
+        "bands_indexed": 7,
+        "asset_plan": {
+          "necessary": [
+            "red",
+            "nir",
+            "green",
+            "swir1",
+            "blue",
+            "scl"
+          ],
+          "cached": [
+            "red",
+            "nir",
+            "green",
+            "swir1",
+            "blue",
+            "scl"
+          ],
+          "missing": [],
+          "needs_update": [],
+          "need_download": []
+        },
+        "cache_verify": {
+          "blue": {
+            "ok": true,
+            "size": 124143860,
+            "reason": null
+          },
+          "green": {
+            "ok": true,
+            "size": 130373794,
+            "reason": null
+          },
+          "red": {
+            "ok": true,
+            "size": 132916375,
+            "reason": null
+          },
+          "nir": {
+            "ok": true,
+            "size": 132770397,
+            "reason": null
+          },
+          "swir1": {
+            "ok": true,
+            "size": 33822489,
+            "reason": null
+          },
+          "swir2": {
+            "ok": true,
+            "size": 33833168,
+            "reason": null
+          },
+          "scl": {
+            "ok": true,
+            "size": 455854,
+            "reason": null
+          }
+        },
+        "asset_plan_repeat": {
+          "need_download": [],
+          "cached_count": 6
+        }
+      }
+    },
+    "repeat_download": {
+      "sentinel": {
+        "product": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+        "elapsed_s": 8.4,
+        "bytes_on_disk": 599144922,
+        "skipped_band_files_expected": 7,
+        "note": "完整 JP2 文件按大小校验跳过，仅元数据请求"
+      },
+      "landsat": {
+        "product": "LC08_L2SP_127033_20250423_20250429_02_T1",
+        "elapsed_s": 3.42,
+        "bytes_on_disk": 852733379,
+        "note": "目录已有完整红/近红波段，跳过整包下载"
+      }
+    },
+    "ok": true,
+    "problems": []
+  },
+  "problems": [],
+  "ok": true,
+  "files_verified": 45
+}

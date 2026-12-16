@@ -1,0 +1,30 @@
+{
+  "Pc2134b7655|c011b1a327277b75": {
+    "patch_id": "c011b1a327277b75",
+    "project": "Pc2134b7655",
+    "rule": "reclamation",
+    "rule_label": "复垦恢复",
+    "review_status": "confirmed",
+    "review_label": "确认",
+    "review_reason": "样包现场核查确认（仅2月）",
+    "review_history": [
+      {
+        "from": "pending",
+        "to": "confirmed",
+        "category": "reclamation",
+        "reason": "样包现场核查确认（仅2月）",
+        "field_evidence": null,
+        "reviewer": "二轮样包验收员",
+        "time": "2026-12-16T06:20:28+00:00",
+        "version": 2
+      }
+    ],
+    "tracking_id": "03780804261378ac",
+    "before_period": "2025-01",
+    "after_period": "2025-02",
+    "date": "2025-02",
+    "rule_version": "v1.5-trial-1",
+    "geometry_fingerprint": "f9ee9541f8f08830",
+    "updated": "2026-12-16T06:20:28+00:00"
+  }
+}

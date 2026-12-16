@@ -1,0 +1,723 @@
+{
+  "generated": "2026-12-16 14:34:19",
+  "purpose": "R4-03 单源多期核对：真实 Sentinel-2 L2A 同瓦片（T49SCC）两期，真实流程适配器 + 产品接口，核对 NDVI/FVC/BSI、分区面积、变化图斑与报告",
+  "data": {
+    "source": "sentinel-2",
+    "scenes": [
+      {
+        "period": "2025-03-23",
+        "scene_id": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+        "date": "2025-03-23",
+        "product_id": "62402463-f6a8-42ed-ba19-547ad0997561",
+        "download_key": "sentinel_s2c_20250323",
+        "download_ok": true,
+        "download_elapsed_s": 77.5,
+        "download_bytes": 588315937,
+        "download_file_count": 7
+      },
+      {
+        "period": "2025-04-14",
+        "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+        "date": "2025-04-14",
+        "product_id": "9bcdf0ad-2f27-4698-b703-85afa22b96ec",
+        "download_key": "sentinel_s2a_20250414",
+        "download_ok": true,
+        "download_elapsed_s": 95.3,
+        "download_bytes": 599144922,
+        "download_file_count": 7
+      }
+    ],
+    "download_records": {
+      "before": {
+        "key": "sentinel_s2c_20250323",
+        "elapsed_s": 77.5,
+        "bytes_on_disk": 588315937,
+        "file_count": 7,
+        "scene": {
+          "scene_id": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+          "name": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+          "source": "sentinel",
+          "date": "2025-03-23",
+          "product_id": "62402463-f6a8-42ed-ba19-547ad0997561",
+          "provider": null,
+          "root": "G:\\rs_system\\_review_work\\round6\\ext\\dl\\S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE"
+        }
+      },
+      "after": {
+        "key": "sentinel_s2a_20250414",
+        "elapsed_s": 95.3,
+        "bytes_on_disk": 599144922,
+        "file_count": 7,
+        "scene": {
+          "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+          "name": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+          "source": "sentinel",
+          "date": "2025-04-14",
+          "product_id": "9bcdf0ad-2f27-4698-b703-85afa22b96ec",
+          "provider": null,
+          "root": "G:\\rs_system\\_review_work\\round6\\ext\\dl\\S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE"
+        }
+      },
+      "other_downloaded": {
+        "key": "landsat_lc08_20250423",
+        "elapsed_s": 144.9,
+        "bytes_on_disk": 852733379,
+        "file_count": 24,
+        "scene": {
+          "scene_id": "LC81270332025113LGN00",
+          "name": "LC08_L2SP_127033_20250423_20250429_02_T1",
+          "source": "landsat",
+          "date": "2025-04-23",
+          "product_id": "LC08_L2SP_127033_20250423_20250429_02_T1",
+          "provider": "usgs-m2m",
+          "root": "G:\\rs_system\\_review_work\\round6\\ext\\dl\\LC08_L2SP_127033_20250423_20250429_02_T1"
+        }
+      }
+    },
+    "isolation": "G:/rs_system/_review_work/round6/ext/mp（隔离状态/结果/导出；未写生产 data/）"
+  },
+  "single_source_check": {
+    "source": "sentinel-2",
+    "periods": [
+      {
+        "period": "2025-03-23",
+        "scene_id": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+        "date": "2025-03-23",
+        "product_id": "62402463-f6a8-42ed-ba19-547ad0997561",
+        "stats": {
+          "NDVI": {
+            "tif": "03_results/__runs__/Pd55d07791b/run_20261216_143107_893c/S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE/NDVI/NDVI.tif",
+            "mean_zone": 0.143742,
+            "zone_pixels": 9705,
+            "shape": [
+              219,
+              179
+            ]
+          },
+          "FVC": {
+            "tif": "03_results/__runs__/Pd55d07791b/run_20261216_143107_893c/S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE/FVC@07dc2ba4/FVC.tif",
+            "mean_zone": 0.117184,
+            "zone_pixels": 9705,
+            "shape": [
+              219,
+              179
+            ]
+          },
+          "BSI": {
+            "tif": "03_results/__runs__/Pd55d07791b/run_20261216_143107_893c/S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE/BSI/BSI.tif",
+            "mean_zone": 0.198848,
+            "zone_pixels": 9705,
+            "shape": [
+              219,
+              179
+            ]
+          },
+          "zone_area": {
+            "mask_pixels": 9705,
+            "pixel_area_m2": 100.0,
+            "mask_area_m2": 970500.0,
+            "crs": "EPSG:32649",
+            "pixel_size_m": [
+              10.0,
+              10.0
+            ]
+          },
+          "patches": {
+            "step_status": "skipped",
+            "count": 0,
+            "total_area_m2": 0,
+            "outputs": {}
+          }
+        }
+      },
+      {
+        "period": "2025-04-14",
+        "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+        "date": "2025-04-14",
+        "product_id": "9bcdf0ad-2f27-4698-b703-85afa22b96ec",
+        "stats": {
+          "NDVI": {
+            "tif": "03_results/__runs__/Pd55d07791b/run_20261216_143109_99f2/S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE/NDVI/NDVI.tif",
+            "mean_zone": 0.151537,
+            "zone_pixels": 9705,
+            "shape": [
+              219,
+              179
+            ]
+          },
+          "FVC": {
+            "tif": "03_results/__runs__/Pd55d07791b/run_20261216_143109_99f2/S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE/FVC@07dc2ba4/FVC.tif",
+            "mean_zone": 0.127035,
+            "zone_pixels": 9705,
+            "shape": [
+              219,
+              179
+            ]
+          },
+          "BSI": {
+            "tif": "03_results/__runs__/Pd55d07791b/run_20261216_143109_99f2/S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE/BSI/BSI.tif",
+            "mean_zone": 0.211545,
+            "zone_pixels": 9705,
+            "shape": [
+              219,
+              179
+            ]
+          },
+          "zone_area": {
+            "mask_pixels": 9705,
+            "pixel_area_m2": 100.0,
+            "mask_area_m2": 970500.0,
+            "crs": "EPSG:32649",
+            "pixel_size_m": [
+              10.0,
+              10.0
+            ]
+          },
+          "patches": {
+            "step_status": "success",
+            "count": 0,
+            "total_area_m2": 0,
+            "outputs": {
+              "patches": [],
+              "count": 0,
+              "files": {
+                "json": "G:/rs_system/_review_work/round6/ext\\mp\\03_results\\mining\\flow\\run_20261216_143109_99f2\\patches\\patches_2025-04-14.json"
+              },
+              "profile": {
+                "height": 219,
+                "width": 179,
+                "crs": "EPSG:32649",
+                "transform": [
+                  10.0,
+                  0.0,
+                  350900.0,
+                  0.0,
+                  -10.0,
+                  4242110.0
+                ]
+              },
+              "zones_source": "project_zones",
+              "previous_run_id": "run_20261216_143107_893c",
+              "previous_period": "2025-03-23",
+              "baseline_provenance": {
+                "target_run_id": "run_20261216_143109_99f2",
+                "target_period": "2025-04-14",
+                "target_period_end": "2025-04-14",
+                "target_imaging_dates": [
+                  "2025-04-14"
+                ],
+                "target_boundary_version": 1,
+                "target_boundary_retrospective": false,
+                "baseline_run_id": "run_20261216_143107_893c",
+                "baseline_period": "2025-03-23",
+                "baseline_period_end": "2025-03-23",
+                "baseline_imaging_dates": [
+                  "2025-03-23"
+                ],
+                "baseline_boundary_version": 1,
+                "baseline_boundary_retrospective": false
+              },
+              "rule_summary": {
+                "new_mining": {
+                  "label": "新增采掘",
+                  "candidate_pixels": 3,
+                  "candidate_area": 300.0,
+                  "noise_removed_pixels": 3,
+                  "after_filter_pixels": 0,
+                  "kept_pixels": 0,
+                  "patches": 0,
+                  "excluded_reasons": [],
+                  "hits": []
+                },
+                "new_dump": {
+                  "label": "新增排土",
+                  "candidate_pixels": 11,
+                  "candidate_area": 1100.0,
+                  "noise_removed_pixels": 11,
+                  "after_filter_pixels": 0,
+                  "kept_pixels": 0,
+                  "patches": 0,
+                  "excluded_reasons": [],
+                  "hits": []
+                },
+                "reclamation": {
+                  "label": "复垦恢复",
+                  "candidate_pixels": 44,
+                  "candidate_area": 4400.0,
+                  "noise_removed_pixels": 35,
+                  "after_filter_pixels": 0,
+                  "kept_pixels": 0,
+                  "patches": 0,
+                  "excluded_reasons": [],
+                  "hits": []
+                },
+                "new_water": {
+                  "label": "新增积水",
+                  "candidate_pixels": 0,
+                  "candidate_area": 0.0,
+                  "noise_removed_pixels": 0,
+                  "after_filter_pixels": 0,
+                  "kept_pixels": 0,
+                  "patches": 0,
+                  "excluded_reasons": [
+                    "需 MNDWI 或 NDWI"
+                  ],
+                  "hits": []
+                },
+                "veg_degradation": {
+                  "label": "植被退化",
+                  "candidate_pixels": 0,
+                  "candidate_area": 0.0,
+                  "noise_removed_pixels": 0,
+                  "after_filter_pixels": 0,
+                  "kept_pixels": 0,
+                  "patches": 0,
+                  "excluded_reasons": [
+                    "需连续 3 期 NDVI/FVC"
+                  ],
+                  "hits": []
+                },
+                "thermal_anomaly": {
+                  "label": "热异常",
+                  "candidate_pixels": 0,
+                  "candidate_area": 0.0,
+                  "noise_removed_pixels": 0,
+                  "after_filter_pixels": 0,
+                  "kept_pixels": 0,
+                  "patches": 0,
+                  "excluded_reasons": [
+                    "需 LST 与同期基线"
+                  ],
+                  "hits": []
+                }
+              },
+              "disclaimer": "六类输出均为遥感线索，未经现场核查不得宣称成因或治理验收。",
+              "sub_status": [
+                {
+                  "rule": "new_mining",
+                  "count": 0,
+                  "trial": null,
+                  "excluded_reasons": []
+                },
+                {
+                  "rule": "new_dump",
+                  "count": 0,
+                  "trial": null,
+                  "excluded_reasons": []
+                },
+                {
+                  "rule": "reclamation",
+                  "count": 0,
+                  "trial": null,
+                  "excluded_reasons": []
+                },
+                {
+                  "rule": "new_water",
+                  "count": 0,
+                  "trial": null,
+                  "excluded_reasons": [
+                    "需 MNDWI 或 NDWI"
+                  ]
+                },
+                {
+                  "rule": "veg_degradation",
+                  "count": 0,
+                  "trial": null,
+                  "excluded_reasons": [
+                    "需连续 3 期 NDVI/FVC"
+                  ]
+                },
+                {
+                  "rule": "thermal_anomaly",
+                  "count": 0,
+                  "trial": null,
+                  "excluded_reasons": [
+                    "需 LST 与同期基线"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "deltas_current_minus_before": {
+      "NDVI": 0.007795,
+      "FVC": 0.009851,
+      "BSI": 0.012697
+    },
+    "zone": {
+      "zone_id": "Z67d56292dc",
+      "name": "实测区",
+      "geojson": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.3,
+              38.3
+            ],
+            [
+              109.31,
+              38.3
+            ],
+            [
+              109.31,
+              38.31
+            ],
+            [
+              109.3,
+              38.31
+            ],
+            [
+              109.3,
+              38.3
+            ]
+          ]
+        ]
+      }
+    },
+    "boundary": {
+      "boundary_id": "Bf1d2aa8f3a",
+      "bbox": [
+        109.295,
+        38.295,
+        109.315,
+        38.315
+      ]
+    },
+    "flow_steps": [
+      {
+        "period": "2025-03-23",
+        "scene_id": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+        "run_id": "run_20261216_143107_893c",
+        "status": "partial",
+        "elapsed_s": 1.1,
+        "steps": {
+          "search": "success",
+          "select": "success",
+          "download": "success",
+          "quality": "success",
+          "process": "success",
+          "stats": "success",
+          "patches": "skipped",
+          "report": "success"
+        }
+      },
+      {
+        "period": "2025-04-14",
+        "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+        "run_id": "run_20261216_143109_99f2",
+        "status": "success",
+        "elapsed_s": 1.1,
+        "steps": {
+          "search": "success",
+          "select": "success",
+          "download": "success",
+          "quality": "success",
+          "process": "success",
+          "stats": "success",
+          "patches": "success",
+          "report": "success"
+        }
+      }
+    ]
+  },
+  "reclamation_explicit_zone": {
+    "status": 200,
+    "scope": {
+      "mode": "zone",
+      "project_id": "Pd55d07791b",
+      "zone_id": "Z67d56292dc",
+      "zone_name": "实测区",
+      "requested_zone": "Z67d56292dc",
+      "parcel_id": "R-R6-REAL",
+      "geometry_source": "zone_geometry",
+      "explicit_full_extent": false,
+      "legacy_unscoped": false,
+      "requested_scope": "zone",
+      "compat_source": "explicit",
+      "legacy_inferred": false,
+      "geometry_crs": "EPSG:4326",
+      "raster_crs": "EPSG:32649",
+      "reprojected": true,
+      "mask_pixels": 9705,
+      "mask_area_m2": 970500.0
+    },
+    "params_version": "ps-47ecf9439e58",
+    "fvc_method": "fixed",
+    "params_snapshot": {
+      "schema": "rs-system-params-snapshot-v1",
+      "version": "ps-47ecf9439e58",
+      "project_id": "Pd55d07791b",
+      "source": "project",
+      "method": "fixed",
+      "method_label": "固定端元（soil=0.05, veg=0.85）",
+      "methods": {
+        "FVC": {
+          "method": "fixed",
+          "label": "固定端元（soil=0.05, veg=0.85）",
+          "mode": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "params": {
+            "endmember": "fixed",
+            "soil": 0.05,
+            "veg": 0.85
+          }
+        },
+        "BSI": {
+          "method": "defaults",
+          "label": "默认参数",
+          "params": {},
+          "formula": "((SWIR1 + RED) - (NIR + BLUE)) / ((SWIR1 + RED) + (NIR + BLUE))"
+        }
+      },
+      "indices": {
+        "FVC": {
+          "endmember": "fixed",
+          "soil": 0.05,
+          "veg": 0.85
+        },
+        "BSI": {}
+      },
+      "global": {
+        "mask": "none"
+      },
+      "resolved_endmembers": {
+        "before": {
+          "scene_id": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+          "date": "2025-03-23",
+          "method": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "version": "fvc-em-870d9d63"
+        },
+        "after": {
+          "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+          "date": "2025-04-14",
+          "method": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "version": "fvc-em-69503c09"
+        },
+        "current": {
+          "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+          "date": "2025-04-14",
+          "method": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "version": "fvc-em-69503c09"
+        },
+        "series_0": {
+          "scene_id": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+          "date": "2025-03-23",
+          "method": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "version": "fvc-em-870d9d63"
+        },
+        "series_1": {
+          "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+          "date": "2025-04-14",
+          "method": "fixed",
+          "soil": 0.05,
+          "veg": 0.85,
+          "version": "fvc-em-69503c09"
+        }
+      }
+    },
+    "zone_mapping": {
+      "project": "Pd55d07791b",
+      "parcel_id": "R-R6-REAL",
+      "zone_id": "Z67d56292dc",
+      "zone_name": "实测区",
+      "mapped": true,
+      "zones": [
+        {
+          "zone_id": "Z67d56292dc",
+          "zone_name": "实测区",
+          "type": "pit",
+          "version": 1
+        }
+      ],
+      "mode": "zone",
+      "geometry_source": "zone_geometry",
+      "explicit_full_extent": false,
+      "mask_pixels": 9705,
+      "mask_area_m2": 970500.0,
+      "geometry_crs": "EPSG:4326",
+      "raster_crs": "EPSG:32649",
+      "reprojected": true,
+      "compat_source": "explicit",
+      "params_version": "ps-47ecf9439e58"
+    },
+    "indicators": {
+      "fvc_increment": {
+        "value": 0.9851,
+        "unit": "百分点",
+        "computed": true,
+        "quality_label": "可靠",
+        "reason": null
+      },
+      "vegetation_recovery_area": {
+        "value": 1900.0,
+        "unit": "m2",
+        "computed": true,
+        "quality_label": "可靠",
+        "reason": null
+      },
+      "bare_soil_reduction_area": {
+        "value": 0.0,
+        "unit": "m2",
+        "computed": true,
+        "quality_label": "可靠",
+        "reason": null
+      },
+      "eco_quality_change": {
+        "value": null,
+        "unit": "RSEI差值",
+        "computed": false,
+        "quality_label": "不可计算",
+        "reason": "RSEI 模型/权重/归一化不一致或缺失，禁止跨期比较"
+      },
+      "relative_recovery_level": {
+        "value": null,
+        "unit": "百分点/无量纲",
+        "computed": false,
+        "quality_label": "不可计算",
+        "reason": "外围对照区不匹配或缺失（需同期、同传感器、同分辨率的自然植被对照）"
+      },
+      "recovery_stability": {
+        "value": null,
+        "unit": "无量纲",
+        "computed": false,
+        "quality_label": "证据不足",
+        "reason": "有效观测 2 期 < 最低 3 期，证据不足"
+      },
+      "secondary_degradation_area": {
+        "value": 100.0,
+        "unit": "m2",
+        "computed": true,
+        "quality_label": "可靠",
+        "reason": null
+      }
+    },
+    "headers": {
+      "X-RS-Scope-Mode": "zone",
+      "X-RS-Scope-Source": "explicit",
+      "X-RS-Params-Version": "ps-47ecf9439e58",
+      "X-RS-FVC-Method": "fixed"
+    }
+  },
+  "report_and_archive": {
+    "report_id": "r_20261216_143110_6040",
+    "confirm_status": 200,
+    "export_status": 200,
+    "monitoring_docx": [
+      "监测报告_2025-04-14_确认版.docx"
+    ],
+    "monitoring_pdf": [
+      "监测报告_2025-04-14_确认版.pdf"
+    ],
+    "reclamation_report_status": 200,
+    "params_version": "ps-47ecf9439e58",
+    "fvc_increment": 0.9851,
+    "archive_zip": "整批归档_2025-04-14.zip",
+    "archive_entries": 9,
+    "archive_has_snapshot": true,
+    "archive_has_reclamation": true,
+    "archive_manifest_params_version": "ps-47ecf9439e58"
+  },
+  "report_text_checks": {
+    "monitoring_has_period": true,
+    "monitoring_has_indices": true,
+    "reclamation_has_version": true,
+    "reclamation_has_fvc_value": true,
+    "reclamation_has_method_label": true
+  },
+  "problems": [],
+  "ok": true,
+  "patches_expanded_boundary_run": {
+    "note": "同一对真实影像、监测边界扩大为 [109.20,38.20,109.40,38.40]（约 16×22 km）的流程补充核对",
+    "ok": true,
+    "problems": [],
+    "periods": [
+      {
+        "period": "2025-03-23",
+        "scene_id": "S2C_MSIL2A_20250323T032541_N0511_R018_T49SCC_20250323T091110.SAFE",
+        "status": "partial",
+        "elapsed_s": 4.3,
+        "patches_step": "skipped",
+        "patch_count": 0,
+        "patch_total_area_m2": 0,
+        "rule_summary": {}
+      },
+      {
+        "period": "2025-04-14",
+        "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+        "status": "success",
+        "elapsed_s": 5.7,
+        "patches_step": "success",
+        "patch_count": 0,
+        "patch_total_area_m2": 0,
+        "rule_summary": {
+          "new_mining": {
+            "label": "新增采掘",
+            "candidate_pixels": 1121,
+            "candidate_area": 112100.0,
+            "noise_removed_pixels": 1023,
+            "after_filter_pixels": 0,
+            "kept_pixels": 0,
+            "patches": 0
+          },
+          "new_dump": {
+            "label": "新增排土",
+            "candidate_pixels": 1581,
+            "candidate_area": 158100.0,
+            "noise_removed_pixels": 1483,
+            "after_filter_pixels": 0,
+            "kept_pixels": 0,
+            "patches": 0
+          },
+          "reclamation": {
+            "label": "复垦恢复",
+            "candidate_pixels": 1078,
+            "candidate_area": 107800.0,
+            "noise_removed_pixels": 495,
+            "after_filter_pixels": 0,
+            "kept_pixels": 0,
+            "patches": 0
+          },
+          "new_water": {
+            "label": "新增积水",
+            "candidate_pixels": 0,
+            "candidate_area": 0.0,
+            "noise_removed_pixels": 0,
+            "after_filter_pixels": 0,
+            "kept_pixels": 0,
+            "patches": 0
+          },
+          "veg_degradation": {
+            "label": "植被退化",
+            "candidate_pixels": 0,
+            "candidate_area": 0.0,
+            "noise_removed_pixels": 0,
+            "after_filter_pixels": 0,
+            "kept_pixels": 0,
+            "patches": 0
+          },
+          "thermal_anomaly": {
+            "label": "热异常",
+            "candidate_pixels": 0,
+            "candidate_area": 0.0,
+            "noise_removed_pixels": 0,
+            "after_filter_pixels": 0,
+            "kept_pixels": 0,
+            "patches": 0
+          }
+        }
+      }
+    ]
+  }
+}

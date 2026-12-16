@@ -4038,6 +4038,7 @@ def _load_rasters(specs: list, bbox, params, gopts, clip):
                 "formula": entry.get("formula", ""),
                 "scene_id": scene_id,
                 "quality": sp.get("quality", "ok"),
+                "extra": dict(prof.get("_extra") or {}),
             }
     if not arrays:
         raise HTTPException(400, "未提供任何可计算的期次/指数")
@@ -4347,6 +4348,8 @@ def api_v15_reclamation(body: dict, response: Response = None):
     再用于预检、掩膜、指标计算、对照区与导出。
     """
     gopts, params = _split_options(body.get("options"))
+    if isinstance(body.get("params"), dict):
+        params = {**(params or {}), **body["params"]}
     clip = _resolve_clip(body.get("clip"))
     need = list(body.get("indices") or ["FVC", "BSI"])
 
@@ -4435,13 +4438,13 @@ def api_v15_reclamation(body: dict, response: Response = None):
         if not project_id:
             raise HTTPException(
                 400, "范围模式为按项目分区（scope=zone）时必须提供 project_id 与 zone_id，不能省略范围参数按全图计算")
-        zsel = zone_req or parcel_id_req
-        if not zsel:
+        if not zone_req:
             raise HTTPException(
-                400, "范围模式为按项目分区（scope=zone）时必须提供 zone_id（项目分区编号），不能省略范围参数按全图计算")
+                400, "范围模式为按项目分区（scope=zone）时必须提供 zone_id（项目分区编号）；"
+                     "parcel_id 不能代替 zone_id，也不能省略范围参数按全图计算")
         if geometry_raw:
             raise HTTPException(400, "范围模式 zone 仅按项目分区计算；如需提交显式几何请改用 scope=geometry")
-        zone_meta = _lookup_zone(project_id, zsel)
+        zone_meta = _lookup_zone(project_id, zone_req)
         scope_mode, geometry_source = "zone", "zone_geometry"
     elif scope_req == "geometry":
         if zone_req:
@@ -4456,13 +4459,16 @@ def api_v15_reclamation(body: dict, response: Response = None):
             else:
                 scope_mode, geometry_source = "explicit_geometry", "explicit_geometry"
         else:
-            zsel = zone_req or (parcel_id_req if (project_id and parcel_id_req) else "")
+            # 旧版无 scope 兼容路径：仅当请求显式带项目分区 zone_id 才按分区推断；
+            # parcel_id 不再静默代填 zone_id，带 project_id 却无范围参数时直接阻断。
+            zsel = zone_req
             if zsel:
                 zone_meta = _lookup_zone(project_id, zsel)
                 scope_mode, geometry_source = "zone", "zone_geometry"
             elif project_id:
                 raise HTTPException(
-                    400, "缺少评价范围：请指定项目分区 zone_id、显式 geometry 或显式全区 scope=full")
+                    400, "缺少评价范围：请指定项目分区 zone_id（不能以 parcel_id 代替）、"
+                         "显式 geometry 或显式全区 scope=full")
             # 兼容旧调用仅传地块标签（无项目/无分区/无几何）：按全图，明确标注 legacy 并可追踪
             else:
                 scope_mode, geometry_source = "full_extent_legacy", "legacy_unscoped_full_extent"
@@ -4516,6 +4522,24 @@ def api_v15_reclamation(body: dict, response: Response = None):
         "reprojected": False,
     }
 
+    # R4-02 收尾：解析项目参数快照（项目基线 + 请求覆盖），实际计算、JSON、报告、归档共用同一版本
+    from . import params_snapshot as _params_snap_mod
+    _proj_obj = projects_mod.get_project(project_id) if project_id else None
+    _proj_params = _proj_obj.get("params") if isinstance(_proj_obj, dict) else {}
+    params_snapshot, params = _params_snap_mod.resolve_params_snapshot(
+        project_id or None, request_params=params, indices=need,
+        gopts=gopts, project_params=_proj_params)
+    if body.get("save_project_params") and project_id and isinstance(_proj_obj, dict):
+        try:
+            _merged_proj = _params_snap_mod.normalize_params(_proj_params)
+            _merged_proj.update({k: dict(v) for k, v in (params_snapshot.get("indices") or {}).items()})
+            projects_mod.update_project(project_id, {"params": _merged_proj})
+            params_snapshot = dict(params_snapshot)
+            params_snapshot["source"] = "project_saved"
+            params_snapshot["saved_to_project"] = True
+        except Exception as _e:
+            logger.warning("保存项目参数快照失败：%s", _e)
+
     # 先收集全部期次规格，一次 _load_rasters 统一网格
     jobs = []          # (key, label, spec)
     for key in ("before", "after", "current"):
@@ -4530,6 +4554,7 @@ def api_v15_reclamation(body: dict, response: Response = None):
     specs = [{"period": label, "scene_id": sp["scene_id"], "indices": need}
              for _key, label, sp in jobs]
     arrays, prof0, _meta = _load_rasters(specs, body.get("bbox"), params, gopts, clip)
+    _control_meta = {}
 
     # R4-02：把 WGS84 项目分区/显式 GeoJSON 统一投影到影像网格坐标系，再做预检、掩膜与指标计算
     raster_crs_txt = _crs_text(prof0.get("crs"))
@@ -4600,6 +4625,7 @@ def api_v15_reclamation(body: dict, response: Response = None):
                     "indices": need}]
         c_arrays, c_prof, _cm = _load_rasters(c_specs, ctrl_body.get("bbox") or body.get("bbox"),
                                              params, gopts, None)
+        _control_meta = _cm or {}
         from .indices.utils import align_to_grid
         from rasterio.warp import reproject as _rw_reproject, Resampling as _RWResampling
         c_crs_txt = _crs_text(c_prof.get("crs"))
@@ -4713,6 +4739,44 @@ def api_v15_reclamation(body: dict, response: Response = None):
     }
     rep["scope"] = scope_info
     rep["scope_mode"] = scope_info["mode"]
+    # 参数快照：写入实际端元（自动端元逐期分位结果/固定端元配置）与版本，供页面/报告/归档核对
+    try:
+        from .indices import quality as _iq
+        _resolved = {}
+
+        def _collect_endmember(meta_map, label, spec):
+            _m = (meta_map or {}).get((label, "FVC")) or {}
+            _ex = _m.get("extra") or {}
+            if not _ex or ("ndvi_soil" not in _ex and "ndvi_veg" not in _ex):
+                return
+            _mode = str(_ex.get("endmember_mode") or params_snapshot.get("method") or "auto")
+            _soil, _veg = _ex.get("ndvi_soil"), _ex.get("ndvi_veg")
+            try:
+                _ver = _iq.make_endmember_version(_soil, _veg, _mode, str(spec.get("scene_id") or ""))
+            except Exception:
+                _ver = None
+            _rec = {"scene_id": spec.get("scene_id"), "date": spec.get("date"),
+                    "method": _mode, "soil": _soil, "veg": _veg, "version": _ver}
+            _warns = list(_ex.get("notes") or [])
+            if not _warns and _ex.get("warning"):
+                _warns = [str(_ex["warning"])]
+            if _warns:
+                _rec["warnings"] = _warns
+            _resolved[str(label)] = _rec
+
+        for _key, _label, _spec in jobs:
+            _collect_endmember(_meta, _label, _spec)
+        _ctrl_body = body.get("control")
+        if isinstance(_ctrl_body, dict) and _ctrl_body.get("scene_id") and _control_meta:
+            _collect_endmember(_control_meta, "control", _ctrl_body)
+        params_snapshot = dict(params_snapshot)
+        params_snapshot["resolved_endmembers"] = _resolved
+    except Exception as _e:
+        logger.warning("参数快照端元记录失败：%s", _e)
+    rep["params_snapshot"] = params_snapshot
+    rep["params_version"] = params_snapshot.get("version")
+    rep["fvc_method"] = params_snapshot.get("method")
+    rep["zone_mapping"]["params_version"] = params_snapshot.get("version")
     if isinstance(parcel.get("control"), dict) and parcel["control"].get("scene_id") \
             and isinstance(parcel["control"].get("arrays"), dict):
         _c = parcel["control"]
@@ -4731,6 +4795,10 @@ def api_v15_reclamation(body: dict, response: Response = None):
             response.headers["X-RS-Scope-Crs"] = str(scope_info.get("raster_crs") or "")
             if scope_info.get("mask_pixels") is not None:
                 response.headers["X-RS-Scope-Mask-Pixels"] = str(scope_info["mask_pixels"])
+            if params_snapshot.get("version"):
+                response.headers["X-RS-Params-Version"] = str(params_snapshot["version"])
+            if params_snapshot.get("method"):
+                response.headers["X-RS-FVC-Method"] = str(params_snapshot["method"])
         except Exception:
             pass
     try:
@@ -4742,6 +4810,12 @@ def api_v15_reclamation(body: dict, response: Response = None):
             scope_info.get("zone_id") or "-", scope_info.get("geometry_crs") or "-",
             scope_info.get("raster_crs") or "-", scope_info.get("reprojected"),
             scope_info.get("mask_pixels"))
+    except Exception:
+        pass
+    try:
+        logger.info("reclamation params: version=%s method=%s source=%s project=%s zone=%s",
+                    params_snapshot.get("version"), params_snapshot.get("method"),
+                    params_snapshot.get("source"), project_id or "-", scope_info.get("zone_id") or "-")
     except Exception:
         pass
     # 趋势数据（有年度序列时随评价一并返回，前端直接绘图）
@@ -5180,6 +5254,19 @@ def _compose_report_from_record(rec: dict) -> dict:
             methods.append(f"{k}：默认参数")
         else:
             methods.append(f"{k}：{v}")
+    _snap = payload.get("params_snapshot")
+    if not isinstance(_snap, dict):
+        _rec = payload.get("reclamation")
+        if isinstance(_rec, dict) and isinstance(_rec.get("params_snapshot"), dict):
+            _snap = _rec.get("params_snapshot")
+    if isinstance(_snap, dict) and _snap.get("version"):
+        try:
+            from .params_snapshot import snapshot_lines as _snap_lines
+            for _ln in _snap_lines(_snap):
+                if _ln not in methods:
+                    methods.append(_ln)
+        except Exception:
+            pass
 
     # 图斑带出现日期，复核意见随事件单列（不再仅一行确认人）
     patches = (payload.get("patches") or [])[:200]
@@ -5206,6 +5293,7 @@ def _compose_report_from_record(rec: dict) -> dict:
         "thematic_results": thematic,
         "zoning_stats": (payload.get("zone_records") or payload.get("areas") or []),
         "cross_period_stats": [],
+        "params_snapshot": _snap if isinstance(_snap, dict) else None,
         "reclamation": payload.get("reclamation") or {},
         "patches": patches,
         "limitations": ["遥感结果仅作线索，未经现场核查不得宣称成因或治理验收",
@@ -5269,6 +5357,17 @@ def api_reporting_report(body: dict):
                                  period=run.get("period"), batch_id=run["run_id"])
     if not isinstance(report, dict):
         raise HTTPException(400, "report 必须是对象（或提供 report_id / run_id）")
+    if isinstance(body.get("reclamation"), dict) and not report.get("reclamation"):
+        report["reclamation"] = body["reclamation"]
+    _ps = body.get("params_snapshot")
+    if not isinstance(_ps, dict):
+        _rc = report.get("reclamation")
+        if isinstance(_rc, dict) and isinstance(_rc.get("params_snapshot"), dict):
+            _ps = _rc.get("params_snapshot")
+    if not isinstance(_ps, dict) and isinstance(report.get("params_snapshot"), dict):
+        _ps = report.get("params_snapshot")
+    if isinstance(_ps, dict) and _ps.get("version"):
+        report["params_snapshot"] = _ps
     stem = str(report.get("title") or "监测报告")
     if rec:
         stem = f"{stem}_{rec['report_id']}"
@@ -5284,6 +5383,11 @@ def api_reporting_report(body: dict):
     out["docx_url"] = _reporting_url(out.get("docx"))
     out["pdf_url"] = _reporting_url(out.get("pdf"))
     out["download_url"] = out["docx_url"]
+    if isinstance(_ps, dict) and _ps.get("version"):
+        out["params_version"] = _ps.get("version")
+        out["params_snapshot"] = {
+            "version": _ps.get("version"), "method": _ps.get("method"),
+            "method_label": _ps.get("method_label"), "source": _ps.get("source")}
     if rec:
         try:
             flow_reports_mod.attach_artifacts(rec["report_id"], files)
@@ -5399,6 +5503,27 @@ def api_reporting_archive(body: dict):
             meta.setdefault("project", run.get("project_id"))
             meta.setdefault("period", run.get("period"))
             meta.setdefault("run_id", run.get("run_id"))
+    # R4-02 收尾：参数快照与复垦结果随归档固化（虚拟文件写入包内，清单含 sha256）
+    _arch_ps = body.get("params_snapshot") if isinstance(body.get("params_snapshot"), dict) else meta.get("params_snapshot")
+    _arch_rec = body.get("reclamation") if isinstance(body.get("reclamation"), dict) else None
+    if not isinstance(_arch_ps, dict) and isinstance(_arch_rec, dict) \
+            and isinstance(_arch_rec.get("params_snapshot"), dict):
+        _arch_ps = _arch_rec.get("params_snapshot")
+    if isinstance(_arch_ps, dict) and _arch_ps.get("version"):
+        meta["params_snapshot"] = _arch_ps
+        meta.setdefault("params_version", _arch_ps.get("version"))
+        if not any(it.get("id") == "params_snapshot" for it in items):
+            items.append({
+                "id": "params_snapshot", "category": "11数据质量及处理记录",
+                "filename": f"参数快照_{_arch_ps.get('version')}.json",
+                "content": _json.dumps(_arch_ps, ensure_ascii=False, indent=2)})
+    if isinstance(_arch_rec, dict) and not any(
+            it.get("id") in ("reclamation_result", "reclamation_json") for it in items):
+        _ver = (_arch_ps or {}).get("version") or _arch_rec.get("params_version") or "noversion"
+        items.append({
+            "id": "reclamation_result", "category": "06多期变化分析",
+            "filename": f"复垦评价_{_ver}.json",
+            "content": _json.dumps(_arch_rec, ensure_ascii=False, indent=2)})
     selective = bool(body.get("selective_ids"))
     meta.setdefault("archive_mode", "selective" if selective else "full_batch")
     if not selective:
@@ -5449,6 +5574,18 @@ def api_report_archive(report_id: str, body: dict | None = None):
             "report_id": report_id, "version": rec.get("version"),
             "status": rec.get("status")}
     meta.update(body.get("meta") or {})
+    _rec_payload = rec.get("payload") or {}
+    _rec_ps = _rec_payload.get("params_snapshot")
+    if not isinstance(_rec_ps, dict):
+        _rec_ps = body.get("params_snapshot") if isinstance(body.get("params_snapshot"), dict) else meta.get("params_snapshot")
+    if isinstance(_rec_ps, dict) and _rec_ps.get("version"):
+        meta["params_snapshot"] = _rec_ps
+        meta.setdefault("params_version", _rec_ps.get("version"))
+        if not any(it.get("id") == "params_snapshot" for it in items):
+            items.append({
+                "id": "params_snapshot", "category": "11数据质量及处理记录",
+                "filename": f"参数快照_{_rec_ps.get('version')}.json",
+                "content": _json.dumps(_rec_ps, ensure_ascii=False, indent=2)})
     out_dir = os.path.join(get_results_root(), "archives")
     os.makedirs(out_dir, exist_ok=True)
     name = reporting_mod.build_archive_name(meta)

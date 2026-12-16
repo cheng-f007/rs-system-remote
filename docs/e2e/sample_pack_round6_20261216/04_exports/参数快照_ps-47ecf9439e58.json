@@ -1,0 +1,105 @@
+{
+  "schema": "rs-system-params-snapshot-v1",
+  "version": "ps-47ecf9439e58",
+  "project_id": "Pc2134b7655",
+  "source": "project",
+  "method": "fixed",
+  "method_label": "固定端元（soil=0.05, veg=0.85）",
+  "methods": {
+    "FVC": {
+      "method": "fixed",
+      "label": "固定端元（soil=0.05, veg=0.85）",
+      "mode": "fixed",
+      "soil": 0.05,
+      "veg": 0.85,
+      "params": {
+        "endmember": "fixed",
+        "soil": 0.05,
+        "veg": 0.85
+      }
+    },
+    "BSI": {
+      "method": "defaults",
+      "label": "默认参数",
+      "params": {},
+      "formula": "((SWIR1 + RED) - (NIR + BLUE)) / ((SWIR1 + RED) + (NIR + BLUE))"
+    }
+  },
+  "indices": {
+    "FVC": {
+      "endmember": "fixed",
+      "soil": 0.05,
+      "veg": 0.85
+    },
+    "BSI": {}
+  },
+  "global": {
+    "mask": "none"
+  },
+  "resolved_endmembers": {
+    "before": {
+      "scene_id": "SAMPLE_P1",
+      "date": "2025-01-10",
+      "method": "fixed",
+      "soil": 0.05,
+      "veg": 0.85,
+      "version": "fvc-em-42b8c3b5"
+    },
+    "after": {
+      "scene_id": "SAMPLE_P2",
+      "date": "2025-02-10",
+      "method": "fixed",
+      "soil": 0.05,
+      "veg": 0.85,
+      "version": "fvc-em-50fcb7fa"
+    },
+    "current": {
+      "scene_id": "SAMPLE_P4",
+      "date": "2025-04-10",
+      "method": "fixed",
+      "soil": 0.05,
+      "veg": 0.85,
+      "version": "fvc-em-47765e2a"
+    },
+    "series_0": {
+      "scene_id": "SAMPLE_P1",
+      "date": "2025-01-10",
+      "method": "fixed",
+      "soil": 0.05,
+      "veg": 0.85,
+      "version": "fvc-em-42b8c3b5"
+    },
+    "series_1": {
+      "scene_id": "SAMPLE_P2",
+      "date": "2025-02-10",
+      "method": "fixed",
+      "soil": 0.05,
+      "veg": 0.85,
+      "version": "fvc-em-50fcb7fa"
+    },
+    "series_2": {
+      "scene_id": "SAMPLE_P3",
+      "date": "2025-03-10",
+      "method": "fixed",
+      "soil": 0.05,
+      "veg": 0.85,
+      "version": "fvc-em-7f80a849"
+    },
+    "series_3": {
+      "scene_id": "SAMPLE_P4",
+      "date": "2025-04-10",
+      "method": "fixed",
+      "soil": 0.05,
+      "veg": 0.85,
+      "version": "fvc-em-47765e2a"
+    },
+    "control": {
+      "scene_id": "SAMPLE_CTRL",
+      "date": "2025-04-10",
+      "method": "fixed",
+      "soil": 0.05,
+      "veg": 0.85,
+      "version": "fvc-em-390b3d12"
+    }
+  }
+}

@@ -18,13 +18,17 @@ import csv
 import copy
 import hashlib
 import json
+import logging
 import os
 import shutil
 import threading
 import time
+import uuid
 from datetime import datetime
 
 from . import config
+
+logger = logging.getLogger("rs-system.flow")
 
 FLOW_RUNS_PATH = os.path.join(config.DATA_DIR, "flow_runs.json")
 _LOCK = threading.RLock()
@@ -68,33 +72,113 @@ def _empty() -> dict:
     return {"version": 1, "runs": {}}
 
 
-def _load_unlocked() -> dict:
+def _load_unlocked(strict: bool = False) -> dict:
     if not os.path.exists(FLOW_RUNS_PATH):
         return _empty()
+    last_exc = None
+    # Windows 下另一进程/杀软短暂占用会抛 PermissionError；读侧也做短退避并保留原始错误，
+    # 避免把暂时读不到误判为空库后在写回时覆盖已有运行记录。
+    for attempt in range(5):
+        try:
+            with open(FLOW_RUNS_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if not isinstance(data, dict) or not isinstance(data.get("runs"), dict):
+                return _empty()
+            base = _empty()
+            base.update(data)
+            return base
+        except (OSError, json.JSONDecodeError) as e:
+            last_exc = e
+            if attempt < 4:
+                time.sleep(0.02 * (attempt + 1))
+    logger.warning("flow_runs.json 读取失败（保留原始错误 %s: %s，路径 %s）",
+                   type(last_exc).__name__, last_exc, FLOW_RUNS_PATH)
+    if strict and last_exc is not None:
+        raise last_exc
+    return _empty()
+
+
+def _replace_file(src: str, dst: str) -> None:
+    """原子替换封装（独立函数便于故障注入测试与保留原始异常）。"""
+    os.replace(src, dst)
+
+
+def _flow_runs_replace_retries() -> int:
     try:
-        with open(FLOW_RUNS_PATH, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        if not isinstance(data, dict) or not isinstance(data.get("runs"), dict):
-            return _empty()
-        base = _empty()
-        base.update(data)
-        return base
-    except Exception:
-        return _empty()
+        return max(1, int(os.environ.get("RS_FLOW_RUNS_REPLACE_RETRIES", "12")))
+    except (TypeError, ValueError):
+        return 12
 
 
 def _save_unlocked(data: dict) -> None:
+    """原子写 flow_runs.json（R4-02 收尾）。
+
+    根因排查（样包生成偶发失败）：旧实现固定使用 `<flow_runs>.tmp` 且直接 os.replace，
+    Windows 上并发/短暂占用会抛 PermissionError(WinError 5/32)；固定临时名还会让并发行
+    互相抢同一 .tmp。修复：
+    1) 唯一临时文件名（同目录、pid+线程+uuid），写后 flush+fsync，避免半写与抢名；
+    2) os.replace 短暂共享冲突按退避重试，每次重试记录**原始异常**（类型/winerror/消息），
+       最终失败 re-raise 原始异常对象并保留 cause，不用笼统错误覆盖原始原因；
+    3) 失败时清理残留临时文件，成功时如曾重试也留下告警日志供追溯。
+    """
     os.makedirs(os.path.dirname(FLOW_RUNS_PATH) or ".", exist_ok=True)
-    tmp = FLOW_RUNS_PATH + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-    os.replace(tmp, FLOW_RUNS_PATH)
+    tmp = (f"{FLOW_RUNS_PATH}.{os.getpid()}.{threading.get_ident()}."
+           f"{uuid.uuid4().hex[:8]}.tmp")
+    first_error = None
+    last_error = None
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            try:
+                os.fsync(f.fileno())
+            except OSError:
+                pass
+        retries = _flow_runs_replace_retries()
+        for attempt in range(retries):
+            try:
+                _replace_file(tmp, FLOW_RUNS_PATH)
+                if first_error is not None:
+                    logger.warning(
+                        "flow_runs.json 替换在重试 %d 次后成功；原始错误已保留: %s: %s "
+                        "(winerror=%s, tmp=%s)",
+                        attempt, type(first_error).__name__, first_error,
+                        getattr(first_error, "winerror", None), tmp)
+                return
+            except OSError as e:
+                if first_error is None:
+                    first_error = e
+                last_error = e
+                logger.warning(
+                    "flow_runs.json 替换失败 attempt=%d/%d（保留原始错误 %s: %s, "
+                    "winerror=%s, tmp=%s -> %s）",
+                    attempt + 1, retries, type(e).__name__, e,
+                    getattr(e, "winerror", None), tmp, FLOW_RUNS_PATH)
+                if attempt + 1 < retries:
+                    time.sleep(min(0.5, 0.03 * (2 ** min(attempt, 4))))
+        logger.error("flow_runs.json 替换最终失败（重试 %d 次）；原始错误 %s: %s (winerror=%s)",
+                     retries, type(last_error).__name__, last_error,
+                     getattr(last_error, "winerror", None))
+        if last_error is not None and first_error is not None and last_error is not first_error:
+            try:
+                last_error.add_note(
+                    f"flow_runs 原子替换原始错误: {type(first_error).__name__}: {first_error}")
+            except Exception:
+                pass
+        if last_error is not None:
+            raise last_error
+    finally:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
 
 
 def _write_run(run: dict) -> None:
     """写回运行记录；若期间被 cancel_run 改过，保留取消标志与已标 cancelled 的步骤。"""
     with _LOCK:
-        store = _load_unlocked()
+        store = _load_unlocked(strict=True)
         old = store["runs"].get(run["run_id"])
         if old:
             if old.get("cancel_requested"):
@@ -1558,6 +1642,16 @@ def _adapter_stats(ctx: dict) -> dict:
         files["csv"] = cp
     # 复垦评价：有上一期成果时按分区生成评价摘要（缺对照/序列如实标注不可计算）
     reclam = []
+    _params_snap = None
+    try:
+        from .params_snapshot import resolve_params_snapshot as _resolve_snap
+        _params_snap, _ = _resolve_snap(
+            run.get("project_id"),
+            request_params=(run.get("params") or cfg.get("params") or {}),
+            indices=["FVC", "BSI"], gopts=cfg.get("gopts") or {},
+            project_params={}, source_label="flow_run")
+    except Exception as _e:
+        logger.warning("flow 复垦参数快照生成失败：%s", _e)
     try:
         prev, prev_results = _previous_run_with_results(run)
         if prev:
@@ -1646,6 +1740,9 @@ def _adapter_stats(ctx: dict) -> dict:
                                                    "reason": v.get("reason"),
                                                    "computed": v.get("computed")}
                                                for k, v in inds.items()},
+                                "params_snapshot": _params_snap,
+                                "params_version": (_params_snap or {}).get("version"),
+                                "fvc_method": (_params_snap or {}).get("method"),
                                 "status": rep.get("status"),
                             })
                         except Exception as e:
@@ -1662,6 +1759,7 @@ def _adapter_stats(ctx: dict) -> dict:
         "zone_count": len(zones), "record_count": len(records),
         "common_valid_pct": (round(float(common.mean()) * 100, 2)
                              if common is not None else 100.0),
+        "params_snapshot": _params_snap,
         "reclamation": reclam,
         "sub_status": [{"zone_id": r.get("zone_id"),
                         "land_type": r.get("land_type"),
@@ -1831,6 +1929,7 @@ def _adapter_report(ctx: dict) -> dict:
     payload = {
         "indices": indices,
         "params": run.get("params") or {},
+        "params_snapshot": stats_out.get("params_snapshot"),
         "patches": patches_out.get("patches") or [],
         "areas": stats_out.get("summary") or {},
         "zone_records": stats_out.get("report", {}).get("records") if isinstance(

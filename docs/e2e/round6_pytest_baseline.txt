@@ -1,0 +1,20 @@
+2026-12-16 14:07:48,563 INFO [rs-system] reclamation scope: mode=zone source=explicit requested=zone project=P67193e6b0f zone=Z47031726c6 geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+zone_id omitted, parcel_id equals known zone 200 zone
+F2026-12-16 14:07:48,815 INFO [rs-system] reclamation scope: mode=zone source=explicit requested=zone project=P77d71560d8 zone=Z4959b77002 geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+2026-12-16 14:07:48,839 INFO [rs-system] reclamation scope: mode=zone source=explicit requested=zone project=P77d71560d8 zone=Z4959b77002 geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+2026-12-16 14:07:48,862 INFO [rs-system] reclamation scope: mode=zone source=explicit requested=zone project=P77d71560d8 zone=Z4959b77002 geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+{} 256 68.75
+{'mask': 'none'} 256 68.75
+{'mask': 'none', 'params': {'FVC': {'endmember': 'fixed', 'soil': 0.05, 'veg': 0.85}}} 256 67.3177
+.
+================================== FAILURES ===================================
+_____________________ test_explicit_zone_without_zone_id ______________________
+tests\test_r5_accept.py:15: in test_explicit_zone_without_zone_id
+    assert r.status_code==400
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+------------------------------ Captured log call ------------------------------
+INFO     rs-system:app.py:4737 reclamation scope: mode=zone source=explicit requested=zone project=P67193e6b0f zone=Z47031726c6 geometry_crs=EPSG:4326 raster_crs=EPSG:4326 reprojected=False mask_pixels=256
+=========================== short test summary info ===========================
+FAILED tests/test_r5_accept.py::test_explicit_zone_without_zone_id - assert 2...
+1 failed, 1 passed in 2.00s
