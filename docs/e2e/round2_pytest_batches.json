@@ -1,0 +1,38 @@
+{
+  "generated": "2026-12-16",
+  "baseline": {
+    "label": "二轮独立核验原批次（2026-12-16 交接包）",
+    "collected": 806,
+    "passed": 803,
+    "failed": 2,
+    "skipped": 1,
+    "failures": [
+      "tests/test_batch_v14.py::test_queue_two_batches_fifo_serial（组合运行等待 15 秒超时）",
+      "tests/test_buildings_sam.py::test_extract_detects_buildings_and_rejects_vegetation（SAM 动态库加载失败）"
+    ],
+    "skipped": ["WorldCover 依赖 SENTINEL-2 TIF 夹具缺失"],
+    "source": "RS-System-第二轮交付核验-20261216.md / 核验记录与失败明细.txt"
+  },
+  "previous_rectification": {
+    "label": "上一轮复验整改批次（2026-12-15，交付版本 5223953）",
+    "passed": 889,
+    "failed": 0,
+    "skipped": 3
+  },
+  "current": {
+    "label": "本轮二轮整改新批次（2026-12-16，代码提交 5af4637，基于 f44320b）",
+    "passed": 906,
+    "failed": 0,
+    "skipped": 3,
+    "seconds": 233.33,
+    "new_tests": 17,
+    "new_test_files": [
+      "tests/test_acceptance_20261216.py（5 项核心验收断言，原样纳入）",
+      "tests/test_acceptance_positive_20261216.py（9 项正向用例）",
+      "tests/test_round2_round2pack_20261216.py（3 项：四期乱序样包全量断言、CRS/仿射可序列化、确认版报告无待复核字样）"
+    ],
+    "command": "env -u PYTHONPATH -u PYTHONHOME \"C:/Program Files/Python315/python.exe\" -m pytest -q --tb=short --basetemp=\"G:/rs_system/_review_work/round2/pytest_tmp_new_20261216\"",
+    "summary_line": "906 passed, 3 skipped, 50 warnings in 233.33s (0:03:53)",
+    "log": "docs/e2e/round2_pytest_new_batch.txt"
+  }
+}

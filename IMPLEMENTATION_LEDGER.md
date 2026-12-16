@@ -197,3 +197,24 @@
 | 未执行批次 B6～B9 | B6 两源真实在线下载（无授权账号/外网）；B7 真实 `data/` 迁移回退演练（保留给管理员在场执行）；B8 桌面 Office/GIS 人工打开（本机无桌面软件，已程序化打开 234 文件替代）；B9 E2E-13 性能签认（需固定测试机） |
 | 交付材料 | `docs/变更清单-20261215.md`、`docs/用户与管理员手册-20261215.md`、`docs/接口与算法字典-20261215.md`、`docs/复验整改与复测报告-20261215.md`、三期样包、台账回填（原件备份于 `C:/Users/Administrator/Documents/Codex/2026-12-15/ok/outputs/备份-20261215-复验整改/`）；`E2E-验收登记-20261215.md` 已追加本轮复核 |
 | 下一项编号 | **R-01 外验补做**：① 真实 `data/` 备份→迁移→回退演练；② 授权环境两源在线下载；③ 桌面 Office/GIS 打开样包 `04_exports/`；④ 实机 30 秒唤醒时间戳；⑤ SAM 目标机样例；⑥ E2E-13 性能签认；⑦ AC-19/DR-RET-03 制度签认 |
+
+## 二轮整改批次（2026-12-16，V2.2 二轮整改，代码提交 5af4637）
+
+| 项 | 内容 |
+|---|---|
+| 依据与范围 | 二轮核验报告与台账（N01~N05 + 报告第 3 节补正 + 队列/SAM）；完整报告 `docs/复验整改与复测报告-20261216.md`、变更 `docs/变更清单-20261216.md` |
+| 基线副本复现 | `f44320b` 归档副本运行附件 `tests/test_acceptance_20261216.py`：5 failed（`baseline_failures.txt`）；修复后 5 passed |
+| N01 基期选择 | `backend/flow.py` 严格筛更早/可比/带成果运行并按观测结束日取最近，无更早删测；四期乱序 01→03→04→02，2 月基期=2025-01 |
+| N02 边界生效 | `backend/flow_config.py::resolve_boundary` 默认阻断未来边界，显式回溯才允许并写 clip 说明；四期边界 v1 非回溯 |
+| N03 摘要校验 | `flow._sync_scene_assets` 核对旧摘要，不一致保留可信摘要标 stale，下载后 trust=True 才更新 |
+| N04 替补策略 | `flow._replacement_policy/_adapter_download` 关闭仅主景、预算共享 `max_replace` |
+| N05 图斑事件化 | `mine_patches.detect_changes` 事件编号+date+tracking_id+geometry_fingerprint；`merge_stored_reviews` 同证据才继承；页面显示出现日期与四态、修复确认面积对象显示 |
+| 队列与 SAM | `batch.py::_worker_loop` 异常记录并把卡住批次标 failed（`test_batch_v14` 连续 3 次 10/10）；SAM 本机 `test_buildings_sam` 2/2，证据 `docs/e2e/round2_queue_sam_diagnosis.json`（目标机自检保留） |
+| 受影响运行筛查 | `tools/audit_round2_20261216.py` → `docs/e2e/round2_affected_audit.json`：run_count=7、findings=0、pending=2（旧样包缺日期图斑 4561c9be32449a8a / 644bb906ce87d93f）；历史原件未清空/未批量重算 |
+| 四期乱序样包 | `tools/build_round2_four_period_pack.py` → `docs/e2e/sample_pack_round2_20261216/`：306 文件全部可打开、15 项断言通过；2 月确认面积 24294.1035 m²，4 月图斑 pending 且 date=2025-04；整批归档 14 项含 TIF/GPKG/复垦 JSON/XLSX |
+| 报告第 3 节补正 | `app._compose_report_from_record`：批次号、确认版去“待复核”、清单去重、参数可读、复核意见；确认版 `r_20261216_104038_31c2` |
+| 页面复验 | `tools/verify_round2_ui.py` → `docs/e2e/ui_real_page_round2_20261216.json`（32 步全过，0 异常请求）+ 11 张截图；修复页面提取接口 CRS 序列化 500、状态文案与确认面积显示 |
+| 测试批次 | 原批次（二轮核验）806 例 803 passed / 2 failed / 1 skipped；上轮 2026-12-15 889 passed / 3 skipped / 0 failed；本轮新批次 **906 passed / 3 skipped / 0 failed**（新增 17 用例：核心 5 + 正向 9 + 样包/序列化/报告 3）；`docs/e2e/round2_pytest_batches.json` |
+| 台账回填 | `docs/RS-System-交付核验台账-已回填-20261216.xlsx`：保留原填报/独立意见，首页追加 N01~N05 整改列与批次行，六表 220 行逐行追加交付版本/代码/证据/残留列 |
+| 未实测/受阻（不标通过） | 两源真实在线下载、桌面 Office/GIS 人工打开、真实 `data/` 迁移回退、实机调度唤醒/性能签认、目标机 SAM 自检、旧样包 2 个缺日期图斑人工核对、未逐项签认条款 |
+| 下一项编号 | **R2-01 独立复验确认**（N01~N05 与报告第 3 节补正）；随后 R-01 外部环境外验 |

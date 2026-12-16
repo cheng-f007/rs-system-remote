@@ -1,0 +1,35 @@
+tests/test_sar_dual_routes.py::test_dinsar_ui_preserved
+  G:\rs_system\rs-system-optimized\tests\test_sar_dual_routes.py:190: ResourceWarning: unclosed file <_io.TextIOWrapper name='frontend/app.js' mode='r' encoding='utf-8'>
+    js = open("frontend/app.js", encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_sar_dual_routes.py::test_dinsar_ui_preserved
+  G:\rs_system\rs-system-optimized\tests\test_sar_dual_routes.py:191: ResourceWarning: unclosed file <_io.TextIOWrapper name='frontend/index.html' mode='r' encoding='utf-8'>
+    html = open("frontend/index.html", encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_spatial_match.py::test_match_feature_basis_inline
+tests/test_spatial_match.py::test_match_boundary_basis
+tests/test_spatial_match.py::test_match_aoi_id_clip
+tests/test_spatial_match.py::test_match_no_intersection_returns_200
+tests/test_spatial_match.py::test_match_point_and_line
+tests/test_spatial_match.py::test_export_csv_and_geojson
+  G:\rs_system\rs-system-optimized\backend\spatial_match.py:130: DeprecationWarning: The 'shapely.ops.transform()' function is deprecated. Use 'shapely.transform()' or 'shapely.transform_coordseq()' instead. See https://shapely.readthedocs.io/en/latest/manual.html#shapely.ops.transform for more details.
+    return (lambda g: shp_transform(tf.transform, g),
+
+tests/test_transport_hardening.py::test_landsat_taskcancelled_propagates_in_download_product
+  G:\rs_system\rs-system-optimized\tests\test_transport_hardening.py:267: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\backend\\downloader\\landsat.py' mode='r' encoding='utf-8'>
+    encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_transport_hardening.py::test_planet_taskcancelled_propagates
+  G:\rs_system\rs-system-optimized\tests\test_transport_hardening.py:280: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\backend\\downloader\\landsat.py' mode='r' encoding='utf-8'>
+    encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+906 passed, 3 skipped, 50 warnings in 233.33s (0:03:53)
