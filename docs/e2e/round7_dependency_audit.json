@@ -1,0 +1,1448 @@
+{
+  "schema": "rs-system-round7-dependency-audit-v1",
+  "baseline_commit": "06cc4c1",
+  "baseline_index_bands": {
+    "ndvi": [
+      "red",
+      "nir"
+    ],
+    "fvc": [
+      "red",
+      "nir"
+    ],
+    "ndmi": [
+      "nir",
+      "swir1"
+    ],
+    "ndre": [
+      "nir",
+      "re"
+    ],
+    "ndwi": [
+      "green",
+      "nir"
+    ],
+    "rsei": [
+      "red",
+      "nir",
+      "green",
+      "swir1"
+    ],
+    "evi": [
+      "red",
+      "nir",
+      "blue"
+    ],
+    "lst": [
+      "st"
+    ]
+  },
+  "fixed_index_bands": {
+    "ndvi": [
+      "red",
+      "nir"
+    ],
+    "fvc": [
+      "red",
+      "nir"
+    ],
+    "savi": [
+      "red",
+      "nir"
+    ],
+    "evi": [
+      "blue",
+      "red",
+      "nir"
+    ],
+    "ndwi": [
+      "green",
+      "swir1"
+    ],
+    "bsi": [
+      "blue",
+      "red",
+      "nir",
+      "swir1"
+    ],
+    "lst": [
+      "st"
+    ],
+    "tvdi": [
+      "red",
+      "nir",
+      "st"
+    ],
+    "rsei": [
+      "blue",
+      "green",
+      "red",
+      "nir",
+      "swir1",
+      "swir2"
+    ],
+    "ndbi": [
+      "nir",
+      "swir1"
+    ],
+    "ibi": [
+      "green",
+      "red",
+      "nir",
+      "swir1"
+    ],
+    "utfvi": [
+      "st"
+    ],
+    "ndmi": [
+      "nir",
+      "swir1"
+    ],
+    "msavi2": [
+      "red",
+      "nir"
+    ],
+    "ndre": [
+      "nir",
+      "re"
+    ],
+    "awei": [
+      "blue",
+      "green",
+      "nir",
+      "swir1",
+      "swir2"
+    ],
+    "awei_nsh": [
+      "green",
+      "nir",
+      "swir1",
+      "swir2"
+    ],
+    "ndbsi": [
+      "blue",
+      "green",
+      "red",
+      "nir",
+      "swir1"
+    ],
+    "wet": [
+      "blue",
+      "green",
+      "red",
+      "nir",
+      "swir1",
+      "swir2"
+    ],
+    "evi2": [
+      "red",
+      "nir"
+    ],
+    "mndwi": [
+      "green",
+      "swir1"
+    ],
+    "ibi_asi": [
+      "green",
+      "red",
+      "nir",
+      "swir1"
+    ],
+    "ndwi_nir": [
+      "green",
+      "nir"
+    ]
+  },
+  "registry_indices": [
+    {
+      "index": "NDVI",
+      "registry_needs": [
+        "red",
+        "nir"
+      ],
+      "baseline_jobs": [
+        "red",
+        "nir"
+      ],
+      "baseline_missing_bands": [],
+      "baseline_registered": true,
+      "fixed_jobs": [
+        "red",
+        "nir"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "FVC",
+      "registry_needs": [
+        "red",
+        "nir"
+      ],
+      "baseline_jobs": [
+        "red",
+        "nir"
+      ],
+      "baseline_missing_bands": [],
+      "baseline_registered": true,
+      "fixed_jobs": [
+        "red",
+        "nir"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "SAVI",
+      "registry_needs": [
+        "red",
+        "nir"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "nir",
+        "red"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "red",
+        "nir"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "EVI",
+      "registry_needs": [
+        "blue",
+        "red",
+        "nir"
+      ],
+      "baseline_jobs": [
+        "red",
+        "nir",
+        "blue"
+      ],
+      "baseline_missing_bands": [],
+      "baseline_registered": true,
+      "fixed_jobs": [
+        "blue",
+        "red",
+        "nir"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "NDWI",
+      "registry_needs": [
+        "green",
+        "swir1"
+      ],
+      "baseline_jobs": [
+        "green",
+        "nir"
+      ],
+      "baseline_missing_bands": [
+        "swir1"
+      ],
+      "baseline_registered": true,
+      "fixed_jobs": [
+        "green",
+        "swir1"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "BSI",
+      "registry_needs": [
+        "blue",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "blue",
+        "nir",
+        "red",
+        "swir1"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "blue",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "LST",
+      "registry_needs": [
+        "st"
+      ],
+      "baseline_jobs": [
+        "st"
+      ],
+      "baseline_missing_bands": [],
+      "baseline_registered": true,
+      "fixed_jobs": [
+        "st"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "TVDI",
+      "registry_needs": [
+        "red",
+        "nir",
+        "st"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "nir",
+        "red",
+        "st"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "red",
+        "nir",
+        "st"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "RSEI",
+      "registry_needs": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "baseline_jobs": [
+        "red",
+        "nir",
+        "green",
+        "swir1"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "swir2"
+      ],
+      "baseline_registered": true,
+      "fixed_jobs": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "NDBI",
+      "registry_needs": [
+        "nir",
+        "swir1"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "nir",
+        "swir1"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "nir",
+        "swir1"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "IBI",
+      "registry_needs": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "green",
+        "nir",
+        "red",
+        "swir1"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "UTFVI",
+      "registry_needs": [
+        "st"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "st"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "st"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "NDMI",
+      "registry_needs": [
+        "nir",
+        "swir1"
+      ],
+      "baseline_jobs": [
+        "nir",
+        "swir1"
+      ],
+      "baseline_missing_bands": [],
+      "baseline_registered": true,
+      "fixed_jobs": [
+        "nir",
+        "swir1"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "MSAVI2",
+      "registry_needs": [
+        "red",
+        "nir"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "nir",
+        "red"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "red",
+        "nir"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "NDRE",
+      "registry_needs": [
+        "nir",
+        "re"
+      ],
+      "baseline_jobs": [
+        "nir",
+        "re"
+      ],
+      "baseline_missing_bands": [],
+      "baseline_registered": true,
+      "fixed_jobs": [
+        "nir",
+        "re"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "AWEI",
+      "registry_needs": [
+        "blue",
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "blue",
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "blue",
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "AWEI_NSH",
+      "registry_needs": [
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "NDBSI",
+      "registry_needs": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "blue",
+        "green",
+        "nir",
+        "red",
+        "swir1"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "WET",
+      "registry_needs": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "blue",
+        "green",
+        "nir",
+        "red",
+        "swir1",
+        "swir2"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "EVI2",
+      "registry_needs": [
+        "red",
+        "nir"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "nir",
+        "red"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "red",
+        "nir"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "MNDWI",
+      "registry_needs": [
+        "green",
+        "swir1"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "green",
+        "swir1"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "green",
+        "swir1"
+      ],
+      "fixed_matches_registry": true
+    },
+    {
+      "index": "IBI_ASI",
+      "registry_needs": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "baseline_jobs": null,
+      "baseline_missing_bands": [
+        "green",
+        "nir",
+        "red",
+        "swir1"
+      ],
+      "baseline_registered": false,
+      "fixed_jobs": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "fixed_matches_registry": true
+    }
+  ],
+  "aliases": [
+    {
+      "alias": "NDWI_McFeeters",
+      "search_entry": "NDWI_NIR",
+      "fixed_bands": [
+        "green",
+        "nir"
+      ]
+    },
+    {
+      "alias": "NDWI_NIR",
+      "search_entry": "NDWI_NIR",
+      "fixed_bands": [
+        "green",
+        "nir"
+      ]
+    },
+    {
+      "alias": "AWEIsh",
+      "search_entry": "AWEI",
+      "fixed_bands": [
+        "blue",
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ]
+    },
+    {
+      "alias": "MSAVI",
+      "search_entry": "MSAVI2",
+      "fixed_bands": [
+        "red",
+        "nir"
+      ]
+    },
+    {
+      "alias": "TCW",
+      "search_entry": "WET",
+      "fixed_bands": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2"
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "template": "veg_restoration",
+      "source": "sentinel",
+      "required_indices": [
+        "NDVI",
+        "FVC",
+        "SAVI",
+        "NDMI"
+      ],
+      "optional_indices": [
+        "EVI2",
+        "NDRE",
+        "MSAVI2"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "swir1",
+        "scl"
+      ],
+      "baseline_missing_bands": [],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "swir1",
+        "scl"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "veg_restoration",
+      "source": "landsat",
+      "required_indices": [
+        "NDVI",
+        "FVC",
+        "SAVI",
+        "NDMI"
+      ],
+      "optional_indices": [
+        "EVI2",
+        "NDRE",
+        "MSAVI2"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "swir1",
+        "qa"
+      ],
+      "baseline_missing_bands": [],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "swir1",
+        "qa"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "land_damage",
+      "source": "sentinel",
+      "required_indices": [
+        "BSI",
+        "NDBSI",
+        "NDVI",
+        "FVC"
+      ],
+      "optional_indices": [
+        "NDBI",
+        "IBI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "scl"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "green",
+        "swir1"
+      ],
+      "fixed_necessary": [
+        "blue",
+        "red",
+        "nir",
+        "swir1",
+        "green",
+        "scl"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "land_damage",
+      "source": "landsat",
+      "required_indices": [
+        "BSI",
+        "NDBSI",
+        "NDVI",
+        "FVC"
+      ],
+      "optional_indices": [
+        "NDBI",
+        "IBI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "qa"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "green",
+        "swir1"
+      ],
+      "fixed_necessary": [
+        "blue",
+        "red",
+        "nir",
+        "swir1",
+        "green",
+        "qa"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "open_pit",
+      "source": "sentinel",
+      "required_indices": [
+        "BSI",
+        "NDVI",
+        "MNDWI"
+      ],
+      "optional_indices": [
+        "AWEI",
+        "NDWI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "scl"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "green",
+        "swir1"
+      ],
+      "fixed_necessary": [
+        "blue",
+        "red",
+        "nir",
+        "swir1",
+        "green",
+        "scl"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "open_pit",
+      "source": "landsat",
+      "required_indices": [
+        "BSI",
+        "NDVI",
+        "MNDWI"
+      ],
+      "optional_indices": [
+        "AWEI",
+        "NDWI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "qa"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "green",
+        "swir1"
+      ],
+      "fixed_necessary": [
+        "blue",
+        "red",
+        "nir",
+        "swir1",
+        "green",
+        "qa"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "dump_reclamation",
+      "source": "sentinel",
+      "required_indices": [
+        "FVC",
+        "NDVI",
+        "BSI",
+        "MSAVI2"
+      ],
+      "optional_indices": [
+        "NDMI",
+        "SAVI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "scl"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "swir1"
+      ],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "blue",
+        "swir1",
+        "scl"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "dump_reclamation",
+      "source": "landsat",
+      "required_indices": [
+        "FVC",
+        "NDVI",
+        "BSI",
+        "MSAVI2"
+      ],
+      "optional_indices": [
+        "NDMI",
+        "SAVI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "qa"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "swir1"
+      ],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "blue",
+        "swir1",
+        "qa"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "tailings_water",
+      "source": "sentinel",
+      "required_indices": [
+        "MNDWI",
+        "NDWI",
+        "AWEI"
+      ],
+      "optional_indices": [
+        "NDMI",
+        "NDBI"
+      ],
+      "baseline_necessary": [
+        "green",
+        "nir",
+        "scl"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "swir1",
+        "swir2"
+      ],
+      "fixed_necessary": [
+        "green",
+        "swir1",
+        "blue",
+        "nir",
+        "swir2",
+        "scl"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "tailings_water",
+      "source": "landsat",
+      "required_indices": [
+        "MNDWI",
+        "NDWI",
+        "AWEI"
+      ],
+      "optional_indices": [
+        "NDMI",
+        "NDBI"
+      ],
+      "baseline_necessary": [
+        "green",
+        "nir",
+        "qa"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "swir1",
+        "swir2"
+      ],
+      "fixed_necessary": [
+        "green",
+        "swir1",
+        "blue",
+        "nir",
+        "swir2",
+        "qa"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "eco_quality",
+      "source": "sentinel",
+      "required_indices": [
+        "RSEI",
+        "NDVI",
+        "WET",
+        "NDBSI",
+        "LST"
+      ],
+      "optional_indices": [
+        "NDMI",
+        "SAVI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "green",
+        "swir1",
+        "st",
+        "scl"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "swir2"
+      ],
+      "fixed_necessary": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2",
+        "st",
+        "scl"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "eco_quality",
+      "source": "landsat",
+      "required_indices": [
+        "RSEI",
+        "NDVI",
+        "WET",
+        "NDBSI",
+        "LST"
+      ],
+      "optional_indices": [
+        "NDMI",
+        "SAVI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "green",
+        "swir1",
+        "st",
+        "qa"
+      ],
+      "baseline_missing_bands": [
+        "blue",
+        "swir2"
+      ],
+      "fixed_necessary": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2",
+        "st",
+        "qa"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "thermal_env",
+      "source": "sentinel",
+      "required_indices": [
+        "LST",
+        "UTFVI",
+        "NDVI"
+      ],
+      "optional_indices": [
+        "NDBSI",
+        "NDMI"
+      ],
+      "baseline_necessary": [
+        "st",
+        "red",
+        "nir",
+        "scl"
+      ],
+      "baseline_missing_bands": [],
+      "fixed_necessary": [
+        "st",
+        "red",
+        "nir",
+        "scl"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "thermal_env",
+      "source": "landsat",
+      "required_indices": [
+        "LST",
+        "UTFVI",
+        "NDVI"
+      ],
+      "optional_indices": [
+        "NDBSI",
+        "NDMI"
+      ],
+      "baseline_necessary": [
+        "st",
+        "red",
+        "nir",
+        "qa"
+      ],
+      "baseline_missing_bands": [],
+      "fixed_necessary": [
+        "st",
+        "red",
+        "nir",
+        "qa"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "mine_drought",
+      "source": "sentinel",
+      "required_indices": [
+        "TVDI",
+        "NDMI",
+        "LST"
+      ],
+      "optional_indices": [
+        "NDVI",
+        "SAVI"
+      ],
+      "baseline_necessary": [
+        "nir",
+        "swir1",
+        "st",
+        "scl"
+      ],
+      "baseline_missing_bands": [
+        "red"
+      ],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "st",
+        "swir1",
+        "scl"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "mine_drought",
+      "source": "landsat",
+      "required_indices": [
+        "TVDI",
+        "NDMI",
+        "LST"
+      ],
+      "optional_indices": [
+        "NDVI",
+        "SAVI"
+      ],
+      "baseline_necessary": [
+        "nir",
+        "swir1",
+        "st",
+        "qa"
+      ],
+      "baseline_missing_bands": [
+        "red"
+      ],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "st",
+        "swir1",
+        "qa"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "annual_comprehensive",
+      "source": "sentinel",
+      "required_indices": [
+        "NDVI",
+        "FVC",
+        "SAVI",
+        "EVI",
+        "NDWI",
+        "BSI",
+        "LST",
+        "TVDI",
+        "RSEI",
+        "NDBI",
+        "IBI",
+        "UTFVI",
+        "NDMI",
+        "MSAVI2",
+        "NDRE",
+        "AWEI",
+        "NDBSI",
+        "WET"
+      ],
+      "optional_indices": [],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "blue",
+        "green",
+        "st",
+        "swir1",
+        "re",
+        "scl"
+      ],
+      "baseline_missing_bands": [
+        "swir2"
+      ],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "blue",
+        "green",
+        "swir1",
+        "st",
+        "swir2",
+        "re",
+        "scl"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    },
+    {
+      "template": "annual_comprehensive",
+      "source": "landsat",
+      "required_indices": [
+        "NDVI",
+        "FVC",
+        "SAVI",
+        "EVI",
+        "NDWI",
+        "BSI",
+        "LST",
+        "TVDI",
+        "RSEI",
+        "NDBI",
+        "IBI",
+        "UTFVI",
+        "NDMI",
+        "MSAVI2",
+        "NDRE",
+        "AWEI",
+        "NDBSI",
+        "WET"
+      ],
+      "optional_indices": [],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "blue",
+        "green",
+        "st",
+        "swir1",
+        "re",
+        "qa"
+      ],
+      "baseline_missing_bands": [
+        "swir2"
+      ],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "blue",
+        "green",
+        "swir1",
+        "st",
+        "swir2",
+        "re",
+        "qa"
+      ],
+      "fixed_matches_registry_union": true,
+      "all_indices_have_dependency": true,
+      "missing_dependency_indices": []
+    }
+  ],
+  "bsi_plans": [
+    {
+      "source": "sentinel",
+      "indices": [
+        "BSI"
+      ],
+      "baseline_necessary": [
+        "scl"
+      ],
+      "fixed_necessary": [
+        "blue",
+        "red",
+        "nir",
+        "swir1",
+        "scl"
+      ],
+      "fixed_need_download": [
+        "blue",
+        "red",
+        "nir",
+        "swir1",
+        "scl"
+      ],
+      "baseline_missing_bsi_bands": [
+        "blue",
+        "swir1"
+      ]
+    },
+    {
+      "source": "sentinel",
+      "indices": [
+        "NDVI",
+        "FVC",
+        "BSI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "scl"
+      ],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "blue",
+        "swir1",
+        "scl"
+      ],
+      "fixed_need_download": [
+        "red",
+        "nir",
+        "blue",
+        "swir1",
+        "scl"
+      ],
+      "baseline_missing_bsi_bands": [
+        "blue",
+        "swir1"
+      ]
+    },
+    {
+      "source": "landsat",
+      "indices": [
+        "BSI"
+      ],
+      "baseline_necessary": [
+        "qa"
+      ],
+      "fixed_necessary": [
+        "blue",
+        "red",
+        "nir",
+        "swir1",
+        "qa"
+      ],
+      "fixed_need_download": [
+        "blue",
+        "red",
+        "nir",
+        "swir1",
+        "qa"
+      ],
+      "baseline_missing_bsi_bands": [
+        "blue",
+        "swir1"
+      ]
+    },
+    {
+      "source": "landsat",
+      "indices": [
+        "NDVI",
+        "FVC",
+        "BSI"
+      ],
+      "baseline_necessary": [
+        "red",
+        "nir",
+        "qa"
+      ],
+      "fixed_necessary": [
+        "red",
+        "nir",
+        "blue",
+        "swir1",
+        "qa"
+      ],
+      "fixed_need_download": [
+        "red",
+        "nir",
+        "blue",
+        "swir1",
+        "qa"
+      ],
+      "baseline_missing_bsi_bands": [
+        "blue",
+        "swir1"
+      ]
+    }
+  ],
+  "summary": {
+    "registry_total": 22,
+    "baseline_registered": 8,
+    "baseline_missing_or_wrong": 16,
+    "fixed_all_match_registry": true,
+    "templates_with_baseline_missing_bands": [
+      "annual_comprehensive",
+      "dump_reclamation",
+      "eco_quality",
+      "land_damage",
+      "mine_drought",
+      "open_pit",
+      "tailings_water"
+    ],
+    "templates_fixed_all_consistent": true
+  }
+}

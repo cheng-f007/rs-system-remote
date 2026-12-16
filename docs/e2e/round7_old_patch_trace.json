@@ -1,0 +1,62 @@
+{
+  "schema": "rs-system-round7-old-patch-trace-v1",
+  "note": "第一轮历史样包 sample_pack_20261215 的 2 个复垦图斑 date 为空；第二轮起流程已写入真实期次日期。此处仅只读追溯，未修改历史样包；人工核对仍待验收人确认。",
+  "missing_date_patches": [
+    {
+      "file": "docs/e2e/sample_pack_20261215/03_results/mining/flow/run_20261215_165241_3964/patches/patches_2025-03.json",
+      "sha256": "aa51bfce9b479a672c7997152d5f2c32fcdcd0a12c7e5d5d891efdda625bfd45",
+      "patch_id": "4561c9be32449a8a",
+      "rule": "reclamation",
+      "area_m2": 24294.1035,
+      "centroid_lon": 116.3012,
+      "centroid_lat": 39.9384,
+      "period": null,
+      "date": "",
+      "tracking_id": null,
+      "event_id": null
+    },
+    {
+      "file": "docs/e2e/sample_pack_20261215/03_results/mining/flow/run_20261215_165241_6b26/patches/patches_2025-02.json",
+      "sha256": "d2c2e89c002c6bc16c6e597d3356d37acba1707c328f5ee92c47497a21105e8e",
+      "patch_id": "644bb906ce87d93f",
+      "rule": "reclamation",
+      "area_m2": 24294.1035,
+      "centroid_lon": 116.30199999999998,
+      "centroid_lat": 39.9384,
+      "period": null,
+      "date": "",
+      "tracking_id": null,
+      "event_id": null
+    }
+  ],
+  "later_round2_reference": [
+    {
+      "file": "docs/e2e/sample_pack_round2_20261216/03_results/mining/flow/run_20261216_104037_bc6c/patches/patches_2025-03.json",
+      "patch_id": "0a580cad3e59983f",
+      "rule": "reclamation",
+      "date": "2025-03",
+      "area_m2": 48588.207,
+      "centroid_lon": 116.30160000000001,
+      "centroid_lat": 39.9384
+    },
+    {
+      "file": "docs/e2e/sample_pack_round2_20261216/03_results/mining/flow/run_20261216_104038_6970/patches/patches_2025-02.json",
+      "patch_id": "1a604ea1f62d6694",
+      "rule": "reclamation",
+      "date": "2025-02",
+      "area_m2": 24294.1035,
+      "centroid_lon": 116.30199999999998,
+      "centroid_lat": 39.9384
+    },
+    {
+      "file": "docs/e2e/sample_pack_round2_20261216/03_results/mining/flow/run_20261216_104038_7cb2/patches/patches_2025-04.json",
+      "patch_id": "e4b1967f14232a9b",
+      "rule": "reclamation",
+      "date": "2025-04",
+      "area_m2": 18220.5776,
+      "centroid_lon": 116.30050000000001,
+      "centroid_lat": 39.9384
+    }
+  ],
+  "total_scanned_samples": 6
+}

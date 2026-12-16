@@ -1,0 +1,44 @@
+sentinel ['BSI'] ['scl'] []
+Flandsat ['BSI'] ['qa'] []
+Fsentinel ['NDVI', 'FVC', 'BSI'] ['red', 'nir', 'scl'] []
+Flandsat ['NDVI', 'FVC', 'BSI'] ['red', 'nir', 'qa'] []
+F
+================================== FAILURES ===================================
+______________ test_bsi_download_plan[indices0-sentinel-scl-L2A] ______________
+tests\test_r5_bsi_plan.py:16: in test_bsi_download_plan
+    assert {'blue','swir1'} <= set(plan['need_download'])
+E   AssertionError: assert {'blue', 'swir1'} <= set()
+E     
+E     Extra items in the left set:
+E     'blue'
+E     'swir1'
+______________ test_bsi_download_plan[indices0-landsat-qa-L2SP] _______________
+tests\test_r5_bsi_plan.py:16: in test_bsi_download_plan
+    assert {'blue','swir1'} <= set(plan['need_download'])
+E   AssertionError: assert {'blue', 'swir1'} <= set()
+E     
+E     Extra items in the left set:
+E     'blue'
+E     'swir1'
+______________ test_bsi_download_plan[indices1-sentinel-scl-L2A] ______________
+tests\test_r5_bsi_plan.py:16: in test_bsi_download_plan
+    assert {'blue','swir1'} <= set(plan['need_download'])
+E   AssertionError: assert {'blue', 'swir1'} <= set()
+E     
+E     Extra items in the left set:
+E     'blue'
+E     'swir1'
+______________ test_bsi_download_plan[indices1-landsat-qa-L2SP] _______________
+tests\test_r5_bsi_plan.py:16: in test_bsi_download_plan
+    assert {'blue','swir1'} <= set(plan['need_download'])
+E   AssertionError: assert {'blue', 'swir1'} <= set()
+E     
+E     Extra items in the left set:
+E     'blue'
+E     'swir1'
+=========================== short test summary info ===========================
+FAILED tests/test_r5_bsi_plan.py::test_bsi_download_plan[indices0-sentinel-scl-L2A]
+FAILED tests/test_r5_bsi_plan.py::test_bsi_download_plan[indices0-landsat-qa-L2SP]
+FAILED tests/test_r5_bsi_plan.py::test_bsi_download_plan[indices1-sentinel-scl-L2A]
+FAILED tests/test_r5_bsi_plan.py::test_bsi_download_plan[indices1-landsat-qa-L2SP]
+4 failed in 0.57s

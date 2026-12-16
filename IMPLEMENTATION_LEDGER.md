@@ -298,3 +298,23 @@
 | 台账回填 | `tools/backfill_round6_ledger.py` → `docs/RS-System-V2.2独立复验台账-已回填-20261216-六轮R4-02收尾.xlsx`：既有单元格 0 改动；sheet1 追加 4 列（7 行）、sheet2 追加 4 列与第 30~35 行（6 行记录）、sheet3 第 12 行、sheet4~9 追加 2 列（命中 开发任务 2 / 综合验收 2）；底稿备份 `_review_work/round6/backup/` |
 | 未实测/受阻（不标通过） | Landsat 多期配对、真实矿区≥3 期/对照区/保留图斑产出；R5-01 独立复验确认；R4-04 目标机 SAM 动态库排查、WorldCover 结果 TIF、脱敏旧数据迁移回退、调度唤醒/长稳/性能签认；R4-05 桌面 Office/GIS 人工打开、旧样包 2 个缺日期图斑、制度/留存/许可签认、生产首次运行核对、220 行逐项签认 |
 | 下一项编号 | **R5-01 独立复验确认（R4-02 收尾）**；随后 R4-03 多期与 R4-04 / R4-05 外验 |
+
+## 七轮 R5-02 收尾与 R4-03 真实多期批次（2026-12-16，V2.2 六轮核验后收尾，代码提交 e780936）
+
+| 项 | 内容 |
+|---|---|
+| 依据与范围 | 交接包《RS-System-第六轮复验与第七轮整改包》与附件 `tests/test_r5_bsi_plan.py`（原样纳入，SHA-256 `d67d122b…697e4`，未改断言）；完整报告 `docs/复验整改与复测报告-20261216-七轮R5-02收尾与R4-03实测.md`、变更 `docs/变更清单-20261216-七轮R5-02收尾与R4-03实测.md`；保留六轮坐标转换、严格缺参、参数快照与 flow_runs 原子写入逻辑 |
+| 基线复现 | 隔离副本（`06cc4c1` 归档 + 原样附件，全新独占可写临时目录）**4 failed in 0.57s**（BSI 必要波段仅 `['scl']`/`['qa']`、合并 NDVI+FVC+BSI 仅 `['red','nir','scl']`/`['red','nir','qa']`，blue/swir1 全缺）；`docs/e2e/round7_pytest_baseline.txt` |
+| R5-02 下载依赖唯一来源 | `backend/downloader/jobs.py`：`INDEX_BANDS` 由 `registry.ORDER`+`registry.needs_for` 生成，新增 `_bands_for_index()`（映射表 → `registry.search_entry` 别名归一化），`required_bands`/`needs_red_edge` 统一走该解析；BSI = blue/red/nir/swir1；合并计算 = red/nir/blue/swir1（共享不重复）；**不依赖额外勾选 RSEI/EVI**；修复后原样 **4 passed in 0.29s**（`round7_pytest_accept.txt`） |
+| 同类缺项清查 | `tools/audit_round7_dependencies.py` → `docs/e2e/round7_dependency_audit.json`：注册表 22 项基线仅登记 8 项、**16 项缺失或映射错误**（未登记 13 项 + NDWI 缺 swir1 + RSEI 缺 blue/swir2 + BSI 全缺）；**受影响模板 7 个**；修复后 `fixed_all_match_registry=true`、`templates_fixed_all_consistent=true` |
+| 真实流程缺陷修复 | ① `jobs.py` DownloadJob Landsat 分支参数顺序错位（`product_name` 与 `update` 对调 → `AttributeError: 'function' object has no attribute 'strip'`）；② `landsat.py` 残缺目录误判跳过（改为 blue/green/red/nir/swir1/swir2/st/qa 齐全才跳过）；③ `selection.py` Landsat QA_PIXEL 位定义（Clear bit6 误判云影 → 晴空 21824 有效率 0%、云影 100%，改为 LSDS-1330 bit0..5）；④ `flow.py::_reproject_zones_to_profile` 分区几何投影到成果 CRS（WGS84 直接栅格化 UTM → 掩膜 0 像元、统计与图斑全空） |
+| 两源缺波段补齐实测 | `round7/ext/run_bsi_replenish.py` → `bsi_replenish_result.json`（ok=true）：真实 S2 与 L8 文件副本删除 blue/swir1 → 计划缺 `['blue','swir1']` → 各只补 2 文件（160,203,273 B / 181,483,201 B）→ 像元校验 ok → 缓存可信 → 二次复用 requests=0（3.29s/3.42s）→ BSI 出图有效像元 38137/4245；原始影像 SHA-256 未变 |
+| 附件与补测 | `tests/test_r5_bsi_plan.py`（原样）+ `tests/test_round7_extra.py`（6 函数：注册表一致性与全模板、空/部分/完整/损坏四态、全模板计划、DownloadJob 参数序、QA 位定义、分区投影）**9 passed in 0.32s**（`round7_pytest_extra.txt`） |
+| 回归 | 原 109 项 **109 passed, 2 warnings in 68.67s**（`round7_pytest_109.txt`）；完整回归 **945 passed / 3 skipped / 0 failed（263.70s）**，较六轮 933 +12；3 skipped = `tests/test_gf.py` 合成 GF 夹具未生成 ×3（`round7_pytest_full.txt`） |
+| R4-03 真实多期 | 平朔安太堡 Sentinel-2 三期（2025-04-14/06-10/10-28，真实下载）分区 NDVI 0.137412/0.322889/0.235361、FVC 0.110877/0.341456/0.233347、BSI 0.205541/0.082939/0.181402；Landsat 同区域两期（2025-04-07 新增 + 2025-04-23）增量 NDVI +0.016506 / FVC +0.020633 / BSI −0.022541（对照区 +0.005137/+0.006414/−0.011374）；固定边界/采场分区/对照区/固定端元 0.05-0.85/云掩膜 dilate=1；默认阈值未调低；证据 `docs/e2e/round7_external_multi_period.json`、`round7_external_download.json` |
+| 图斑正例与对照 | 采场分区新增采掘 7 + 新增排土 1（图斑带 date=2025-10-28、前后两期与证据）；扰动类规则在对照区为 0；对照区另有 121 个「复垦恢复」图斑（跨物候期植被回升），**如实登记未达严格 0 图斑**，建议同期对比或由验收人确认判读标准 |
+| 复垦评价与报告 | 显式 `scope=zone` 评价 → 200（`params_version=ps-a978001bdbd4`、`fvc_method=fixed`、indicators 七项、control_scope、trend）；报告确认与导出 → `监测报告_平朔_确认版.docx/.pdf`，文本核对含末期期次/三指数/图斑/项目名/运行号 |
+| 旧样包只读追溯 | `docs/e2e/round7_old_patch_trace.json`：缺日期仅第一轮样包 2 处（`4561c9be32449a8a` 2025-03、`644bb906ce87d93f` 2025-02，同质心同面积 24294.1035 m²），第二轮起均带 date，历史样包未修改，人工核对待验收人；样包清单复核 `round7_sample_pack_manifest.json` |
+| 台账回填 | `tools/backfill_round7_ledger.py`（底稿六轮台账，备份 `_review_work/round7/backup/`）→ `docs/RS-System-V2.2独立复验台账-已回填-20261216-七轮R5-02收尾与R4-03实测.xlsx`：既有单元格 **0 改动**；sheet1 末尾 4 列（7 行）、sheet2 末尾 4 列 + 第 36~41 行（6 行）、sheet3 第 13 行、sheet4~9 各 2 列（命中 开发任务 8 / 综合验收 5 / 模板验收 1） |
+| 未实测/受阻（不标通过） | R5-01 与 R4-02 正式签认；R4-03 人工判读/现场外验；R4-04 目标机 SAM 动态库、WorldCover TIF、脱敏迁移回退、调度唤醒/长稳/性能（**阈值与窗口未确认**）；R4-05 桌面 Office/GIS 人工打开、制度/留存/许可签认、生产首运核对、220 行逐项签认、授权环境版本同步；GitHub 推送 403（本地提交保留，未强推） |
+| 下一项编号 | **R5-03 独立复验确认（R5-02 与模板缺项）**；随后 **R4-04 目标机外验**、**R4-05 桌面与制度签认** |

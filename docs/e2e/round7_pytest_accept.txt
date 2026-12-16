@@ -1,0 +1,6 @@
+sentinel ['BSI'] ['blue', 'red', 'nir', 'swir1', 'scl'] ['blue', 'swir1']
+.landsat ['BSI'] ['blue', 'red', 'nir', 'swir1', 'qa'] ['blue', 'swir1']
+.sentinel ['NDVI', 'FVC', 'BSI'] ['red', 'nir', 'blue', 'swir1', 'scl'] ['blue', 'swir1']
+.landsat ['NDVI', 'FVC', 'BSI'] ['red', 'nir', 'blue', 'swir1', 'qa'] ['blue', 'swir1']
+.
+4 passed in 0.29s

@@ -1,0 +1,215 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+.....................................................................s.. [ 30%]
+.s....s................................................................. [ 37%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 83%]
+........................................................................ [ 91%]
+........................................................................ [ 98%]
+............                                                             [100%]
+============================== warnings summary ===============================
+tests/test_advanced_optimization.py::test_insar_download_text_removed
+  G:\rs_system\rs-system-optimized\tests\test_advanced_optimization.py:121: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\frontend\\app.js' mode='r' encoding='utf-8'>
+    app_js = open(os.path.join(ROOT, "frontend", "app.js"), encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_advanced_optimization.py::test_insar_download_text_removed
+  G:\rs_system\rs-system-optimized\tests\test_advanced_optimization.py:122: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\README.md' mode='r' encoding='utf-8'>
+    readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_advanced_optimization.py::test_sync_source_fields_renamed
+  G:\rs_system\rs-system-optimized\tests\test_advanced_optimization.py:129: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\frontend\\app.js' mode='r' encoding='utf-8'>
+    app_js = open(os.path.join(ROOT, "frontend", "app.js"), encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_advanced_optimization.py::test_readme_section_numbers_monotonic
+  G:\rs_system\rs-system-optimized\tests\test_advanced_optimization.py:137: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\README.md' mode='r' encoding='utf-8'>
+    readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_arch_hardening.py::test_credentials_encrypted_and_env_override
+  G:\rs_system\rs-system-optimized\tests\test_arch_hardening.py:66: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\_review_work\\round7\\tmp_full\\test_credentials_encrypted_and0\\credentials.json' mode='r' encoding='utf-8'>
+    raw = open(config.CRED_PATH, encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_arch_hardening.py::test_legacy_plaintext_credentials_migrate
+  G:\rs_system\rs-system-optimized\tests\test_arch_hardening.py:87: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\_review_work\\round7\\tmp_full\\test_legacy_plaintext_credenti0\\credentials.json' mode='r' encoding='utf-8'>
+    assert open(config.CRED_PATH, encoding="utf-8").read().startswith("ENC:")
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_band_read_uint16_v20.py::test_downsample_read_uint16_band_with_nodata
+tests/test_rs13_downsample_state_v14.py::test_read_profile_records_source_shape
+  G:\rs_system\rs-system-optimized\backend\indices\utils.py:78: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    tr = tr * Affine.scale(win.width / ow, win.height / oh)
+
+tests/test_checksum_b3.py::test_5_no_official_still_integrity_and_audited
+  G:\rs_system\rs-system-optimized\tests\test_checksum_b3.py:104: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\_review_work\\round7\\tmp_full\\test_5_no_official_still_integ0\\audit.jsonl' mode='r' encoding='utf-8'>
+    records = [json.loads(x) for x in open(ck._AUDIT_FILE, encoding="utf-8") if x.strip()]
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_checksum_b3.py::test_5_no_official_still_integrity_and_audited
+  G:\rs_system\rs-system-optimized\tests\test_checksum_b3.py:110: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\_review_work\\round7\\tmp_full\\test_5_no_official_still_integ0\\audit.jsonl' mode='r' encoding='utf-8'>
+    records = [json.loads(x) for x in open(ck._AUDIT_FILE, encoding="utf-8") if x.strip()]
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_insar_sbas_series.py::test_series_by_row_col
+tests/test_insar_sbas_series.py::test_series_by_normalised_uv
+tests/test_insar_sbas_series.py::test_series_nodata_becomes_null
+tests/test_insar_sbas_series.py::test_series_out_of_range_rejected
+tests/test_insar_sbas_series.py::test_series_bad_uv_rejected
+tests/test_insar_sbas_series.py::test_series_missing_run_404
+tests/test_insar_sbas_series.py::test_series_rejects_path_traversal
+  C:\Program Files\Python315\Lib\site-packages\rasterio\__init__.py:389: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+    dataset = writer(
+
+tests/test_insar_sbas_series.py::test_series_by_row_col
+tests/test_insar_sbas_series.py::test_series_by_normalised_uv
+tests/test_insar_sbas_series.py::test_series_nodata_becomes_null
+tests/test_insar_sbas_series.py::test_series_out_of_range_rejected
+tests/test_insar_sbas_series.py::test_series_bad_uv_rejected
+tests/test_ndvi_scale_and_ramp.py::test_end_to_end_domain_classes_symbology
+  C:\Program Files\Python315\Lib\site-packages\rasterio\__init__.py:379: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+    dataset = DatasetReader(path, driver=driver, sharing=sharing, thread_safe=thread_safe, **kwargs)
+
+tests/test_landsat_bundle_download_fix.py::test_download_does_not_skip_on_partial_residue
+  G:\rs_system\rs-system-optimized\tests\test_landsat_bundle_download_fix.py:275: ResourceWarning: unclosed file <_io.BufferedWriter name='G:\\rs_system\\_review_work\\round7\\tmp_full\\test_download_does_not_skip_on0\\LC09_L1TP_127033_20260418_20260418_02_T1\\stale.zip.part'>
+    open(os.path.join(out_dir, "stale.zip.part"), "wb").write(b"x" * 10)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_ndvi_scale_and_ramp.py::test_end_to_end_domain_classes_symbology
+  G:\rs_system\rs-system-optimized\tests\test_ndvi_scale_and_ramp.py:139: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\tmpj5xomev4\\NDVI_TEST\\NDVI\\NDVI_symbology.json' mode='r' encoding='utf-8'>
+    sym = json.load(open(info["sym_symbology_json"], encoding="utf-8"))
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_review_f04_align.py::test_f04_dump_change_aligns_offset_grids_no_false_expansion
+tests/test_review_f04_align.py::test_f04_dump_change_aligns_offset_grids_no_false_expansion
+  G:\rs_system\rs-system-optimized\backend\indices\pipeline.py:1079: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    tr_a = profile_a["transform"] * Affine.translation(c0, r0)
+
+tests/test_review_fixes.py::test_zip_crc_detection
+  G:\rs_system\rs-system-optimized\tests\test_review_fixes.py:64: ResourceWarning: unclosed file <_io.BufferedReader name='C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\tmpz1rl4nca\\bad.zip'>
+    data = bytearray(open(p, "rb").read())
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_review_fixes.py::test_zip_crc_detection
+  G:\rs_system\rs-system-optimized\tests\test_review_fixes.py:68: ResourceWarning: unclosed file <_io.BufferedWriter name='C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\tmpz1rl4nca\\bad.zip'>
+    open(p, "wb").write(data)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_review_sample_pack.py::test_review_sample_pack_three_periods_open_and_consistent
+  G:\rs_system\rs-system-optimized\tools\build_review_sample_pack.py:509: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\_review_work\\round7\\tmp_full\\test_review_sample_pack_three_0\\sample_pack\\04_exports\\分区统计_2025-03.json' mode='r' encoding='utf-8'>
+    zj = json.load(open(exp_files["zone_stats_json"], encoding="utf-8"))
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_review_sample_pack.py::test_review_sample_pack_three_periods_open_and_consistent
+  G:\rs_system\rs-system-optimized\tools\build_review_sample_pack.py:523: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\_review_work\\round7\\tmp_full\\test_review_sample_pack_three_0\\sample_pack\\04_exports\\变化图斑_2025-03.json' mode='r' encoding='utf-8'>
+    pj = json.load(open(exp_files["patches_json"], encoding="utf-8"))
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_rs_remediation_v20.py::test_base_requirements_declare_projection_libs
+  G:\rs_system\rs-system-optimized\tests\test_rs_remediation_v20.py:40: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\requirements.txt' mode='r' encoding='utf-8'>
+    txt = open(os.path.join(ROOT, "requirements.txt"), encoding="utf-8").read()  # noqa: SIM115
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_rs_remediation_v20.py::test_preflight_reports_base_ready_and_optional_models
+  C:\Program Files\Python315\Lib\importlib\__init__.py:88: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    return _bootstrap._gcd_import(name[level:], package, level)
+
+tests/test_rs_remediation_v20.py::test_model_profile_manifest_and_buildings_capabilities
+  G:\rs_system\rs-system-optimized\tests\test_rs_remediation_v20.py:105: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\requirements-buildings.txt' mode='r' encoding='utf-8'>
+    encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_rs_remediation_v20.py::test_model_profile_manifest_and_buildings_capabilities
+  G:\rs_system\rs-system-optimized\tests\test_rs_remediation_v20.py:119: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\backend\\buildings.py' mode='r' encoding='utf-8'>
+    src = open(os.path.join(ROOT, "backend", "buildings.py"), encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_sar_dual_routes.py::test_pair_phase_shared_kernel_exists
+  G:\rs_system\rs-system-optimized\tests\test_sar_dual_routes.py:146: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\backend\\insar\\pipeline.py' mode='r' encoding='utf-8'>
+    src = open(pipeline.__file__, encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_sar_dual_routes.py::test_sign_convention_consistent
+  G:\rs_system\rs-system-optimized\tests\test_sar_dual_routes.py:152: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\backend\\insar\\sbas.py' mode='r' encoding='utf-8'>
+    sbas_src = open(sbas.__file__, encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_sar_dual_routes.py::test_sign_convention_consistent
+  G:\rs_system\rs-system-optimized\tests\test_sar_dual_routes.py:153: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\backend\\insar\\pipeline.py' mode='r' encoding='utf-8'>
+    pipe_src = open(pipeline.__file__, encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_sar_dual_routes.py::test_frontend_sbas_ui_contract
+  G:\rs_system\rs-system-optimized\tests\test_sar_dual_routes.py:177: ResourceWarning: unclosed file <_io.TextIOWrapper name='frontend/app.js' mode='r' encoding='utf-8'>
+    js = open("frontend/app.js", encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_sar_dual_routes.py::test_frontend_sbas_ui_contract
+  G:\rs_system\rs-system-optimized\tests\test_sar_dual_routes.py:178: ResourceWarning: unclosed file <_io.TextIOWrapper name='frontend/index.html' mode='r' encoding='utf-8'>
+    html = open("frontend/index.html", encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_sar_dual_routes.py::test_dinsar_ui_preserved
+  G:\rs_system\rs-system-optimized\tests\test_sar_dual_routes.py:190: ResourceWarning: unclosed file <_io.TextIOWrapper name='frontend/app.js' mode='r' encoding='utf-8'>
+    js = open("frontend/app.js", encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_sar_dual_routes.py::test_dinsar_ui_preserved
+  G:\rs_system\rs-system-optimized\tests\test_sar_dual_routes.py:191: ResourceWarning: unclosed file <_io.TextIOWrapper name='frontend/index.html' mode='r' encoding='utf-8'>
+    html = open("frontend/index.html", encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_spatial_match.py::test_match_feature_basis_inline
+tests/test_spatial_match.py::test_match_boundary_basis
+tests/test_spatial_match.py::test_match_aoi_id_clip
+tests/test_spatial_match.py::test_match_no_intersection_returns_200
+tests/test_spatial_match.py::test_match_point_and_line
+tests/test_spatial_match.py::test_export_csv_and_geojson
+  G:\rs_system\rs-system-optimized\backend\spatial_match.py:130: DeprecationWarning: The 'shapely.ops.transform()' function is deprecated. Use 'shapely.transform()' or 'shapely.transform_coordseq()' instead. See https://shapely.readthedocs.io/en/latest/manual.html#shapely.ops.transform for more details.
+    return (lambda g: shp_transform(tf.transform, g),
+
+tests/test_transport_hardening.py::test_landsat_taskcancelled_propagates_in_download_product
+  G:\rs_system\rs-system-optimized\tests\test_transport_hardening.py:267: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\backend\\downloader\\landsat.py' mode='r' encoding='utf-8'>
+    encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_transport_hardening.py::test_planet_taskcancelled_propagates
+  G:\rs_system\rs-system-optimized\tests\test_transport_hardening.py:280: ResourceWarning: unclosed file <_io.TextIOWrapper name='G:\\rs_system\\rs-system-optimized\\backend\\downloader\\landsat.py' mode='r' encoding='utf-8'>
+    encoding="utf-8").read()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+945 passed, 3 skipped, 50 warnings in 263.70s (0:04:23)

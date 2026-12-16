@@ -1,0 +1,865 @@
+{
+  "schema": "rs-system-round7-external-download-v1",
+  "generated": "2026-12-16 15:25:16",
+  "purpose": "第七轮 R4-03 真实下载清单：平朔矿区 Sentinel-2 L2A 三期（CDSE）+ Landsat-8 L2SP 同区域补期（USGS M2M），隔离目录、逐文件 SHA-256 与场景登记",
+  "isolation": {
+    "dest_root": "G:/rs_system/_review_work/round7/r4_03/dl",
+    "state_dir": "G:/rs_system/_review_work/round7/r4_03/data",
+    "note": "目标目录、场景登记与资产缓存均在隔离目录；生产 data/ 未写入；历史 round6 下载与样包未改动；凭据只记布尔。"
+  },
+  "credentials": {
+    "sentinel_username_set": true,
+    "sentinel_password_set": true,
+    "landsat_username_set": true,
+    "landsat_token_set": true,
+    "note": "仅登记布尔状态，不含任何凭据内容（下载调用复用既有加密配置）"
+  },
+  "live_search": {
+    "pingshuo_cdse": {
+      "tile": "T49SFD",
+      "window": "2025-04-01~2025-11-01",
+      "max_cloud": 30,
+      "note": "按范围 [112.151,38.736,113.448,39.744] 检索 L2A；选取 2025-04-14 / 2025-06-10 / 2025-10-28 三景覆盖安太堡—平朔露天矿与排土场",
+      "selected": [
+        {
+          "key": "pingshuo_s2_20250414",
+          "product_id": "3bc252eb-a3ef-49ea-b384-95991754af18",
+          "name": "S2B_MSIL2A_20250414T031519_N0511_R118_T49SFD_20250414T051853.SAFE"
+        },
+        {
+          "key": "pingshuo_s2_20250610",
+          "product_id": "2f0711fb-74fe-4382-b784-879a7b00f6eb",
+          "name": "S2A_MSIL2A_20250610T032151_N0511_R118_T49SFD_20250610T060519.SAFE"
+        },
+        {
+          "key": "pingshuo_s2_20251028",
+          "product_id": "4551744f-2228-4d37-9b06-df755118122e",
+          "name": "S2A_MSIL2A_20251028T032151_N0511_R118_T49SFD_20251028T060316.SAFE"
+        }
+      ]
+    },
+    "landsat_m2m_same_area": {
+      "bbox": [
+        109.25,
+        38.26,
+        109.42,
+        38.43
+      ],
+      "window": "2025-03-15~2025-06-15",
+      "max_cloud": 20,
+      "count": 20,
+      "note": "同区域（Path127/Row033）检索返回 20 景；在 round6 已下载 2025-04-23（LC81270332025113LGN00）基础上补选 2025-04-07（LC81270332025097LGN00，云量 0）形成同区域两期",
+      "selected": {
+        "id": "LC81270332025097LGN00",
+        "name": "LC08_L2SP_127033_20250407_20250415_02_T1",
+        "date": "2025-04-07",
+        "cloud": 0
+      }
+    }
+  },
+  "downloads": [
+    {
+      "key": "pingshuo_s2_20250414",
+      "kind": "sentinel",
+      "ok": true,
+      "elapsed_s": 133.3,
+      "scene": {
+        "scene_id": "S2B_MSIL2A_20250414T031519_N0511_R118_T49SFD_20250414T051853.SAFE",
+        "name": "S2B_MSIL2A_20250414T031519_N0511_R118_T49SFD_20250414T051853.SAFE",
+        "source": "sentinel",
+        "date": "2025-04-14",
+        "product_id": "3bc252eb-a3ef-49ea-b384-95991754af18",
+        "provider": null,
+        "root": "G:\\rs_system\\_review_work\\round7\\r4_03\\dl\\S2B_MSIL2A_20250414T031519_N0511_R118_T49SFD_20250414T051853.SAFE"
+      },
+      "error": null,
+      "bytes_on_disk": 589691642,
+      "file_count": 7,
+      "total_sha256_of_file_hashes": "386f233cf27771245c2ad24f8627882d425ae15f4c43be1c5f4ea9cb181b6d38",
+      "files": [
+        {
+          "name": "T49SFD_20250414T031519_B02_10m.jp2",
+          "bytes": 125315299,
+          "sha256": "3584349e92f1bd75f9800b4e563b38e4a3869a2b763ea916095ab5b0ca2849fe"
+        },
+        {
+          "name": "T49SFD_20250414T031519_B03_10m.jp2",
+          "bytes": 129254076,
+          "sha256": "b62a6013c25734f3ff25753e506163fc9a56d0b2245ae3601290d5b61cb3b98b"
+        },
+        {
+          "name": "T49SFD_20250414T031519_B04_10m.jp2",
+          "bytes": 132453418,
+          "sha256": "281db43319acfb87e92600583326ddfd462287e40de6cf32d590ded4c9f940ad"
+        },
+        {
+          "name": "T49SFD_20250414T031519_B08_10m.jp2",
+          "bytes": 133945503,
+          "sha256": "a2eb2ca775a6748e6b05eb2bc3ec32e4575fd0f5f967a2b67ba8b4e54540e82e"
+        },
+        {
+          "name": "T49SFD_20250414T031519_B11_20m.jp2",
+          "bytes": 33767779,
+          "sha256": "912ebdf45839d5b197b7c47d4e019aac8965522f67b2d67d15749337c4e6c7ad"
+        },
+        {
+          "name": "T49SFD_20250414T031519_B12_20m.jp2",
+          "bytes": 33911017,
+          "sha256": "8f7ceb4151bd46e968e135ab1713076dd2740af82417eb15187218cd65b434ac"
+        },
+        {
+          "name": "T49SFD_20250414T031519_SCL_20m.jp2",
+          "bytes": 1044550,
+          "sha256": "befaec3da59c4840602e93d5b1264066651480d35762f25268f816760950a473"
+        }
+      ]
+    },
+    {
+      "key": "pingshuo_s2_20250610",
+      "kind": "sentinel",
+      "ok": true,
+      "elapsed_s": 179.0,
+      "scene": {
+        "scene_id": "S2A_MSIL2A_20250610T032151_N0511_R118_T49SFD_20250610T060519.SAFE",
+        "name": "S2A_MSIL2A_20250610T032151_N0511_R118_T49SFD_20250610T060519.SAFE",
+        "source": "sentinel",
+        "date": "2025-06-10",
+        "product_id": "2f0711fb-74fe-4382-b784-879a7b00f6eb",
+        "provider": null,
+        "root": "G:\\rs_system\\_review_work\\round7\\r4_03\\dl\\S2A_MSIL2A_20250610T032151_N0511_R118_T49SFD_20250610T060519.SAFE"
+      },
+      "error": null,
+      "bytes_on_disk": 590800713,
+      "file_count": 7,
+      "total_sha256_of_file_hashes": "18b26a7cb9409c754b34908227096dae85eb68e9ec87a7717e1f252760ff0a24",
+      "files": [
+        {
+          "name": "T49SFD_20250610T032151_B02_10m.jp2",
+          "bytes": 124879464,
+          "sha256": "1c2f11a4476ebd3ca3e52543055f62b4ac7a9d0976204c6b0d2da83b16fd1559"
+        },
+        {
+          "name": "T49SFD_20250610T032151_B03_10m.jp2",
+          "bytes": 127580165,
+          "sha256": "732e0b7ed1669167857f6e5157093fc1a39072e9df201ddb30b2ef0c7e56c961"
+        },
+        {
+          "name": "T49SFD_20250610T032151_B04_10m.jp2",
+          "bytes": 133056379,
+          "sha256": "ab5106a759ee5efefd7ff1cce766173f06335eefa5101ff7dce747b2088ccb9f"
+        },
+        {
+          "name": "T49SFD_20250610T032151_B08_10m.jp2",
+          "bytes": 134955959,
+          "sha256": "c019753240a8b1700054f0f34d5af7d62b6ceec0b92e1de2e3d4814ac92ba6f1"
+        },
+        {
+          "name": "T49SFD_20250610T032151_B11_20m.jp2",
+          "bytes": 33772970,
+          "sha256": "205a91b5f74523e800d795c5433d925f2f41245a8a2938c97a6a81f0d493f5e9"
+        },
+        {
+          "name": "T49SFD_20250610T032151_B12_20m.jp2",
+          "bytes": 33773387,
+          "sha256": "b74c5f743ed55878dc7e08ad31218d86a221657a0db63d6e410a81db612ec085"
+        },
+        {
+          "name": "T49SFD_20250610T032151_SCL_20m.jp2",
+          "bytes": 2782389,
+          "sha256": "65124f3f8a2fe98b152bf6c2d7ee6f9a108d76e7c43aee28a8671d3b6e3e9f48"
+        }
+      ]
+    },
+    {
+      "key": "pingshuo_s2_20251028",
+      "kind": "sentinel",
+      "ok": true,
+      "elapsed_s": 204.4,
+      "scene": {
+        "scene_id": "S2A_MSIL2A_20251028T032151_N0511_R118_T49SFD_20251028T060316.SAFE",
+        "name": "S2A_MSIL2A_20251028T032151_N0511_R118_T49SFD_20251028T060316.SAFE",
+        "source": "sentinel",
+        "date": "2025-10-28",
+        "product_id": "4551744f-2228-4d37-9b06-df755118122e",
+        "provider": null,
+        "root": "G:\\rs_system\\_review_work\\round7\\r4_03\\dl\\S2A_MSIL2A_20251028T032151_N0511_R118_T49SFD_20251028T060316.SAFE"
+      },
+      "error": null,
+      "bytes_on_disk": 580438602,
+      "file_count": 7,
+      "total_sha256_of_file_hashes": "97dbc88faf2fd55d4b1be1e5e7030abc8d775fcefdc0952e1f51e2a4e3286147",
+      "files": [
+        {
+          "name": "T49SFD_20251028T032151_B02_10m.jp2",
+          "bytes": 121375265,
+          "sha256": "8c6bc6c0a1467b7e4a8e352fe05d4cc3c63573184da773ecf00febed564a76d1"
+        },
+        {
+          "name": "T49SFD_20251028T032151_B03_10m.jp2",
+          "bytes": 125315610,
+          "sha256": "8de4b07d8bb94196df46f083800cc4749559f0093cd0ff129fdd9285b267174e"
+        },
+        {
+          "name": "T49SFD_20251028T032151_B04_10m.jp2",
+          "bytes": 129807916,
+          "sha256": "7bf6a24e4d93242aa7d796ecab0af1c09ab85a09245e0a3ae2ce93697191eba5"
+        },
+        {
+          "name": "T49SFD_20251028T032151_B08_10m.jp2",
+          "bytes": 134936812,
+          "sha256": "4a0f3861deef5c384f2234538d08a5a5b0cdac619c447f88ad9c98aaf41c4851"
+        },
+        {
+          "name": "T49SFD_20251028T032151_B11_20m.jp2",
+          "bytes": 33766196,
+          "sha256": "9880144de5102bcdca24bc667e94a97682be8d3a2a98504893521b78f19edefb"
+        },
+        {
+          "name": "T49SFD_20251028T032151_B12_20m.jp2",
+          "bytes": 33804123,
+          "sha256": "56a1cbfc9a1b495c813244cc35692a40ee204fc953fa3fadcddb278c53596621"
+        },
+        {
+          "name": "T49SFD_20251028T032151_SCL_20m.jp2",
+          "bytes": 1432680,
+          "sha256": "bfef6944e66512b132b4e44f8b80a96b67a864d79feb897b00ea95b458c823ac"
+        }
+      ]
+    },
+    {
+      "key": "landsat_lc08_20250407",
+      "kind": "landsat",
+      "ok": true,
+      "elapsed_s": 109.7,
+      "scene": {
+        "scene_id": "LC81270332025097LGN00",
+        "name": "LC08_L2SP_127033_20250407_20250415_02_T1",
+        "source": "landsat",
+        "date": "2025-04-07",
+        "product_id": "LC08_L2SP_127033_20250407_20250415_02_T1",
+        "provider": "usgs-m2m",
+        "root": "G:\\rs_system\\_review_work\\round7\\r4_03\\dl\\LC08_L2SP_127033_20250407_20250415_02_T1"
+      },
+      "error": null,
+      "bytes_on_disk": 849708820,
+      "file_count": 24,
+      "total_sha256_of_file_hashes": "0e825df01dce5e3a4a45602bb3e48ee73d2738a1288d441239f65229787af67c",
+      "files": [
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ANG.txt",
+          "bytes": 117266,
+          "sha256": "b2642e3edf6c7229d5893ad3ea01ee6767e630f97e07ce3374209088517f967e"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_MTL.json",
+          "bytes": 18706,
+          "sha256": "1478b4ffa2da0dc8141688a502ef456ca8d91a82e9c914f533c401cb6b8ed464"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_MTL.txt",
+          "bytes": 15411,
+          "sha256": "5a6b1f8eab5c92b85f5338f042a5a7a2286f8181e047f1e7051ff806d8562eec"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_MTL.xml",
+          "bytes": 22713,
+          "sha256": "1f6ab8ae2dcbff2aef5854a2cb236b9bada4bb1d9b506e2f904b9ee65689938f"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_QA_PIXEL.TIF",
+          "bytes": 813348,
+          "sha256": "6a10c6054404595246287942c7c498f71c3619e272554e3a3b8449e052ddfdbb"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_SR_B2.TIF",
+          "bytes": 86644075,
+          "sha256": "69b8254453d275fcabaa3c8f444c1247288fca0c779248a407a0a035b411ff3c"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_SR_B3.TIF",
+          "bytes": 90338774,
+          "sha256": "550e87cc960766ab974c402daeb4aca1792e87bb6c1c592ce89df9588fd490d8"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_SR_B4.TIF",
+          "bytes": 93282624,
+          "sha256": "f16b053c7847c185bb98d679646857b31d5102bf26bbb5cf68c9a84f40d51b6b"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_SR_B5.TIF",
+          "bytes": 94431784,
+          "sha256": "d35d8d143e946b18e0086507b06a36f97a01c19ddaf07d37b6e25b54a58c50ed"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_SR_B6.TIF",
+          "bytes": 95471603,
+          "sha256": "aebcfb96baa9394052c04c4d05ab398e735d103d491fb3836e1ee446fd96e7c6"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_SR_B7.TIF",
+          "bytes": 95692542,
+          "sha256": "106bc10810b7cdc825a0cd14f3a52aae6c072c66c0657942ac08dcc1b082393d"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_SR_stac.json",
+          "bytes": 46366,
+          "sha256": "747c1c33779b6f621c31a17169e7e568b680c53a2c81e276abca2a2805a99223"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_ATRAN.TIF",
+          "bytes": 19713403,
+          "sha256": "59bb4961ca917cd58220592bc552173714c59808774046736da434e45869a210"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_B10.TIF",
+          "bytes": 83990920,
+          "sha256": "239059f933612ded23a55a735f9854e3c73673b4081820f413ee8ac5260647f7"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_CDIST.TIF",
+          "bytes": 23361499,
+          "sha256": "ee23097183912aaa7c77b5be61a3ea3efdfdbd515fd8347d600def45e24b5267"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_DRAD.TIF",
+          "bytes": 11871162,
+          "sha256": "8f51a7d6c2c88880cc2c4886ac642ad88c460be7095737531b25bef027f2f843"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_EMIS.TIF",
+          "bytes": 19520807,
+          "sha256": "d66641c6b0e893ba15367b2d1dd6196f98fc3c2f547d4d1f37601c446ddedb34"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_EMSD.TIF",
+          "bytes": 14607444,
+          "sha256": "946c5ef7d56ab1e62bcdb651ad83165498926adbf18a43aeafdc1394b2ae7f1f"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_QA.TIF",
+          "bytes": 23740943,
+          "sha256": "f6f9c1a91395fe68875a4ff72aea1b39a28685539161b6fb2db33a2a54b43727"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_TRAD.TIF",
+          "bytes": 78269361,
+          "sha256": "ced33461a5d9aed836da7c4c2cfff233cdeff36f09093f90b6b401a41375a907"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_URAD.TIF",
+          "bytes": 17622243,
+          "sha256": "a6669dfffa93c639b96fe63da8f705d01f677e2290761de9b48d21e08af9a000"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_ST_stac.json",
+          "bytes": 41317,
+          "sha256": "24f7b313b8769ce366a3bbb267714e4ac03df6057cb1caa91cc7d28f35d4c110"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_thumb_large.jpeg",
+          "bytes": 65692,
+          "sha256": "7954fac8abe3d296df2695d1cb8bae18b1aba4cb83b747b41f4c2a403deca7fd"
+        },
+        {
+          "name": "LC08_L2SP_127033_20250407_20250415_02_T1_thumb_small.jpeg",
+          "bytes": 8817,
+          "sha256": "37e96192859cc9527903fda5114114d5306436f93ad9d1cbf99190fae88e7f88"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "download_count": 4,
+    "ok_count": 4,
+    "total_bytes": 2610639777,
+    "total_files": 45,
+    "total_elapsed_s": 626.4
+  },
+  "bsi_replenish_ref": {
+    "ok": true,
+    "problems": [],
+    "result_json": "G:/rs_system/_review_work/round7/ext/bsi_replenish_result.json",
+    "sources": {
+      "sentinel": {
+        "scene_id": "S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE",
+        "source": "sentinel",
+        "simulated_missing": [
+          "blue",
+          "swir1"
+        ],
+        "stages": {
+          "plan_before": {
+            "necessary": [
+              "blue",
+              "red",
+              "nir",
+              "swir1",
+              "scl"
+            ],
+            "cached": [
+              "red",
+              "nir",
+              "scl"
+            ],
+            "missing": [
+              "blue",
+              "swir1"
+            ],
+            "needs_update": [],
+            "need_download": [
+              "blue",
+              "swir1"
+            ],
+            "estimated_bytes": 167772160
+          },
+          "replenish": {
+            "ok": true,
+            "elapsed_s": 64.76,
+            "error": null,
+            "skipped_reason": null,
+            "requests": 1,
+            "added_files": 2,
+            "added_bytes": 160203273,
+            "added_paths": [
+              "T49SCC_20250414T033151_B02_10m.jp2",
+              "T49SCC_20250414T033151_B11_20m.jp2"
+            ],
+            "download_completed": true,
+            "verified_for_indices": true,
+            "pixel_check": {
+              "ok": true,
+              "source": "download",
+              "bands": [
+                {
+                  "band": "blue",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 121,
+                  "width": 10980,
+                  "height": 10980
+                },
+                {
+                  "band": "red",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 121,
+                  "width": 10980,
+                  "height": 10980
+                },
+                {
+                  "band": "nir",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 121,
+                  "width": 10980,
+                  "height": 10980
+                },
+                {
+                  "band": "swir1",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 36,
+                  "width": 5490,
+                  "height": 5490
+                },
+                {
+                  "band": "scl",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 36,
+                  "width": 5490,
+                  "height": 5490
+                }
+              ]
+            },
+            "plan_after": {
+              "necessary": [
+                "blue",
+                "red",
+                "nir",
+                "swir1",
+                "scl"
+              ],
+              "need_download": [],
+              "cached_bands": [
+                "blue",
+                "red",
+                "nir",
+                "swir1",
+                "scl"
+              ]
+            }
+          },
+          "after_replenish": {
+            "scene_bands": [
+              "blue",
+              "green",
+              "nir",
+              "red",
+              "scl",
+              "swir1",
+              "swir2"
+            ],
+            "files_exist": {
+              "blue": true,
+              "red": true,
+              "nir": true,
+              "swir1": true,
+              "scl": true
+            },
+            "file_sizes": {
+              "blue": 126365214,
+              "swir1": 33838059
+            },
+            "cache_records": {
+              "red": {
+                "key": "sentinel|9bcdf0ad-2f27-4698-b703-85afa22b96ec|L2A|red|10|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 135597639,
+                "verify_ok": true,
+                "verify_reason": null
+              },
+              "nir": {
+                "key": "sentinel|9bcdf0ad-2f27-4698-b703-85afa22b96ec|L2A|nir|10|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 135515920,
+                "verify_ok": true,
+                "verify_reason": null
+              },
+              "scl": {
+                "key": "sentinel|9bcdf0ad-2f27-4698-b703-85afa22b96ec|L2A|scl|20|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 238225,
+                "verify_ok": true,
+                "verify_reason": null
+              },
+              "blue": {
+                "key": "sentinel|9bcdf0ad-2f27-4698-b703-85afa22b96ec|L2A|blue|10|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 126365214,
+                "verify_ok": true,
+                "verify_reason": null
+              },
+              "swir1": {
+                "key": "sentinel|9bcdf0ad-2f27-4698-b703-85afa22b96ec|L2A|swir1|20|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 33838059,
+                "verify_ok": true,
+                "verify_reason": null
+              }
+            },
+            "plan": {
+              "necessary": [
+                "blue",
+                "red",
+                "nir",
+                "swir1",
+                "scl"
+              ],
+              "need_download": [],
+              "missing": [],
+              "needs_update": [],
+              "cached": [
+                "blue",
+                "red",
+                "nir",
+                "swir1",
+                "scl"
+              ]
+            }
+          },
+          "reuse": {
+            "ok": true,
+            "elapsed_s": 3.29,
+            "cached": true,
+            "download_completed": false,
+            "requests": 0,
+            "added_files": 0,
+            "verified_for_indices": true,
+            "skipped_reason": "资产已缓存且校验通过（无新增下载）"
+          },
+          "bsi_raster": {
+            "elapsed_s": 0.16,
+            "index": "BSI",
+            "tif": "G:\\rs_system\\_review_work\\round7\\sim\\03_results\\S2A_MSIL2A_20250414T033151_N0511_R018_T49SCC_20250414T061313.SAFE\\BSI\\BSI.tif",
+            "error": null,
+            "stats_returned": {
+              "min": 0.021,
+              "max": 0.4013,
+              "mean": 0.2163,
+              "std": 0.0285,
+              "p2": 0.1484,
+              "p50": 0.2175,
+              "p98": 0.2747,
+              "valid_pct": 99.5,
+              "valid_px": 38137,
+              "area_km2": 3.814
+            },
+            "file_bytes": 120091,
+            "width": 179,
+            "height": 219,
+            "crs": "EPSG:32649",
+            "valid_pixels": 38137,
+            "total_pixels": 39201,
+            "nodata": NaN,
+            "min": 0.021008962765336037,
+            "max": 0.40133026242256165,
+            "mean": 0.2163405418395996
+          }
+        }
+      },
+      "landsat": {
+        "scene_id": "LC81270332025113LGN00",
+        "source": "landsat",
+        "simulated_missing": [
+          "blue",
+          "swir1"
+        ],
+        "stages": {
+          "plan_before": {
+            "necessary": [
+              "blue",
+              "red",
+              "nir",
+              "swir1",
+              "qa"
+            ],
+            "cached": [
+              "red",
+              "nir",
+              "qa"
+            ],
+            "missing": [
+              "blue",
+              "swir1"
+            ],
+            "needs_update": [],
+            "need_download": [
+              "blue",
+              "swir1"
+            ],
+            "estimated_bytes": 167772160
+          },
+          "replenish": {
+            "ok": true,
+            "elapsed_s": 70.63,
+            "error": null,
+            "skipped_reason": null,
+            "requests": 1,
+            "added_files": 2,
+            "added_bytes": 181483201,
+            "added_paths": [
+              "LC08_L2SP_127033_20250423_20250429_02_T1_SR_B2.TIF",
+              "LC08_L2SP_127033_20250423_20250429_02_T1_SR_B6.TIF"
+            ],
+            "download_completed": true,
+            "verified_for_indices": true,
+            "pixel_check": {
+              "ok": true,
+              "source": "download",
+              "bands": [
+                {
+                  "band": "blue",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 64,
+                  "width": 7781,
+                  "height": 7901
+                },
+                {
+                  "band": "red",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 64,
+                  "width": 7781,
+                  "height": 7901
+                },
+                {
+                  "band": "nir",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 64,
+                  "width": 7781,
+                  "height": 7901
+                },
+                {
+                  "band": "swir1",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 64,
+                  "width": 7781,
+                  "height": 7901
+                },
+                {
+                  "band": "qa",
+                  "ok": true,
+                  "window": 1024,
+                  "blocks": 64,
+                  "width": 7781,
+                  "height": 7901
+                }
+              ]
+            },
+            "plan_after": {
+              "necessary": [
+                "blue",
+                "red",
+                "nir",
+                "swir1",
+                "qa"
+              ],
+              "need_download": [],
+              "cached_bands": [
+                "blue",
+                "red",
+                "nir",
+                "swir1",
+                "qa"
+              ]
+            }
+          },
+          "after_replenish": {
+            "scene_bands": [
+              "blue",
+              "green",
+              "nir",
+              "qa",
+              "red",
+              "st",
+              "swir1",
+              "swir2"
+            ],
+            "files_exist": {
+              "blue": true,
+              "red": true,
+              "nir": true,
+              "swir1": true,
+              "qa": true
+            },
+            "file_sizes": {
+              "blue": 86602899,
+              "swir1": 94880302
+            },
+            "cache_records": {
+              "red": {
+                "key": "landsat|LC81270332025113LGN00|L2|red|30|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 93177105,
+                "verify_ok": true,
+                "verify_reason": null
+              },
+              "nir": {
+                "key": "landsat|LC81270332025113LGN00|L2|nir|30|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 94055320,
+                "verify_ok": true,
+                "verify_reason": null
+              },
+              "qa": {
+                "key": "landsat|LC81270332025113LGN00|L2|qa|30|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 1134672,
+                "verify_ok": true,
+                "verify_reason": null
+              },
+              "blue": {
+                "key": "landsat|LC81270332025113LGN00|L2|blue|30|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 86602899,
+                "verify_ok": true,
+                "verify_reason": null
+              },
+              "swir1": {
+                "key": "landsat|LC81270332025113LGN00|L2|swir1|30|",
+                "pixel_verified": true,
+                "trust": null,
+                "bytes": 94880302,
+                "verify_ok": true,
+                "verify_reason": null
+              }
+            },
+            "plan": {
+              "necessary": [
+                "blue",
+                "red",
+                "nir",
+                "swir1",
+                "qa"
+              ],
+              "need_download": [],
+              "missing": [],
+              "needs_update": [],
+              "cached": [
+                "blue",
+                "red",
+                "nir",
+                "swir1",
+                "qa"
+              ]
+            }
+          },
+          "reuse": {
+            "ok": true,
+            "elapsed_s": 3.42,
+            "cached": true,
+            "download_completed": false,
+            "requests": 0,
+            "added_files": 0,
+            "verified_for_indices": true,
+            "skipped_reason": "资产已缓存且校验通过（无新增下载）"
+          },
+          "bsi_raster": {
+            "elapsed_s": 0.09,
+            "index": "BSI",
+            "tif": "G:\\rs_system\\_review_work\\round7\\sim\\03_results\\LC08_L2SP_127033_20250423_20250429_02_T1\\BSI\\BSI.tif",
+            "error": null,
+            "stats_returned": {
+              "min": 0.0425,
+              "max": 0.2449,
+              "mean": 0.1914,
+              "std": 0.0282,
+              "p2": 0.1113,
+              "p50": 0.2019,
+              "p98": 0.224,
+              "valid_pct": 100.0,
+              "valid_px": 4245,
+              "area_km2": 3.821
+            },
+            "file_bytes": 16885,
+            "width": 60,
+            "height": 73,
+            "crs": "EPSG:32649",
+            "valid_pixels": 4245,
+            "total_pixels": 4380,
+            "nodata": NaN,
+            "min": 0.04245755448937416,
+            "max": 0.24489012360572815,
+            "mean": 0.1913905143737793
+          }
+        }
+      }
+    },
+    "original_archive_preserved": true,
+    "original_files_checked": {
+      "blue": {
+        "path": "G:\\rs_system\\_review_work\\round6\\ext\\dl\\LC08_L2SP_127033_20250423_20250429_02_T1\\LC08_L2SP_127033_20250423_20250429_02_T1_SR_B2.TIF",
+        "size": 86602899,
+        "sha256": "5a3432df25e4a729ea913a58db2a18212168d634b887a7366695c7dc268c8da3"
+      },
+      "swir1": {
+        "path": "G:\\rs_system\\_review_work\\round6\\ext\\dl\\LC08_L2SP_127033_20250423_20250429_02_T1\\LC08_L2SP_127033_20250423_20250429_02_T1_SR_B6.TIF",
+        "size": 94880302,
+        "sha256": "c6410caa2f7dbe7a7dfd2d7eb8eb27e70169d0acb88b05b5ab0c289221226ac3"
+      }
+    }
+  }
+}

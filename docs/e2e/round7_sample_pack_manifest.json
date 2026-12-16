@@ -1,0 +1,180 @@
+{
+  "schema": "rs-system-round7-sample-pack-manifest-v1",
+  "generated": "2026-12-16 15:21:38",
+  "purpose": "第七轮：历史样包（6 个）清单与完整性复核（只读），证明整改未覆盖历史样包；unlisted_files 为样包自带的 00_README.md、05_verification/open_check.json 与 _state 状态文件，不在清单登记范围内",
+  "pack_count": 6,
+  "all_unchanged": true,
+  "packs": [
+    {
+      "pack": "docs/e2e/sample_pack_20261215",
+      "manifest_generated_at": "2026-12-15 16:52:44",
+      "manifest_ok_flag": true,
+      "manifest_sha256": "aacdaddf952acce17f8f1c87445fd038e410aadf0ee69e31444f501f31ba325b",
+      "manifest_bytes": 69238,
+      "manifest_files": 234,
+      "actual_file_count": 241,
+      "actual_total_bytes": 2964109,
+      "missing": [],
+      "mismatches": [],
+      "unlisted_files": [
+        "00_README.md",
+        "05_verification/open_check.json",
+        "_state/flow_runs.json",
+        "_state/projects.json",
+        "_state/reports.json",
+        "_state/scenes.json"
+      ],
+      "unlisted_count": 6,
+      "unchanged": true
+    },
+    {
+      "pack": "docs/e2e/sample_pack_round2_20261216",
+      "manifest_generated_at": "2026-12-16 10:40:41",
+      "manifest_ok_flag": true,
+      "manifest_sha256": "0b1745fb49a33dcb40916baa541135c238d1387a4b741568851c840c154b6d6d",
+      "manifest_bytes": 78467,
+      "manifest_files": 306,
+      "actual_file_count": 315,
+      "actual_total_bytes": 3087879,
+      "missing": [],
+      "mismatches": [],
+      "unlisted_files": [
+        "00_README.md",
+        "05_verification/open_check.json",
+        "_state/flow_runs.json",
+        "_state/patch_reviews.json",
+        "_state/patch_reviews.json.lock",
+        "_state/projects.json",
+        "_state/reports.json",
+        "_state/scenes.json"
+      ],
+      "unlisted_count": 8,
+      "unchanged": true
+    },
+    {
+      "pack": "docs/e2e/sample_pack_round3_20261216",
+      "manifest_generated_at": "2026-12-16 11:34:00",
+      "manifest_ok_flag": true,
+      "manifest_sha256": "0926dfcf5c23d9f370f4d08978b68cbfa2ed1f0db66773b12513dadd7bcf7255",
+      "manifest_bytes": 80709,
+      "manifest_files": 308,
+      "actual_file_count": 317,
+      "actual_total_bytes": 3258755,
+      "missing": [],
+      "mismatches": [],
+      "unlisted_files": [
+        "00_README.md",
+        "05_verification/open_check.json",
+        "_state/flow_runs.json",
+        "_state/patch_reviews.json",
+        "_state/patch_reviews.json.lock",
+        "_state/projects.json",
+        "_state/reports.json",
+        "_state/scenes.json"
+      ],
+      "unlisted_count": 8,
+      "unchanged": true
+    },
+    {
+      "pack": "docs/e2e/sample_pack_round4_20261216",
+      "manifest_generated_at": "2026-12-16 12:25:27",
+      "manifest_ok_flag": true,
+      "manifest_sha256": "cd0f91c35ba2aa5e9854a5a98de728a4b55a2897863a369a692a29781fd32711",
+      "manifest_bytes": 80307,
+      "manifest_files": 306,
+      "actual_file_count": 315,
+      "actual_total_bytes": 3253820,
+      "missing": [],
+      "mismatches": [],
+      "unlisted_files": [
+        "00_README.md",
+        "05_verification/open_check.json",
+        "_state/flow_runs.json",
+        "_state/patch_reviews.json",
+        "_state/patch_reviews.json.lock",
+        "_state/projects.json",
+        "_state/reports.json",
+        "_state/scenes.json"
+      ],
+      "unlisted_count": 8,
+      "unchanged": true
+    },
+    {
+      "pack": "docs/e2e/sample_pack_round5_20261216",
+      "manifest_generated_at": "2026-12-16 13:28:30",
+      "manifest_ok_flag": true,
+      "manifest_sha256": "94af20f766bbb80878044d3c4ae76fcaf874bc8b794f7a6a02f9ead574b8640f",
+      "manifest_bytes": 80307,
+      "manifest_files": 306,
+      "actual_file_count": 315,
+      "actual_total_bytes": 3256585,
+      "missing": [],
+      "mismatches": [],
+      "unlisted_files": [
+        "00_README.md",
+        "05_verification/open_check.json",
+        "_state/flow_runs.json",
+        "_state/patch_reviews.json",
+        "_state/patch_reviews.json.lock",
+        "_state/projects.json",
+        "_state/reports.json",
+        "_state/scenes.json"
+      ],
+      "unlisted_count": 8,
+      "unchanged": true
+    },
+    {
+      "pack": "docs/e2e/sample_pack_round6_20261216",
+      "manifest_generated_at": "2026-12-16 14:20:31",
+      "manifest_ok_flag": true,
+      "manifest_sha256": "c03f3d08ac6745a2d0cfd644e512c1cad878c5b3f9ba83fed5b5888d55f8d238",
+      "manifest_bytes": 84251,
+      "manifest_files": 313,
+      "actual_file_count": 322,
+      "actual_total_bytes": 3659122,
+      "missing": [],
+      "mismatches": [],
+      "unlisted_files": [
+        "00_README.md",
+        "05_verification/open_check.json",
+        "_state/flow_runs.json",
+        "_state/patch_reviews.json",
+        "_state/patch_reviews.json.lock",
+        "_state/projects.json",
+        "_state/reports.json",
+        "_state/scenes.json"
+      ],
+      "unlisted_count": 8,
+      "unchanged": true
+    }
+  ],
+  "old_patch_date_trace": {
+    "schema": "rs-system-round7-old-patch-trace-v1",
+    "total_scanned_samples": 6,
+    "missing_date_count": 2,
+    "missing_date_patches": [
+      {
+        "file": "docs/e2e/sample_pack_20261215/03_results/mining/flow/run_20261215_165241_3964/patches/patches_2025-03.json",
+        "sha256": "aa51bfce9b479a672c7997152d5f2c32fcdcd0a12c7e5d5d891efdda625bfd45",
+        "patch_id": "4561c9be32449a8a",
+        "rule": "reclamation",
+        "area_m2": 24294.1035,
+        "centroid_lon": 116.3012,
+        "centroid_lat": 39.9384,
+        "date": ""
+      },
+      {
+        "file": "docs/e2e/sample_pack_20261215/03_results/mining/flow/run_20261215_165241_6b26/patches/patches_2025-02.json",
+        "sha256": "d2c2e89c002c6bc16c6e597d3356d37acba1707c328f5ee92c47497a21105e8e",
+        "patch_id": "644bb906ce87d93f",
+        "rule": "reclamation",
+        "area_m2": 24294.1035,
+        "centroid_lon": 116.30199999999998,
+        "centroid_lat": 39.9384,
+        "date": ""
+      }
+    ],
+    "later_round2_reference_count": 3,
+    "note": "旧样包两处缺日期图斑仅只读追溯，详见 round7_old_patch_trace.json；历史样包未修改，人工核对待验收人确认。"
+  }
+}
