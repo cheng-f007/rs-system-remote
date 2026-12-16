@@ -1,0 +1,157 @@
+{
+  "generated": "2026-12-16 12:29:23",
+  "window_px": 1024,
+  "records": [
+    {
+      "case": "first_download_16x16",
+      "ok": true,
+      "elapsed_ms": 98.28,
+      "download_requests": 1,
+      "verified_for_indices": true,
+      "pixel_check": {
+        "source": "download",
+        "ok": true,
+        "bands": [
+          {
+            "band": "red",
+            "path": "G:/rs_system/_review_work/round4/pixel_meas\\downloads\\S2_P1\\red.tif",
+            "window": 1024,
+            "blocks": 1,
+            "ok": true,
+            "width": 16,
+            "height": 16,
+            "count": 1,
+            "dtype": "float32"
+          },
+          {
+            "band": "nir",
+            "path": "G:/rs_system/_review_work/round4/pixel_meas\\downloads\\S2_P1\\nir.tif",
+            "window": 1024,
+            "blocks": 1,
+            "ok": true,
+            "width": 16,
+            "height": 16,
+            "count": 1,
+            "dtype": "float32"
+          },
+          {
+            "band": "scl",
+            "path": "G:/rs_system/_review_work/round4/pixel_meas\\downloads\\S2_P1\\scl.tif",
+            "window": 1024,
+            "blocks": 1,
+            "ok": true,
+            "width": 16,
+            "height": 16,
+            "count": 1,
+            "dtype": "uint8"
+          }
+        ]
+      }
+    },
+    {
+      "case": "cache_reuse_second_call",
+      "ok": true,
+      "cached": true,
+      "download_requests_total": 1,
+      "elapsed_ms": 89.17,
+      "pixel_check_skipped": true
+    },
+    {
+      "case": "large_raster_1200x1200",
+      "ok": true,
+      "elapsed_ms": 4.63,
+      "blocks": 4,
+      "window": 1024,
+      "shape": [
+        1200,
+        1200
+      ],
+      "tiled_block": 256
+    },
+    {
+      "case": "large_raster_truncated_tail",
+      "ok": false,
+      "elapsed_ms": 5.05,
+      "unreadable": [
+        "red:RasterioIOError: Read failed. See previous exception for details."
+      ],
+      "band_detail": {
+        "band": "red",
+        "path": "G:/rs_system/_review_work/round4/pixel_meas\\large_1200_truncated.tif",
+        "window": 1024,
+        "blocks": 3,
+        "ok": false,
+        "width": 1200,
+        "height": 1200,
+        "count": 1,
+        "dtype": "float32",
+        "error": "RasterioIOError: Read failed. See previous exception for details."
+      }
+    },
+    {
+      "case": "download_truncated_block_first",
+      "ok": false,
+      "elapsed_ms": 49.45,
+      "verified_for_indices": false,
+      "error": "下载完成但必要波段不可用于本次指数计算：缺失 无；不可读 ['red:RasterioIOError: Read failed. See previous exception for details.']",
+      "red_record": {
+        "pixel_verified": false,
+        "has_trusted_checksum": false,
+        "stale": true,
+        "observed_checksum": true
+      },
+      "pixel_check": {
+        "source": "download",
+        "ok": false,
+        "bands": [
+          {
+            "band": "red",
+            "path": "G:/rs_system/_review_work/round4/pixel_meas\\downloads\\S2_P1\\red.tif",
+            "window": 1024,
+            "blocks": 0,
+            "ok": false,
+            "width": 16,
+            "height": 16,
+            "count": 1,
+            "dtype": "float32",
+            "error": "RasterioIOError: Read failed. See previous exception for details."
+          },
+          {
+            "band": "nir",
+            "path": "G:/rs_system/_review_work/round4/pixel_meas\\downloads\\S2_P1\\nir.tif",
+            "window": 1024,
+            "blocks": 1,
+            "ok": true,
+            "width": 16,
+            "height": 16,
+            "count": 1,
+            "dtype": "float32"
+          },
+          {
+            "band": "scl",
+            "path": "G:/rs_system/_review_work/round4/pixel_meas\\downloads\\S2_P1\\scl.tif",
+            "window": 1024,
+            "blocks": 1,
+            "ok": true,
+            "width": 16,
+            "height": 16,
+            "count": 1,
+            "dtype": "uint8"
+          }
+        ]
+      }
+    },
+    {
+      "case": "refetch_after_fix",
+      "ok": true,
+      "elapsed_ms": 100.36,
+      "download_requests_total": 2,
+      "red_record": {
+        "pixel_verified": true,
+        "has_trusted_checksum": true,
+        "stale": null
+      }
+    }
+  ],
+  "all_ok": true
+}

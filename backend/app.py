@@ -1401,6 +1401,116 @@ def _clip_for_history(clip_ctx: dict | None, raw: dict | None) -> dict | None:
             "temp": True}
 
 
+R3_RESULT_SUFFIX = {
+    "original": ".tif",
+    "class": "_class.tif",
+    "preview": "_preview.png",
+    "class_preview": "_class.png",
+}
+
+
+def _normalize_result_kind(kind: str | None) -> str:
+    k = str(kind or "original").strip().lower()
+    if k in ("", "original", "raw", "tif", "primary", "main"):
+        return "original"
+    if k in ("class", "class_tif", "class-tif", "classification"):
+        return "class"
+    if k in ("preview", "png", "preview_png"):
+        return "preview"
+    if k in ("class_preview", "class-preview", "class_png"):
+        return "class_preview"
+    raise HTTPException(400, f"未知成果类型：{kind}（支持 original/class/preview/class_preview）")
+
+
+def _load_run_manifest(run_dir: str) -> tuple[dict | None, str | None]:
+    """R3-02：读取不可变运行清单并校验清单自身摘要。"""
+    mp = os.path.join(run_dir, "manifest.json")
+    if not os.path.isfile(mp):
+        return None, "缺少不可变清单 manifest.json，无法校验指定版本成果"
+    try:
+        with open(mp, "r", encoding="utf-8") as f:
+            rec = _json.load(f)
+    except Exception as e:
+        return None, f"不可变清单损坏：{e}"
+    man = rec.get("manifest") if isinstance(rec, dict) else None
+    files = (man or {}).get("files") if isinstance(man, dict) else None
+    if not isinstance(files, list):
+        return None, "不可变清单缺少文件清单"
+    try:
+        exp = hist.manifest_digest(man)
+        if rec.get("digest") and exp != rec.get("digest"):
+            return None, "不可变清单摘要不一致（清单可能被改动）"
+    except Exception:
+        pass
+    return rec, None
+
+
+def _resolve_manifest_artifact(run_dir: str, index_name: str, kind: str) -> dict:
+    """R3-02：按不可变清单精确取指定类型成果，缺件/摘要失配明确报错且不替代。"""
+    if kind not in R3_RESULT_SUFFIX:
+        raise HTTPException(400, f"未知成果类型：{kind}")
+    rec, err = _load_run_manifest(run_dir)
+    if err:
+        raise HTTPException(409, f"指定运行版本成果无法校验：{err}")
+    expected_rel = f"{index_name}{R3_RESULT_SUFFIX[kind]}"
+    items = (rec.get("manifest") or {}).get("files") or []
+    item = next((x for x in items
+                 if str(x.get("rel", "")).replace("\\", "/") == expected_rel), None)
+    if item is None:
+        raise HTTPException(
+            410, f"该运行版本清单中不存在 {expected_rel}（类型：{kind}），拒绝以其他图层替代")
+    path = os.path.join(run_dir, expected_rel)
+    base = os.path.realpath(run_dir)
+    try:
+        inside = os.path.commonpath([os.path.realpath(path), base]) == base
+    except ValueError:
+        inside = False
+    if not inside:
+        raise HTTPException(403, "只能访问运行目录内的成果")
+    if not os.path.isfile(path):
+        raise HTTPException(
+            410, f"指定运行版本缺少 {expected_rel}（类型：{kind}），文件可能已丢失，"
+                 f"拒绝以其他图层替代")
+    want = str(item.get("sha256") or "")
+    if not want:
+        raise HTTPException(409, f"不可变清单未记录 {expected_rel} 的摘要，无法确认完整性")
+    got = hist._file_sha256(path)
+    if got != want:
+        raise HTTPException(
+            409, f"成果文件 {expected_rel} 与不可变清单摘要不一致"
+                 f"（期望 {want[:12]}…，实际 {got[:12]}…），拒绝下载")
+    return {"path": path, "rel": expected_rel, "item": item, "manifest": rec,
+            "sha256": got, "run_id": rec.get("run_id")}
+
+
+def _legacy_result_path(d: str, index_name: str, kind: str) -> str:
+    """未指定 run_id 时定位当前视图成果；仅接受可证明类型的精确命名映射。"""
+    if kind not in R3_RESULT_SUFFIX:
+        raise HTTPException(400, f"未知成果类型：{kind}")
+    exact = os.path.join(d, f"{index_name}{R3_RESULT_SUFFIX[kind]}")
+    if os.path.isfile(exact):
+        return exact
+    # 旧命名只接受 stats.json 中明确标明类型的路径映射（不遍历任意 TIFF）
+    sp = os.path.join(d, "stats.json")
+    if os.path.isfile(sp):
+        try:
+            with open(sp, "r", encoding="utf-8") as f:
+                st = _json.load(f)
+        except Exception:
+            st = {}
+        key_map = {"original": "tif", "class": "sym_class_tif",
+                   "preview": "preview_fs", "class_preview": None}
+        k = key_map.get(kind)
+        p = st.get(k) if k else None
+        if p:
+            base = os.path.basename(str(p))
+            if base == f"{index_name}{R3_RESULT_SUFFIX[kind]}":
+                cand = os.path.join(d, base)
+                if os.path.isfile(cand):
+                    return cand
+    return ""
+
+
 def _result_key_dir(scene_id: str, index_name: str, run_id: str | None = None) -> str:
     """定位指数结果目录：支持默认入口名、参数隔离目录（@hash）与不可变运行目录。
 
@@ -1478,41 +1588,62 @@ def api_results(scene_id: str):
 @app.get("/api/result-image/{scene_id}/{index_name}/{kind}")
 def api_result_image(scene_id: str, index_name: str, kind: str = "preview",
                      run_id: str | None = None):
-    """结果预览图（preview=着色预览，class=分级图）——跟随可配置的结果根目录"""
-    suffix = {"preview": "_preview.png", "class": "_class.png"}.get(kind)
-    if not suffix:
-        raise HTTPException(404, "未知的图片类型")
+    """结果预览图（preview=着色预览，class=分级图）——跟随可配置的结果根目录。
+
+    R3-02：指定 run_id 时按不可变清单精确取预览/分级 PNG，缺件明确报错。
+    """
     _safe_comp(scene_id, "场景标识")
     _safe_comp(index_name, "指数名")
+    if kind == "preview":
+        rkind, suffix = "preview", "_preview.png"
+    elif kind == "class":
+        rkind, suffix = "class_preview", "_class.png"
+    else:
+        raise HTTPException(404, "未知的图片类型")
     d = _result_key_dir(scene_id, index_name, run_id)
-    path = os.path.join(d, f"{index_name}{suffix}")
-    if not os.path.exists(path):
-        # 隔离目录内文件名可能为申请指数名（如 SAVI），目录键可能带 @hash
-        alt = [n for n in (os.listdir(d) if os.path.isdir(d) else [])
-               if n.endswith(suffix)]
-        path = os.path.join(d, alt[0]) if alt else path
-    if not os.path.exists(path):
-        raise HTTPException(404, "预览图不存在")
-    return FileResponse(path, media_type="image/png",
-                        headers={"Cache-Control": "no-store"})
+    headers = {"Cache-Control": "no-store"}
+    if run_id:
+        art = _resolve_manifest_artifact(d, index_name, rkind)
+        headers["X-Run-Id"] = str(art.get("run_id") or run_id)
+        headers["X-Manifest-Sha256"] = art["sha256"]
+        return FileResponse(art["path"], media_type="image/png", headers=headers)
+    path = _legacy_result_path(d, index_name, rkind)
+    if not path:
+        raise HTTPException(404, f"预览图不存在：{index_name}{suffix}")
+    return FileResponse(path, media_type="image/png", headers=headers)
 
 
 @app.get("/api/download-result/{scene_id}/{index_name}")
-def api_download_result(scene_id: str, index_name: str, run_id: str | None = None):
+def api_download_result(scene_id: str, index_name: str, run_id: str | None = None,
+                        kind: str = "original"):
+    """下载指数成果：original=主指数 GeoTIFF，class=分类 GeoTIFF，preview=预览 PNG。
+
+    R3-02：指定 run_id 时必须按该版本不可变清单精确取件并校验 SHA-256；
+    主文件缺失返回 410，绝不以 FVC_class.tif 等其他图层替代主指数。
+    """
     _safe_comp(scene_id, "场景标识")
     _safe_comp(index_name, "指数名")
+    rkind = _normalize_result_kind(kind)
     d = _result_key_dir(scene_id, index_name, run_id)
-    path = os.path.join(d, f"{index_name}.tif")
-    if not os.path.exists(path):
-        alt = [n for n in (os.listdir(d) if os.path.isdir(d) else [])
-               if n.lower().endswith((".tif", ".tiff"))]
-        path = os.path.join(d, alt[0]) if alt else path
-    if not os.path.exists(path):
-        raise HTTPException(404, "结果不存在")
-    # 导出文件名与检索到的产品名一致（Landsat 不再用旧版场景号）
     scene = get_scene(scene_id) or {}
     label = str(scene.get("name") or scene_id)
-    return FileResponse(path, filename=f"{label}_{index_name}.tif")
+    headers = {}
+    if run_id:
+        art = _resolve_manifest_artifact(d, index_name, rkind)
+        path = art["path"]
+        headers["X-Run-Id"] = str(art.get("run_id") or run_id)
+        headers["X-Manifest-Sha256"] = art["sha256"]
+    else:
+        path = _legacy_result_path(d, index_name, rkind)
+        if not path:
+            missing_name = f"{index_name}{R3_RESULT_SUFFIX[rkind]}"
+            raise HTTPException(
+                404, f"成果不存在：{missing_name}（类型：{rkind}，未指定版本；"
+                     f"拒绝以其他图层替代）")
+    suffix = R3_RESULT_SUFFIX[rkind]
+    media = "image/png" if suffix.endswith(".png") else "application/octet-stream"
+    return FileResponse(path, media_type=media,
+                        filename=f"{label}_{index_name}{suffix}", headers=headers)
 
 
 SYM_SUFFIXES = ("_class.lyrx", "_class.qml", "_class.tif", ".clr",
@@ -1522,20 +1653,46 @@ SYM_SUFFIXES = ("_class.lyrx", "_class.qml", "_class.tif", ".clr",
 @app.get("/api/result-file/{scene_id}/{index_name}/{fname}")
 def api_result_file(scene_id: str, index_name: str, fname: str,
                     run_id: str | None = None):
-    """下载指数结果目录里的符号化文件（白名单后缀，防路径穿越）"""
+    """下载指数结果目录里的符号化文件（白名单后缀，防路径穿越）。
+
+    R3-02：指定 run_id 时按不可变清单精确取件并校验摘要。
+    """
     _safe_comp(scene_id, "场景标识")
     _safe_comp(index_name, "指数名")
     _safe_comp(fname, "文件名")
     if not fname.endswith(SYM_SUFFIXES) or fname[: len(index_name)] != index_name:
         raise HTTPException(400, "不支持的文件类型")
     d = _result_key_dir(scene_id, index_name, run_id)
-    path = os.path.join(d, fname)
-    # 用 realpath + commonpath 约束在 index 目录内，防 junction/符号链接逃逸
-    base = os.path.realpath(d)
-    if os.path.commonpath([os.path.realpath(path), base]) != base:
-        raise HTTPException(403, "只能访问结果目录内的文件")
-    if not os.path.isfile(path):
-        raise HTTPException(404, "文件不存在")
+    if run_id:
+        rec, err = _load_run_manifest(d)
+        if err:
+            raise HTTPException(409, f"指定运行版本成果无法校验：{err}")
+        items = (rec.get("manifest") or {}).get("files") or []
+        item = next((x for x in items
+                     if str(x.get("rel", "")).replace("\\", "/") == fname), None)
+        if item is None:
+            raise HTTPException(410, f"该运行版本清单中不存在 {fname}")
+        path = os.path.join(d, fname)
+        base = os.path.realpath(d)
+        try:
+            inside = os.path.commonpath([os.path.realpath(path), base]) == base
+        except ValueError:
+            inside = False
+        if not inside:
+            raise HTTPException(403, "只能访问结果目录内的文件")
+        if not os.path.isfile(path):
+            raise HTTPException(410, f"指定运行版本缺少 {fname}")
+        want = str(item.get("sha256") or "")
+        if not want or hist._file_sha256(path) != want:
+            raise HTTPException(409, f"{fname} 与不可变清单摘要不一致，拒绝下载")
+    else:
+        path = os.path.join(d, fname)
+        # 用 realpath + commonpath 约束在 index 目录内，防 junction/符号链接逃逸
+        base = os.path.realpath(d)
+        if os.path.commonpath([os.path.realpath(path), base]) != base:
+            raise HTTPException(403, "只能访问结果目录内的文件")
+        if not os.path.isfile(path):
+            raise HTTPException(404, "文件不存在")
     media = "application/json" if fname.endswith(
         (".lyrx", ".json")) else "application/octet-stream"
     return FileResponse(path, media_type=media, filename=fname)
@@ -4107,6 +4264,126 @@ def api_v15_reclamation(body: dict):
     clip = _resolve_clip(body.get("clip"))
     need = list(body.get("indices") or ["FVC", "BSI"])
 
+    # R3-03：范围模式必须明确——合法分区 / 显式几何 / 明确全区（scope=full）。
+    # 指定分区无法解析（不存在、跨项目）时明确报错，绝不默认对全图生成地块指标。
+    project_id = str(body.get("project_id") or body.get("project") or "").strip()
+    zone_req = str(body.get("zone_id") or "").strip()
+    parcel_id_req = str(body.get("parcel_id") or "").strip()
+    scope_req = str(body.get("scope") or body.get("range_mode") or "").strip().lower()
+    full_extent = bool(body.get("full_extent")) or scope_req in (
+        "full", "all", "full_extent", "全区")
+    geometry_raw = body.get("geometry") or body.get("geojson")
+    if scope_req in ("geometry", "explicit", "explicit_geometry", "geojson") \
+            and not geometry_raw:
+        raise HTTPException(400, "范围模式为显式几何时必须提供 geometry")
+    if full_extent and (zone_req or geometry_raw):
+        raise HTTPException(400, "明确全区模式（scope=full）不能同时指定分区或几何")
+    zones_map = []
+    if project_id:
+        try:
+            for z in projects_mod.list_zones(project_id, active_only=True):
+                zones_map.append({"zone_id": z.get("zone_id"), "zone_name": z.get("name"),
+                                  "type": z.get("type"), "version": z.get("version")})
+        except Exception:
+            zones_map = []
+    zone_sel = zone_req or (
+        parcel_id_req if (project_id and parcel_id_req and not geometry_raw
+                          and scope_req not in ("geometry", "explicit",
+                                                "explicit_geometry", "geojson"))
+        else "")
+    zone_meta = None
+    if not full_extent and zone_sel:
+        if not project_id:
+            raise HTTPException(400, f"指定分区 {zone_sel} 需同时提供 project_id 以核对分区归属")
+        all_zones = projects_mod.list_zones(project_id, active_only=False)
+        zone_meta = next((z for z in all_zones
+                          if str(z.get("zone_id")) == zone_sel), None)
+        if zone_meta is None:
+            other = None
+            try:
+                for p in projects_mod.list_projects() or []:
+                    pid2 = p.get("project_id")
+                    if not pid2 or pid2 == project_id:
+                        continue
+                    zz = next((z for z in projects_mod.list_zones(pid2, active_only=False)
+                               if str(z.get("zone_id")) == zone_sel), None)
+                    if zz:
+                        other = (pid2, zz)
+                        break
+            except Exception:
+                other = None
+            if other:
+                raise HTTPException(
+                    409, f"指定分区 {zone_sel} 属于项目 {other[0]}，与请求项目 "
+                         f"{project_id} 不一致（跨项目分区不可用）")
+            raise HTTPException(
+                404, f"指定分区不存在或不属于项目 {project_id}：{zone_sel}；"
+                     f"如确需全图统计请显式设置 scope=full")
+
+    from shapely.geometry import shape as _shp_shape
+    geom_obj = None
+    scope_mode = "full_extent"
+    geometry_source = "explicit_full_extent"
+    if full_extent:
+        scope_mode, geometry_source = "full_extent", "explicit_full_extent"
+    elif zone_meta is not None:
+        scope_mode, geometry_source = "zone", "zone_geometry"
+        zg = zone_meta.get("geojson")
+        if zg:
+            zgeom = _shp_shape(zg)
+            if geometry_raw:
+                try:
+                    g = _shp_shape(geometry_raw)
+                    same = (zgeom.is_valid and g.is_valid and
+                            zgeom.symmetric_difference(g).area
+                            <= max(1e-12, zgeom.area * 1e-6))
+                except Exception:
+                    same = False
+                if not same:
+                    raise HTTPException(
+                        400, "显式几何与指定分区几何不一致，请仅传其一或改用 scope=geometry")
+                geom_obj = g
+                geometry_source = "zone_and_explicit_geometry_consistent"
+            else:
+                geom_obj = zgeom
+        elif zone_meta.get("bbox"):
+            from shapely.geometry import box as _shp_box
+            geom_obj = _shp_box(*[float(v) for v in zone_meta["bbox"]])
+            geometry_source = "zone_bbox"
+        else:
+            raise HTTPException(400, f"分区 {zone_sel} 缺少可用几何/外包框，无法确定评价范围")
+    elif geometry_raw:
+        scope_mode, geometry_source = "explicit_geometry", "explicit_geometry"
+        geom_obj = _shp_shape(geometry_raw)
+    else:
+        if project_id:
+            raise HTTPException(
+                400, "缺少评价范围：请指定项目分区 zone_id、显式 geometry 或显式全区 scope=full")
+        # 兼容旧页面仅传地块标签（无项目/无分区/无几何）的独立调用：仍按全图，
+        # 但明确标注为 legacy，不等同于“指定分区无效后回退全图”。
+        scope_mode, geometry_source = "full_extent_legacy", "legacy_unscoped_full_extent"
+    if geom_obj is not None:
+        try:
+            if bool(geom_obj.is_empty) or float(geom_obj.area) <= 0:
+                raise HTTPException(400, "评价范围为空（几何为空或面积为 0），无法计算地块指标")
+            if not bool(geom_obj.is_valid):
+                raise HTTPException(400, "评价范围几何无效（自相交或无效多边形），请修正后重试")
+        except HTTPException:
+            raise
+        except Exception as e:
+            raise HTTPException(400, f"评价范围几何无效：{e}")
+    scope_info = {
+        "mode": scope_mode,
+        "project_id": project_id or None,
+        "zone_id": (zone_meta.get("zone_id") if zone_meta else (zone_req or None)),
+        "zone_name": (zone_meta.get("name") if zone_meta else None),
+        "requested_zone": zone_req or None,
+        "parcel_id": parcel_id_req or None,
+        "geometry_source": geometry_source,
+        "explicit_full_extent": bool(full_extent),
+        "legacy_unscoped": scope_mode == "full_extent_legacy",
+    }
+
     # 先收集全部期次规格，一次 _load_rasters 统一网格
     jobs = []          # (key, label, spec)
     for key in ("before", "after", "current"):
@@ -4126,36 +4403,13 @@ def api_v15_reclamation(body: dict):
         return {"date": spec.get("date"), "arrays": {
             k.upper(): arrays[(label, k.upper())] for k in need}}
 
-    # V06：复垦成果必须带项目号，并记录地块与项目分区的映射（显式 zone_id 或
-    # parcel_id 命中分区时自动关联分区几何/名称，便于归档 JSON 直接核对归属）
-    project_id = str(body.get("project_id") or body.get("project") or "").strip()
-    zone_req = str(body.get("zone_id") or "").strip()
-    zone_meta = None
-    zones_map = []
-    if project_id:
-        try:
-            all_zones = projects_mod.list_zones(project_id, active_only=True)
-            for z in all_zones:
-                zones_map.append({"zone_id": z.get("zone_id"), "zone_name": z.get("name"),
-                                  "type": z.get("type"), "version": z.get("version")})
-            if zone_req:
-                zone_meta = next((z for z in all_zones
-                                  if str(z.get("zone_id")) == zone_req), None)
-                if zone_meta is None:
-                    zone_meta = next((z for z in projects_mod.list_zones(
-                        project_id, active_only=False)
-                        if str(z.get("zone_id")) == zone_req), None)
-            elif body.get("parcel_id"):
-                zone_meta = next((z for z in all_zones
-                                  if str(z.get("zone_id")) == str(body.get("parcel_id"))), None)
-        except Exception:
-            zone_meta = None
-
-    parcel = {"parcel_id": body.get("parcel_id"),
+    # V06/R3-03：复垦成果带项目号、地块与分区映射及本次实际采用的范围模式
+    parcel = {"parcel_id": parcel_id_req or (zone_meta.get("zone_id") if zone_meta else None),
               "project": project_id, "project_id": project_id,
               "zone_id": (zone_meta.get("zone_id") if zone_meta else (zone_req or None)),
               "name": body.get("name") or (zone_meta.get("name") if zone_meta else None),
-              "implementation_date": body.get("implementation_date")}
+              "implementation_date": body.get("implementation_date"),
+              "scope": scope_info}
     series = []
     for key, label, spec in jobs:
         ent = _entry(label, spec)
@@ -4202,12 +4456,23 @@ def api_v15_reclamation(body: dict):
         parcel["control"] = ctrl_body
     if body.get("rsei"):
         parcel["rsei"] = body["rsei"]
-    if body.get("geometry"):
-        from shapely.geometry import shape as _shp_shape
-        parcel["geometry"] = _shp_shape(body["geometry"])
-    elif zone_meta and zone_meta.get("geojson"):
-        from shapely.geometry import shape as _shp_shape
-        parcel["geometry"] = _shp_shape(zone_meta["geojson"])
+    if geom_obj is not None:
+        parcel["geometry"] = geom_obj
+        # R3-03：核对评价范围与影像网格是否有有效像元（空区明确报错，不生成全图指标）
+        try:
+            from rasterio import features as _rfeatures
+            from shapely.geometry import mapping as _shp_mapping
+            shape = (int(prof0["height"]), int(prof0["width"]))
+            zmask = _rfeatures.rasterize(
+                [(_shp_mapping(geom_obj), 1)], out_shape=shape,
+                transform=prof0["transform"], fill=0, dtype="uint8").astype(bool)
+            if int(zmask.sum()) == 0:
+                raise HTTPException(400, "评价范围为空：与当前影像网格无重叠像元，无法计算地块指标")
+            scope_info["mask_pixels"] = int(zmask.sum())
+        except HTTPException:
+            raise
+        except Exception as e:
+            raise HTTPException(400, f"评价范围掩膜生成失败：{e}")
     try:
         rep = mining.v15_reclamation(parcel, prof0, body.get("config"))
     except Exception as e:
@@ -4222,7 +4487,13 @@ def api_v15_reclamation(body: dict):
         "zone_id": (zone_meta.get("zone_id") if zone_meta else (zone_req or None)),
         "zone_name": (zone_meta.get("name") if zone_meta else None),
         "mapped": bool(zone_meta), "zones": zones_map,
+        "mode": scope_info["mode"],
+        "geometry_source": scope_info["geometry_source"],
+        "explicit_full_extent": bool(full_extent),
+        "mask_pixels": scope_info.get("mask_pixels"),
     }
+    rep["scope"] = scope_info
+    rep["scope_mode"] = scope_info["mode"]
     # 趋势数据（有年度序列时随评价一并返回，前端直接绘图）
     try:
         trend = mining.v15_trend_data(rep, parcel)

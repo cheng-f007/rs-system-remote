@@ -1,0 +1,45 @@
+FF.F                                                                     [100%]
+================================== FAILURES ===================================
+________________________ test_r3_truncated_pixel_block ________________________
+tests\test_r3_business.py:30: in test_r3_truncated_pixel_block
+    assert not out.get('ok') and not out.get('downloads',{}).get('verified_for_indices'),out.get('downloads')
+E   AssertionError: {'requests': 1, 'added_files': 7, 'added_bytes': 8664, 'added_paths': ['G:\\rs_system\\_review_work\\round4\\pytest_tm...\_review_work\\round4\\pytest_tmp_r3_baseline\\test_r3_truncated_pixel_block0\\downloads\\S2_P1\\swir1.tif', ...], ...}
+E   assert (not True)
+E    +  where True = <built-in method get of dict object at 0x0000022747F42540>('ok')
+E    +    where <built-in method get of dict object at 0x0000022747F42540> = {'ok': True, 'scene_id': 'S2_P1', 'scene': {'scene_id': 'S2_P1', 'name': 'S2_P1', 'source': 'sentinel', 'date': '2025-01-10', ...}, 'plan': {'product': 'S2_P1', 'source': 'sentinel', 'fmt': 'bands', 'channel': 'CDSE', ...}, ...}.get
+---------------------------- Captured stderr call -----------------------------
+2026-12-16 12:15:01,828 INFO [rs-system.checksum] 下载校验通过：file=blue.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 12:15:01,832 INFO [rs-system.checksum] 下载校验通过：file=green.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 12:15:01,836 INFO [rs-system.checksum] 下载校验通过：file=red.tif size=1128 algo=md5 official=1 integrity=raster
+2026-12-16 12:15:01,840 INFO [rs-system.checksum] 下载校验通过：file=nir.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 12:15:01,843 INFO [rs-system.checksum] 下载校验通过：file=swir1.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 12:15:01,847 INFO [rs-system.checksum] 下载校验通过：file=swir2.tif size=1384 algo=md5 official=1 integrity=raster
+2026-12-16 12:15:01,851 INFO [rs-system.checksum] 下载校验通过：file=scl.tif size=616 algo=md5 official=1 integrity=raster
+------------------------------ Captured log call ------------------------------
+WARNING  rasterio._env:__init__.py:379 CPLE_AppDefined in red.tif: TIFFReadDirectory:Bogus "StripByteCounts" field, ignoring and calculating from imagelength
+WARNING  rasterio._env:test_r3_business.py:26 CPLE_AppDefined in TIFFReadDirectory:Bogus "StripByteCounts" field, ignoring and calculating from imagelength
+WARNING  rasterio._env:__init__.py:379 CPLE_AppDefined in red.tif: TIFFReadDirectory:Bogus "StripByteCounts" field, ignoring and calculating from imagelength
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=blue.tif size=1384 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=green.tif size=1384 algo=md5 official=1 integrity=raster
+WARNING  rasterio._env:__init__.py:379 CPLE_AppDefined in red.tif: TIFFReadDirectory:Bogus "StripByteCounts" field, ignoring and calculating from imagelength
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=red.tif size=1128 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=nir.tif size=1384 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=swir1.tif size=1384 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=swir2.tif size=1384 algo=md5 official=1 integrity=raster
+INFO     rs-system.checksum:checksum.py:310 下载校验通过：file=scl.tif size=616 algo=md5 official=1 integrity=raster
+___________________________ test_r3_missing_primary ___________________________
+tests\test_r3_business.py:41: in test_r3_missing_primary
+    assert resp.status_code in (404,410,409), (resp.status_code,resp.headers.get('content-disposition'),resp.content==(primary.parent/'FVC_class.tif').read_bytes())
+E   AssertionError: (200, 'attachment; filename="F07_BEFORE_FVC.tif"', True)
+E   assert 200 in (404, 410, 409)
+E    +  where 200 = <Response [200 OK]>.status_code
+___________________________ test_r3_unmatched_zone ____________________________
+tests\test_r3_business.py:64: in test_r3_unmatched_zone
+    assert d['indicators']['fvc_increment']['value'] is None,(d['zone_mapping']['mapped'],d['indicators']['fvc_increment']['value'])
+E   AssertionError: (False, -14.0625)
+E   assert -14.0625 is None
+=========================== short test summary info ===========================
+FAILED tests/test_r3_business.py::test_r3_truncated_pixel_block - AssertionEr...
+FAILED tests/test_r3_business.py::test_r3_missing_primary - AssertionError: (...
+FAILED tests/test_r3_business.py::test_r3_unmatched_zone - AssertionError: (F...
+3 failed, 1 passed in 2.32s

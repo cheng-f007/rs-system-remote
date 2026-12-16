@@ -355,6 +355,9 @@ def compute_indicators(parcel: dict, profile: dict, config: dict | None = None) 
         "parcel_id": parcel.get("parcel_id", ""),
         "project": parcel.get("project") or parcel.get("project_id", ""),
         "zone_id": parcel.get("zone_id") or parcel.get("parcel_id", ""),
+        "scope": parcel.get("scope"),
+        "scope_mode": (parcel.get("scope") or {}).get("mode")
+        if isinstance(parcel.get("scope"), dict) else None,
         "validation": val, "indicators": out, "unit": unit,
         "disclaimer": M08_DISCLAIMER,
     }

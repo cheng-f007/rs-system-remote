@@ -636,74 +636,161 @@ def _dir_snapshot(root: str) -> dict:
     return snap
 
 
-def _sync_scene_assets(scene: dict, product: dict, source: str, version: str,
-                       bounds, *, trust: bool = False) -> int:
-    """把场景已存在的波段文件写入资产缓存索引（含校验值），供差量补齐判定。
+def _scene_pid(scene: dict, product: dict):
+    return (product.get("product_id") or product.get("id")
+            or scene.get("product_id") or scene.get("scene_id"))
 
-    N03 修复：先核对旧摘要再决定是否更新。对已有可信摘要的资产，若当前文件校验
-    不通过（含等长改写、截断、损坏），保留旧摘要并标记 stale，绝不用当前文件的
-    新校验值覆盖可信依据；只有 trust=True（新来源已通过下载完整性检查）或原无
-    摘要时才写入新校验值。损坏时由 build_asset_plan 触发重取或明确失败。
-    """
+
+def _band_cache_key(scene: dict, product: dict, source: str, version: str,
+                    bounds, band: str) -> str:
+    from .downloader import jobs
+    pid = _scene_pid(scene, product)
+    res = jobs.RESOLUTION_M.get(source, {}).get(band, 30)
+    return jobs.asset_key(source, pid, version, band, res, bounds)
+
+
+def _cache_band_record(scene: dict, product: dict, source: str, version: str,
+                       bounds, band: str, path: str, *,
+                       trust: bool = False, pixel_verified: bool = False,
+                       pixel_meta: dict | None = None) -> bool:
+    """登记单个波段资产缓存记录（R3-01：可信摘要必须同时具备像元可读性证据）。"""
     from .downloader import jobs
     try:
         from .downloader.checksum import hash_file
     except Exception:
         hash_file = None
+    if not path or not os.path.isfile(path):
+        return False
+    pid = _scene_pid(scene, product)
+    res = jobs.RESOLUTION_M.get(source, {}).get(band, 30)
+    key = jobs.asset_key(source, pid, version, band, res, bounds)
+    old = jobs.cache_get(key) or {}
+    old_sum = old.get("checksum")
+    cur_sum = hash_file(path, "md5") if hash_file else None
+    rec = {"key": key, "source": source, "product": pid,
+           "version": version, "band": band, "resolution": res,
+           "extent": bounds, "path": path,
+           "bytes": os.path.getsize(path),
+           "scene_id": scene.get("scene_id")}
+    if trust and pixel_verified and cur_sum:
+        rec["checksum"] = cur_sum
+        rec["checksum_algo"] = "md5"
+        rec["pixel_verified"] = True
+        rec["pixel_verified_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        if pixel_meta:
+            rec["pixel_check"] = pixel_meta
+    elif old_sum:
+        # 保留旧可信摘要，绝不用当前（可能损坏）文件的新校验值覆盖可信依据
+        rec["checksum"] = old_sum
+        rec["checksum_algo"] = old.get("checksum_algo", "md5")
+        rec["trusted_checksum"] = old_sum
+        if old.get("pixel_verified") is True:
+            rec["pixel_verified"] = True
+            if old.get("pixel_verified_at"):
+                rec["pixel_verified_at"] = old["pixel_verified_at"]
+        if cur_sum and cur_sum != old_sum:
+            rec["stale"] = True
+            rec["stale_reason"] = "本地文件与可信摘要不符（等长改写/截断/损坏），保留原摘要待重取"
+            rec["observed_checksum"] = cur_sum
+            rec["pixel_verified"] = False
+        elif old.get("stale") and not trust:
+            rec["stale"] = True
+            rec["stale_reason"] = old.get("stale_reason")
+    else:
+        # 无可信摘要可保留：只记观测值，绝不把未验证摘要写为可信
+        rec["pixel_verified"] = False
+        if cur_sum:
+            rec["observed_checksum"] = cur_sum
+        rec["stale"] = True
+        rec["stale_reason"] = "尚未通过像元可读性校验，未登记可信摘要"
+    jobs.cache_put(rec)
+    return True
+
+
+def _sync_scene_assets(scene: dict, product: dict, source: str, version: str,
+                       bounds, *, trust: bool = False,
+                       pixel_verified: bool = False,
+                       pixel_meta: dict | None = None) -> int:
+    """把场景已存在的波段文件写入资产缓存索引（含校验值），供差量补齐判定。
+
+    N03 修复：先核对旧摘要再决定是否更新。对已有可信摘要的资产，若当前文件校验
+    不通过（含等长改写、截断、损坏），保留旧摘要并标记 stale，绝不用当前文件的
+    新校验值覆盖可信依据。
+
+    R3-01：只有 trust=True 且 pixel_verified=True（调用方已通过分块像元可读性
+    校验）时才把当前文件摘要写为可信并记录 pixel_verified；trust=False 时只保留
+    旧可信摘要（若有）并记录 observed_checksum，未经验证的新文件不获得可信摘要。
+    """
     bands = scene.get("bands") or {}
-    pid = (product.get("product_id") or product.get("id")
-           or scene.get("product_id") or scene.get("scene_id"))
-    res_map = jobs.RESOLUTION_M.get(source, {})
     n = 0
     for band, path in bands.items():
-        if not path or not os.path.isfile(path):
-            continue
         try:
-            res = res_map.get(band, 30)
-            key = jobs.asset_key(source, pid, version, band, res, bounds)
-            old = jobs.cache_get(key) or {}
-            old_sum = old.get("checksum") if not trust else None
-            cur_sum = hash_file(path, "md5") if hash_file else None
-            rec = {"key": key, "source": source, "product": pid,
-                   "version": version, "band": band, "resolution": res,
-                   "extent": bounds, "path": path,
-                   "bytes": os.path.getsize(path),
-                   "scene_id": scene.get("scene_id")}
-            if old_sum and cur_sum and old_sum != cur_sum:
-                # 现有可信摘要与当前文件不符：保留旧摘要，标 stale 待重取，绝不覆盖
-                rec["checksum"] = old_sum
-                rec["checksum_algo"] = old.get("checksum_algo", "md5")
-                rec["stale"] = True
-                rec["stale_reason"] = "本地文件与可信摘要不符（等长改写/截断/损坏），保留原摘要待重取"
-                rec["observed_checksum"] = cur_sum
-                rec["trusted_checksum"] = old_sum
-            elif cur_sum:
-                rec["checksum"] = cur_sum
-                rec["checksum_algo"] = "md5"
-            jobs.cache_put(rec)
-            n += 1
+            meta = pixel_meta
+            if isinstance(pixel_meta, dict) and isinstance(pixel_meta.get("bands"), list):
+                meta = next((x for x in pixel_meta["bands"]
+                             if isinstance(x, dict) and x.get("band") == band), None)
+            if _cache_band_record(scene, product, source, version, bounds, band,
+                                  path, trust=trust, pixel_verified=pixel_verified,
+                                  pixel_meta=meta):
+                n += 1
         except Exception:
             continue
     return n
 
 
-def _check_scene_bands(scene: dict, need_bands: list) -> tuple[list, list]:
-    """V03：下载/发布前核对必要波段存在性、非空与可读性（rasterio 可打开）。"""
-    missing, unreadable = [], []
-    bands = scene.get("bands") or {}
+PIXEL_CHECK_WINDOW = 1024
+
+
+def _verify_band_pixels(path: str, window: int | None = None) -> dict:
+    """R3-01：分块读取 GeoTIFF 像元，验证数据块可解码（单块处理控制内存）。"""
     import rasterio
+    from rasterio.windows import Window
+    win = int(window or PIXEL_CHECK_WINDOW)
+    info = {"path": path, "window": win, "blocks": 0, "ok": False}
+    try:
+        with rasterio.open(path) as ds:
+            w, h, cnt = int(ds.width), int(ds.height), int(ds.count)
+            info.update({"width": w, "height": h, "count": cnt,
+                         "dtype": str(ds.dtypes[0]) if ds.dtypes else ""})
+            if w <= 0 or h <= 0 or cnt <= 0:
+                info["error"] = "空尺寸"
+                return info
+            for row in range(0, h, win):
+                wh = min(win, h - row)
+                for col in range(0, w, win):
+                    ww = min(win, w - col)
+                    arr = ds.read(1, window=Window(col, row, ww, wh))
+                    if arr.size == 0:
+                        raise ValueError("读取到空块")
+                    info["blocks"] += 1
+            info["ok"] = True
+    except Exception as e:
+        info["error"] = f"{type(e).__name__}: {e}"
+    return info
+
+
+def _check_scene_bands_detail(scene: dict, need_bands: list) -> dict:
+    missing, unreadable, details = [], [], []
+    bands = scene.get("bands") or {}
     for b in need_bands:
         p = bands.get(b)
         if not p or not os.path.isfile(p) or os.path.getsize(p) <= 0:
             missing.append(b)
+            details.append({"band": b, "path": p, "ok": False,
+                            "error": "文件缺失或为空"})
             continue
-        try:
-            with rasterio.open(p) as ds:
-                if int(ds.width) <= 0 or int(ds.height) <= 0 or int(ds.count) <= 0:
-                    unreadable.append(f"{b}:空尺寸")
-        except Exception as e:
-            unreadable.append(f"{b}:{type(e).__name__}")
-    return missing, unreadable
+        r = _verify_band_pixels(p)
+        r = {"band": b, **r}
+        details.append(r)
+        if not r.get("ok"):
+            unreadable.append(f"{b}:{r.get('error') or '不可读'}")
+    return {"missing": missing, "unreadable": unreadable, "bands": details}
+
+
+def _check_scene_bands(scene: dict, need_bands: list) -> tuple[list, list]:
+    """V03/R3-01：核对必要波段存在性、可读性与像元数据块可解码（分块读取）。"""
+    d = _check_scene_bands_detail(scene, need_bands)
+    return d["missing"], d["unreadable"]
 
 
 def _verified_cache() -> dict:
@@ -757,17 +844,69 @@ def _ensure_product_assets(ctx: dict, product: dict, cfg: dict) -> dict:
     if scene:
         bands = scene.get("bands") or {}
         scene_missing = [b for b in need_bands
-                         if not bands.get(b) or not os.path.isfile(bands[b])]
+                         if not bands.get(b) or not os.path.isfile(bands[b])
+                         or os.path.getsize(bands[b]) <= 0]
     else:
         scene_missing = list(need_bands)
 
     if scene and not scene_missing and not plan.get("need_download"):
-        metrics["cached"] = True
-        metrics["download_completed"] = False
-        metrics["verified_for_indices"] = True
-        return {"ok": True, "scene_id": scene.get("scene_id"),
-                "scene": scene, "plan": plan, "downloads": metrics,
-                "skipped_reason": "资产已缓存且校验通过（无新增下载）"}
+        # R3-01：缓存快路径也要确认必要波段已通过像元可读性校验；
+        # 旧缓存/首次登记尚无 pixel_verified 标记时现场补做分块校验，
+        # 通过后写入可信摘要与标记，失败则标 stale 触发重新获取。
+        cache_now = _verified_cache()
+        unverified = []
+        for b in need_bands:
+            rec_b = cache_now.get(_band_cache_key(scene, prod, source, version,
+                                                  bounds, b)) or {}
+            if not (rec_b.get("pixel_verified") is True and not rec_b.get("stale")):
+                unverified.append(b)
+        if unverified:
+            px = _check_scene_bands_detail(scene, need_bands)
+            if px["missing"] or px["unreadable"]:
+                bad_bands = {x.get("band") for x in px["bands"]
+                             if not x.get("ok")}
+                for b in need_bands:
+                    p = (scene.get("bands") or {}).get(b)
+                    if not p or not os.path.isfile(p) or os.path.getsize(p) <= 0:
+                        continue
+                    meta = next((x for x in px["bands"] if x.get("band") == b), None)
+                    _cache_band_record(scene, prod, source, version, bounds, b, p,
+                                       trust=False, pixel_verified=False,
+                                       pixel_meta=meta)
+                    if b in bad_bands:
+                        key = _band_cache_key(scene, prod, source, version, bounds, b)
+                        rec_b = jobs.cache_get(key) or {}
+                        rec_b["stale"] = True
+                        rec_b["pixel_verified"] = False
+                        rec_b["stale_reason"] = "像元可读性校验失败，禁止作为可信缓存"
+                        jobs.cache_put(rec_b)
+                plan = jobs.build_asset_plan(
+                    indices, prod, cached=_verified_cache(), version=version,
+                    quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt)
+                metrics["pixel_check"] = {
+                    "source": "cache_first_register", "ok": False,
+                    "missing": px["missing"], "unreadable": px["unreadable"],
+                    "bands": px["bands"]}
+            else:
+                for b in need_bands:
+                    p = (scene.get("bands") or {}).get(b)
+                    meta = next((x for x in px["bands"] if x.get("band") == b), None)
+                    _cache_band_record(scene, prod, source, version, bounds, b, p,
+                                       trust=True, pixel_verified=True,
+                                       pixel_meta=meta)
+                plan = jobs.build_asset_plan(
+                    indices, prod, cached=_verified_cache(), version=version,
+                    quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt)
+                metrics["pixel_check"] = {
+                    "source": "cache_first_register", "ok": True,
+                    "bands": px["bands"]}
+        if not plan.get("need_download"):
+            metrics["cached"] = True
+            metrics["download_completed"] = False
+            metrics["verified_for_indices"] = True
+            return {"ok": True, "scene_id": scene.get("scene_id"),
+                    "scene": scene, "plan": plan, "downloads": metrics,
+                    "skipped_reason": "资产已缓存且校验通过（无新增下载）"}
 
     root = _download_root()
     before = _dir_snapshot(root)
@@ -800,13 +939,16 @@ def _ensure_product_assets(ctx: dict, product: dict, cfg: dict) -> dict:
     if not scene:
         return {"ok": False, "error": "下载完成但未找到已登记场景",
                 "plan": plan, "downloads": metrics, "product_id": pid}
-    # V03：下载任务返回 done 仅表示传输结束；发布/返回成功前必须重新核对
-    # 必要波段是否齐全、可读，并确认摘要已按新文件刷新且无待补齐项。
+    # V03/R3-01：下载任务返回 done 仅表示传输结束；发布/返回成功前必须重新核对
+    # 必要波段是否齐全且像元数据块可解码（分块读取），并确认摘要已按新文件刷新。
     metrics["download_completed"] = True
     metrics["verified_for_indices"] = False
-    missing_after, unreadable_after = _check_scene_bands(scene, need_bands)
+    px = _check_scene_bands_detail(scene, need_bands)
+    missing_after, unreadable_after = px["missing"], px["unreadable"]
+    metrics["pixel_check"] = {"source": "download", "ok": not (
+        missing_after or unreadable_after), "bands": px["bands"]}
     if missing_after or unreadable_after:
-        # 不把未核实的文件标为可信：不写 trust=True，保留/记录实际摘要待核
+        # 不把未核实的文件标为可信：不写 trust=True，保留/记录实际观测摘要待核
         _sync_scene_assets(scene, prod, source, version, bounds, trust=False)
         plan_bad = jobs.build_asset_plan(
             indices, prod, cached=_verified_cache(), version=version,
@@ -816,9 +958,12 @@ def _ensure_product_assets(ctx: dict, product: dict, cfg: dict) -> dict:
                           f"缺失 {missing_after or '无'}；不可读 {unreadable_after or '无'}"),
                 "scene_id": scene.get("scene_id"), "scene": scene,
                 "plan": plan_bad, "downloads": metrics, "product_id": pid,
-                "missing_bands": missing_after, "unreadable_bands": unreadable_after}
-    # 必要波段全部存在且可读后，才允许把新来源校验值写入可信摘要
-    _sync_scene_assets(scene, prod, source, version, bounds, trust=True)
+                "missing_bands": missing_after, "unreadable_bands": unreadable_after,
+                "pixel_check": px["bands"]}
+    # 必要波段全部存在且像元可读后，才允许把新来源校验值写入可信摘要
+    _sync_scene_assets(scene, prod, source, version, bounds, trust=True,
+                       pixel_verified=True,
+                       pixel_meta={"window": PIXEL_CHECK_WINDOW, "bands": px["bands"]})
     plan_after = jobs.build_asset_plan(
         indices, prod, cached=_verified_cache(), version=version,
         quality_kind=quality_kind, dest_root=_download_root(), fmt=fmt)
@@ -1453,6 +1598,9 @@ def _adapter_stats(ctx: dict) -> dict:
                                 "project": run.get("project_id"),
                                 "zone_id": z.get("zone_id"),
                                 "name": z.get("zone_name"),
+                                "scope_mode": "zone",
+                                "scope": {"mode": "zone", "zone_id": z.get("zone_id"),
+                                          "geometry_source": "zone_geometry"},
                                 "before_period": prev.get("period"),
                                 "current_period": run.get("period"),
                                 "indicators": {k: {"value": v.get("value"),
@@ -1622,14 +1770,21 @@ def _adapter_report(ctx: dict) -> dict:
         idx = r["index"]
         scene = r.get("scene_id")
         ver_id = r.get("run_id") or run["run_id"]
-        # V04：下载链接绑定本次运行的不可变版本（run_id），重算其他版本后仍取回本版成果
+        base_url = (f"/api/download-result/{scene}/{idx}?run_id={ver_id}"
+                    if scene else None)
+        # R3-02：原始/分类/预览分别独立下载，均绑定不可变运行版本与清单
         indices[idx] = {
+            "index": idx,
             "tif": r.get("tif"), "scene_id": scene,
             "run_id": ver_id, "version_dir": r.get("version_dir"),
             "manifest_digest": r.get("manifest_digest"),
             "stats": r.get("stats"),
-            "download_url": (f"/api/download-result/{scene}/{idx}?run_id={ver_id}"
-                             if scene else None),
+            "download_url": base_url,
+            "download_urls": ({
+                "original": base_url,
+                "class": base_url + "&kind=class",
+                "preview": base_url + "&kind=preview",
+            } if base_url else None),
             "status": "failed" if r.get("error") else "success",
         }
     files = {}

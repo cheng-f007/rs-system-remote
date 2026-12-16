@@ -1,0 +1,108 @@
+{
+  "generated": "2026-12-16",
+  "suite_under_review": "tests/test_r3_business.py（交接包附件，原样放入隔离副本，SHA-256 329fa4ff35f78f3612e185abe26fcc2ce438d72196283132d3e1cf0b0bd067d3，未修改任何断言）",
+  "baseline_handoff": {
+    "label": "交接包《新增四项实测日志.txt》原始输出",
+    "result": "3 failed / 1 passed",
+    "failures": [
+      "test_r3_truncated_pixel_block：文件头正常但 red 数据块截断，仍 ok=True 且 verified_for_indices=True",
+      "test_r3_missing_primary：移走 F07_BEFORE_FVC.tif 后仍返回 200，且返回内容等于分类图 FVC_class.tif",
+      "test_r3_unmatched_zone：指定不存在的分区未报错，mapped=False 却仍对全图计算 value=-14.0625"
+    ],
+    "passed": [
+      "test_r3_zone_scope（合法分区/显式几何/全区三种模式原行为通过）"
+    ]
+  },
+  "baseline_isolated_copy": {
+    "label": "隔离副本 acceptance_copy（HEAD 2720773 代码基线 + 原样 tests/test_r3_business.py）复现",
+    "command": "python -m pytest tests/test_r3_business.py -q --tb=short --basetemp=G:/rs_system/_review_work/round4/pytest_tmp_r3_baseline",
+    "result": "3 failed, 1 passed in 2.32s",
+    "log": "docs/e2e/round4_pytest_baseline.txt"
+  },
+  "fixed_new_tests": {
+    "label": "修复后新增四例（隔离副本 acceptance_copy）",
+    "command": "python -m pytest tests/test_r3_business.py -q --tb=short --basetemp=G:/rs_system/_review_work/round4/pytest_tmp_r3_fixed1",
+    "result": "4 passed in 2.02s",
+    "log": "docs/e2e/round4_pytest_new_batch.txt"
+  },
+  "extra_tests": {
+    "label": "本轮补测 tests/test_round4_extra.py（5 例）+ 原新增四例",
+    "command": "python -m pytest tests/test_r3_business.py tests/test_round4_extra.py -q --tb=short --basetemp=G:/rs_system/_review_work/round4/pytest_tmp_r3_extra2",
+    "result": "9 passed in 3.12s",
+    "log": "docs/e2e/round4_pytest_extra.txt",
+    "cases": [
+      "test_r3_pixel_check_chunked_and_cache_reuse",
+      "test_r3_pixel_check_large_chunked_and_corrupt_strip",
+      "test_r3_pixel_check_corrupt_then_refetch",
+      "test_r3_two_versions_artifacts_and_download_errors",
+      "test_r3_zone_modes_extra"
+    ]
+  },
+  "selected_regression": {
+    "label": "V01~V07 + 原五例 + 正向 + 样包 + 相关回归（14 个文件）",
+    "tests": [
+      "tests/test_v22_extra.py",
+      "tests/test_acceptance_20261216.py",
+      "tests/test_acceptance_positive_20261216.py",
+      "tests/test_round2_round2pack_20261216.py",
+      "tests/test_review_f04_align.py",
+      "tests/test_review_f05_download_quality.py",
+      "tests/test_review_f07_flow_chain.py",
+      "tests/test_review_f08_reporting.py",
+      "tests/test_flow_v20.py",
+      "tests/test_flow_reports_v20.py",
+      "tests/test_mine_business_v15.py",
+      "tests/test_migrate_v20.py",
+      "tests/test_r3_business.py",
+      "tests/test_round4_extra.py"
+    ],
+    "command": "python -m pytest <上述14个文件> -q --tb=short --basetemp=G:/rs_system/_review_work/round4/pytest_tmp_r3_sel2",
+    "result": "95 passed, 2 warnings in 33.28s",
+    "log": "docs/e2e/round4_pytest_selected.txt"
+  },
+  "full_regression": {
+    "label": "完整回归（隔离副本 acceptance_copy，含交接包新增四例与本轮补测五例）",
+    "command": "python -m pytest tests -q --tb=short --basetemp=G:/rs_system/_review_work/round4/pytest_tmp_full",
+    "result": "919 passed, 6 skipped, 49 warnings in 178.53s (0:02:58)",
+    "skipped": [
+      "tests/test_gf.py 3 例（合成 GF 产品/场景未生成）",
+      "tests/test_buildings_sam.py 2 例（副本无 models/ 权重，模块级 skipif）",
+      "tests/test_worldcover_ab.py 1 例（无端到端指数 TIF）"
+    ],
+    "log": "docs/e2e/round4_pytest_full.txt"
+  },
+  "batches": [
+    {
+      "batch": "二轮独立核验原批次（2026-12-16 交接）",
+      "result": "806 例：803 passed / 2 failed / 1 skipped"
+    },
+    {
+      "batch": "上轮复验整改批次（2026-12-15，5223953）",
+      "result": "889 passed / 3 skipped / 0 failed"
+    },
+    {
+      "batch": "二轮整改批次（2026-12-16，5af4637）",
+      "result": "906 passed / 3 skipped / 0 failed"
+    },
+    {
+      "batch": "三轮整改批次（2026-12-16，f45bed3，含 tests/test_v22_extra.py 7 例）",
+      "result": "910 passed / 6 skipped / 0 failed（201.18s）"
+    },
+    {
+      "batch": "四轮 R3 整改批次（2026-12-16，含 tests/test_r3_business.py 4 例 + tests/test_round4_extra.py 5 例）",
+      "result": "919 passed / 6 skipped / 0 failed（178.53s）"
+    }
+  ],
+  "isolation": {
+    "work_root": "G:/rs_system/_review_work/round4",
+    "copy": "G:/rs_system/_review_work/round4/acceptance_copy",
+    "basetemp": [
+      "G:/rs_system/_review_work/round4/pytest_tmp_r3_baseline",
+      "G:/rs_system/_review_work/round4/pytest_tmp_r3_fixed1",
+      "G:/rs_system/_review_work/round4/pytest_tmp_r3_extra2",
+      "G:/rs_system/_review_work/round4/pytest_tmp_r3_sel2",
+      "G:/rs_system/_review_work/round4/pytest_tmp_full"
+    ],
+    "note": "所有测试在隔离副本中新建独立临时目录执行；故障模拟（数据块截断、摘要改写、移走主文件）仅作用于临时合成产物，未改动生产 data/ 与历史样包。"
+  }
+}

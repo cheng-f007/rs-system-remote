@@ -1510,6 +1510,10 @@
         <span id="v2-r-status" class="status" aria-live="polite"></span>
       </div>
       <div class="table-wrap"><table id="v2-r-table"></table></div>
+      <div id="v2-r-detail" class="results-block" style="display:none">
+        <h4>报告成果下载 <span id="v2-r-detail-title" class="hint"></span></h4>
+        <div id="v2-r-detail-actions" class="v2-row"></div>
+      </div>
       <div class="form grid2">
         <label>对比版本（原） <select id="v2-r-diff-a"></select></label>
         <label>对比版本（新） <select id="v2-r-diff-b"></select></label>
@@ -1584,10 +1588,19 @@
       <h3>复垦评价（M08）</h3>
       <p class="hint">复垦地块七项指标、等级趋势与序列状态（恢复后再退化/持续改善）；条件不足的指标写明原因，不编造数值。</p>
       <div class="form grid2">
+        <label>项目编号 <input id="v2-mr-project" placeholder="如 P0001"></label>
+        <label>范围模式 <select id="v2-mr-scope">
+          <option value="zone">按项目分区（须填分区编号）</option>
+          <option value="geometry">显式几何（须填 GeoJSON）</option>
+          <option value="full">明确全区（显式选择）</option>
+        </select></label>
+        <label>分区编号 <input id="v2-mr-zone" placeholder="项目分区 zone_id（范围模式=按项目分区时必填）"></label>
         <label>地块编号 <input id="v2-mr-parcel" placeholder="如 R-001"></label>
         <label>地块名称 <input id="v2-mr-name" placeholder="如 一号排土场东侧"></label>
         <label>复垦实施日期 <input id="v2-mr-date" type="date"></label>
         <label>指数（逗号分隔） <input id="v2-mr-indices" value="FVC,BSI"></label>
+        <label style="grid-column:1/-1">评价范围几何（GeoJSON，范围模式=显式几何时必填，可含内环）
+          <input id="v2-mr-geo" placeholder='{"type":"Polygon","coordinates":[[...]]}'></label>
         <label>前期场景（复垦前） <select id="v2-mr-before"></select></label>
         <label>中期场景（复垦后） <select id="v2-mr-after"></select></label>
         <label>当前场景 <select id="v2-mr-current"></select></label>

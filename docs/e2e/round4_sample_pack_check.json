@@ -1,0 +1,525 @@
+{
+  "pack": "docs/e2e/sample_pack_round4_20261216",
+  "generated_at": "2026-12-16 12:25:27",
+  "ok": true,
+  "problems": [],
+  "manifest_files": 306,
+  "manifest_mismatches": [],
+  "open_check": {
+    "total": 306,
+    "opened": 306,
+    "failed": 0,
+    "failed_files": []
+  },
+  "runs": [
+    {
+      "period": "2025-01",
+      "run_id": "run_20261216_122523_7998",
+      "status": "partial",
+      "indices": {
+        "NDVI": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_7998/SAMPLE_P1/NDVI/NDVI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": -0.085145,
+          "mean_zone_table": -0.085145,
+          "mean_expected": -0.085145,
+          "match": true
+        },
+        "FVC": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_7998/SAMPLE_P1/FVC@07dc2ba4/FVC.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.244792,
+          "mean_zone_table": 0.244792,
+          "mean_expected": 0.244792,
+          "match": true
+        },
+        "BSI": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_7998/SAMPLE_P1/BSI/BSI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.24,
+          "mean_zone_table": 0.24,
+          "mean_expected": 0.24,
+          "match": true
+        }
+      }
+    },
+    {
+      "period": "2025-02",
+      "run_id": "run_20261216_122524_a4cd",
+      "status": "success",
+      "indices": {
+        "NDVI": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_a4cd/SAMPLE_P2/NDVI/NDVI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.221014,
+          "mean_zone_table": 0.221014,
+          "mean_expected": 0.221014,
+          "match": true
+        },
+        "FVC": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_a4cd/SAMPLE_P2/FVC@07dc2ba4/FVC.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.489583,
+          "mean_zone_table": 0.489583,
+          "mean_expected": 0.489583,
+          "match": true
+        },
+        "BSI": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_a4cd/SAMPLE_P2/BSI/BSI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": -0.04,
+          "mean_zone_table": -0.04,
+          "mean_expected": -0.04,
+          "match": true
+        }
+      }
+    },
+    {
+      "period": "2025-03",
+      "run_id": "run_20261216_122523_ba9c",
+      "status": "success",
+      "indices": {
+        "NDVI": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_ba9c/SAMPLE_P3/NDVI/NDVI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.527174,
+          "mean_zone_table": 0.527174,
+          "mean_expected": 0.527174,
+          "match": true
+        },
+        "FVC": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_ba9c/SAMPLE_P3/FVC@07dc2ba4/FVC.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.734375,
+          "mean_zone_table": 0.734375,
+          "mean_expected": 0.734375,
+          "match": true
+        },
+        "BSI": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_ba9c/SAMPLE_P3/BSI/BSI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": -0.32,
+          "mean_zone_table": -0.32,
+          "mean_expected": -0.32,
+          "match": true
+        }
+      }
+    },
+    {
+      "period": "2025-04",
+      "run_id": "run_20261216_122524_0774",
+      "status": "success",
+      "indices": {
+        "NDVI": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_0774/SAMPLE_P4/NDVI/NDVI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.756793,
+          "mean_zone_table": 0.756793,
+          "mean_expected": 0.756793,
+          "match": true
+        },
+        "FVC": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_0774/SAMPLE_P4/FVC@07dc2ba4/FVC.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": 0.917969,
+          "mean_zone_table": 0.917969,
+          "mean_expected": 0.917969,
+          "match": true
+        },
+        "BSI": {
+          "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_0774/SAMPLE_P4/BSI/BSI.tif",
+          "shape": [
+            16,
+            16
+          ],
+          "mean_recomputed": -0.53,
+          "mean_zone_table": -0.53,
+          "mean_expected": -0.53,
+          "match": true
+        }
+      }
+    }
+  ],
+  "index_check": {
+    "2025-01": {
+      "NDVI": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_7998/SAMPLE_P1/NDVI/NDVI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": -0.085145,
+        "mean_zone_table": -0.085145,
+        "mean_expected": -0.085145,
+        "match": true
+      },
+      "FVC": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_7998/SAMPLE_P1/FVC@07dc2ba4/FVC.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.244792,
+        "mean_zone_table": 0.244792,
+        "mean_expected": 0.244792,
+        "match": true
+      },
+      "BSI": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_7998/SAMPLE_P1/BSI/BSI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.24,
+        "mean_zone_table": 0.24,
+        "mean_expected": 0.24,
+        "match": true
+      }
+    },
+    "2025-02": {
+      "NDVI": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_a4cd/SAMPLE_P2/NDVI/NDVI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.221014,
+        "mean_zone_table": 0.221014,
+        "mean_expected": 0.221014,
+        "match": true
+      },
+      "FVC": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_a4cd/SAMPLE_P2/FVC@07dc2ba4/FVC.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.489583,
+        "mean_zone_table": 0.489583,
+        "mean_expected": 0.489583,
+        "match": true
+      },
+      "BSI": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_a4cd/SAMPLE_P2/BSI/BSI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": -0.04,
+        "mean_zone_table": -0.04,
+        "mean_expected": -0.04,
+        "match": true
+      }
+    },
+    "2025-03": {
+      "NDVI": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_ba9c/SAMPLE_P3/NDVI/NDVI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.527174,
+        "mean_zone_table": 0.527174,
+        "mean_expected": 0.527174,
+        "match": true
+      },
+      "FVC": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_ba9c/SAMPLE_P3/FVC@07dc2ba4/FVC.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.734375,
+        "mean_zone_table": 0.734375,
+        "mean_expected": 0.734375,
+        "match": true
+      },
+      "BSI": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122523_ba9c/SAMPLE_P3/BSI/BSI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": -0.32,
+        "mean_zone_table": -0.32,
+        "mean_expected": -0.32,
+        "match": true
+      }
+    },
+    "2025-04": {
+      "NDVI": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_0774/SAMPLE_P4/NDVI/NDVI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.756793,
+        "mean_zone_table": 0.756793,
+        "mean_expected": 0.756793,
+        "match": true
+      },
+      "FVC": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_0774/SAMPLE_P4/FVC@07dc2ba4/FVC.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": 0.917969,
+        "mean_zone_table": 0.917969,
+        "mean_expected": 0.917969,
+        "match": true
+      },
+      "BSI": {
+        "tif": "03_results/__runs__/P12c55b0e3f/run_20261216_122524_0774/SAMPLE_P4/BSI/BSI.tif",
+        "shape": [
+          16,
+          16
+        ],
+        "mean_recomputed": -0.53,
+        "mean_zone_table": -0.53,
+        "mean_expected": -0.53,
+        "match": true
+      }
+    }
+  },
+  "exports": [
+    "GIS成果包_2025-04.zip",
+    "专题图_NDVI_2025-04.pdf",
+    "专题图_NDVI_2025-04.png",
+    "分区统计_2025-04.csv",
+    "分区统计_2025-04.json",
+    "分区统计_2025-04.xlsx",
+    "变化图斑_2025-04.csv",
+    "变化图斑_2025-04.gpkg",
+    "变化图斑_2025-04.json",
+    "各期基准边界影像图斑归档对照.json",
+    "复垦评价_2025-04.json",
+    "对比图_NDVI_2025-01_2025-04.pdf",
+    "对比图_NDVI_2025-01_2025-04.png",
+    "整批归档_2025-04.zip",
+    "监测报告_2025-04_确认版.docx",
+    "监测报告_2025-04_确认版.pdf"
+  ],
+  "report_check": {
+    "pdf": true,
+    "docx": true,
+    "zip": true,
+    "reclamation_json": true,
+    "pdf_bytes": 113203,
+    "docx_bytes": 3836,
+    "pdf_header": "%PDF-",
+    "pdf_sha256": "985627005ba6e21aac6cf8630a67b11849e67eb40b1d71c480da96ea39a87482",
+    "docx_sha256": "9582954e501c4564d52ad7b7cf3b908b7a8dcc4a4bf6634c4c2b3c472622d1cf"
+  },
+  "archive_check": {
+    "path": "docs/e2e/sample_pack_round4_20261216/04_exports/整批归档_2025-04.zip",
+    "entries": [
+      {
+        "name": "10监测报告/二轮四期样包矿 · 2025-04 监测报告（已确认 v1）_r_20261216_122524_b7a1.docx",
+        "bytes": 3836
+      },
+      {
+        "name": "10监测报告/二轮四期样包矿 · 2025-04 监测报告（已确认 v1）_r_20261216_122524_b7a1.pdf",
+        "bytes": 113203
+      },
+      {
+        "name": "08专题地图/二轮样包 NDVI 单期图_2025-04.png",
+        "bytes": 194180
+      },
+      {
+        "name": "08专题地图/二轮样包 NDVI 对比图_2025-01_2025-04.png",
+        "bytes": 265356
+      },
+      {
+        "name": "05监测分区统计/zone_stats_2025-04.csv",
+        "bytes": 1055
+      },
+      {
+        "name": "05监测分区统计/分区统计_2025-04.xlsx",
+        "bytes": 2763
+      },
+      {
+        "name": "07变化图斑/patches_2025-04.csv",
+        "bytes": 860
+      },
+      {
+        "name": "07变化图斑/patches_2025-04.json",
+        "bytes": 5778
+      },
+      {
+        "name": "06多期变化分析/复垦评价_2025-04.json",
+        "bytes": 13087
+      },
+      {
+        "name": "11数据质量及处理记录/二轮样包_GIS成果_2025-04_47.zip",
+        "bytes": 7040
+      },
+      {
+        "name": "07变化图斑/patches_2025-04.gpkg",
+        "bytes": 98304
+      },
+      {
+        "name": "03遥感指数成果/NDVI.tif",
+        "bytes": 1602
+      },
+      {
+        "name": "03遥感指数成果/FVC.tif",
+        "bytes": 1598
+      },
+      {
+        "name": "03遥感指数成果/BSI.tif",
+        "bytes": 1609
+      },
+      {
+        "name": "manifest.json",
+        "bytes": 3596
+      }
+    ],
+    "mismatches": [],
+    "archive_manifest": {
+      "project_id": "P12c55b0e3f",
+      "period": "2025-04",
+      "archive_mode": "full_batch",
+      "report_id": null,
+      "file_count": 14
+    },
+    "pdf_matches_export": true,
+    "docx_matches_export": true,
+    "reclamation_matches_export": true,
+    "pdf_sha256": "985627005ba6e21aac6cf8630a67b11849e67eb40b1d71c480da96ea39a87482",
+    "docx_sha256": "9582954e501c4564d52ad7b7cf3b908b7a8dcc4a4bf6634c4c2b3c472622d1cf"
+  },
+  "reclamation_check": {
+    "project": "P12c55b0e3f",
+    "parcel_id": "R-ROUND2-01",
+    "zone_mapping": {
+      "project": "P12c55b0e3f",
+      "parcel_id": "R-ROUND2-01",
+      "zone_id": "Zb3e58e0d90",
+      "zone_name": "一号采坑",
+      "mapped": true,
+      "zones": [
+        {
+          "zone_id": "Zb3e58e0d90",
+          "zone_name": "一号采坑",
+          "type": "pit",
+          "version": 1
+        }
+      ],
+      "mode": "zone",
+      "geometry_source": "zone_geometry",
+      "explicit_full_extent": false,
+      "mask_pixels": 256
+    },
+    "scope_mode": "zone",
+    "valid": true
+  },
+  "consistency_checks": [
+    {
+      "name": "n01_backfill_baseline_is_january",
+      "passed": true
+    },
+    {
+      "name": "n01_all_baselines_strictly_earlier",
+      "passed": true
+    },
+    {
+      "name": "n02_boundary_effective_all_periods",
+      "passed": true
+    },
+    {
+      "name": "n02_imaging_dates_recorded",
+      "passed": true
+    },
+    {
+      "name": "n03_all_results_have_manifest",
+      "passed": true
+    },
+    {
+      "name": "fvc_mean_monotonic_across_four_periods",
+      "passed": true
+    },
+    {
+      "name": "n05_feb_reviewed",
+      "passed": true
+    },
+    {
+      "name": "n05_april_patches_independent_pending",
+      "passed": true
+    },
+    {
+      "name": "report_confirmed_status",
+      "passed": true
+    },
+    {
+      "name": "report_no_pending_in_confirmed_text",
+      "passed": true
+    },
+    {
+      "name": "report_contains_batch_id",
+      "passed": true
+    },
+    {
+      "name": "reclamation_has_project_and_parcel",
+      "passed": true
+    },
+    {
+      "name": "archive_full_delivery_categories",
+      "passed": true
+    },
+    {
+      "name": "archive_delivery_file_types",
+      "passed": true
+    },
+    {
+      "name": "archive_confirmed_pdf_matches_export",
+      "passed": true
+    },
+    {
+      "name": "archive_confirmed_docx_matches_export",
+      "passed": true
+    },
+    {
+      "name": "archive_reclamation_json_matches_export",
+      "passed": true
+    },
+    {
+      "name": "archive_manifest_matches_project_period",
+      "passed": true
+    }
+  ],
+  "failed_consistency_checks": []
+}

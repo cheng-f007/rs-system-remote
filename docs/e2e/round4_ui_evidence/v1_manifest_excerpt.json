@@ -1,0 +1,56 @@
+{
+  "run_id": "run_20261216_122524_0774",
+  "project_id": "P12c55b0e3f",
+  "scene_id": "SAMPLE_P4",
+  "index": "FVC",
+  "report_id": "r_20261216_122524_b7a1",
+  "report_version": 1,
+  "manifest_digest": "2379779d004b261679f1d8fb50d6c8022b8eb0850a0e97125d57fc4addb050ee",
+  "files": [
+    {
+      "rel": "FVC.clr",
+      "bytes": 148,
+      "sha256": "b9e47f0f8088b40b37c95bb1c98a6ec8bd971f62432478cae4d8d4702f32738b"
+    },
+    {
+      "rel": "FVC.tif",
+      "bytes": 1598,
+      "sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466"
+    },
+    {
+      "rel": "FVC_class.lyrx",
+      "bytes": 5170,
+      "sha256": "81936b31cdfc7535411bfb0bb522b7267f630cbb5055dad07e73ea2a62860c2a"
+    },
+    {
+      "rel": "FVC_class.png",
+      "bytes": 85,
+      "sha256": "16e656eef8f595dbd8563d1804e1299304115a6ab3ab090cccf991f5344aa48f"
+    },
+    {
+      "rel": "FVC_class.qml",
+      "bytes": 814,
+      "sha256": "d48aa5d3e0a40137cb7443204a3775f4ad1db7734b3685ace8d5097da7767e3d"
+    },
+    {
+      "rel": "FVC_class.tif",
+      "bytes": 2452,
+      "sha256": "82daf7774eabb6cba43215fcb47fe85cc3fe8420805e69f30ae3a1df459fdd80"
+    },
+    {
+      "rel": "FVC_preview.png",
+      "bytes": 85,
+      "sha256": "6f5713fc5a82f1992a2e2e3de6081c531c6622ff1c2f752281e9ad7c2a4e153b"
+    },
+    {
+      "rel": "FVC_symbology.json",
+      "bytes": 826,
+      "sha256": "e8bdc37025b2333025e3a88b3b7fe1ba18afa27c03d9b022bbee8cdf05675c1c"
+    },
+    {
+      "rel": "stats.json",
+      "bytes": 5442,
+      "sha256": "f4d1a11e5108ea6eb06aeb39fdc3609a70dff2ca4384ac7b90e82537f51fe29f"
+    }
+  ]
+}

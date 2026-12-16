@@ -805,6 +805,8 @@
     lines.push(`期间：${d.period || "—"}`);
     lines.push(`版本：第 ${d.version ?? "—"} 版`);
     lines.push(`状态：${d.status === "confirmed" ? "已确认" : "待复核"}`);
+    if (d.report_id) lines.push(`报告编号：${d.report_id}`);
+    if (d.created_by_run) lines.push(`运行编号：${d.created_by_run}`);
     if (d.title) lines.push(`标题：${d.title}`);
     if (d.confirmed_by) lines.push(`复核人：${d.confirmed_by}`);
     if (d.confirmed_at) lines.push(`确认时间：${d.confirmed_at}`);
@@ -814,6 +816,39 @@
       lines.push(`记录 ${i + 1}（${what}）${c.at || ""} ${c.note || ""}${c.summary ? "；" + c.summary : ""}`);
     });
     return lines.join("\n");
+  }
+
+  function reportDetail(d) {
+    const box = q("#v2-r-detail"), actBox = q("#v2-r-detail-actions");
+    if (!box || !actBox) return;
+    const inds = (d.payload && d.payload.indices) || {};
+    const names = Object.keys(inds).filter((k) => inds[k] && inds[k].status !== "failed");
+    const title = q("#v2-r-detail-title");
+    if (title) {
+      title.textContent = `${d.project_id || ""} · ${d.period || ""} · 第 ${d.version ?? "?"} 版`
+        + ` · ${d.status === "confirmed" ? "已确认" : "待复核"} · ${d.report_id || ""}`;
+    }
+    const parts = [];
+    const mk = (href, label, kind, idx, cls) =>
+      `<a class="btn small ${cls || "ghost"}" data-v2-act="r-dl" data-kind="${escH(kind)}"`
+      + ` data-index="${escH(idx)}" href="${escH(href)}" download>${escH(label)}</a>`;
+    names.forEach((idx) => {
+      const row = inds[idx] || {};
+      const base = row.download_url || "";
+      const urls = row.download_urls || {};
+      if (!base) return;
+      const orig = urls.original || base;
+      const clsUrl = urls.class || (base.includes("?") ? base + "&kind=class" : base + "?kind=class");
+      const prevUrl = urls.preview || (base.includes("?") ? base + "&kind=preview" : base + "?kind=preview");
+      parts.push(mk(orig, `下载 ${idx} 原始 GeoTIFF`, "original", idx, "primary"));
+      parts.push(mk(clsUrl, `下载 ${idx} 分类图`, "class", idx, "ghost"));
+      parts.push(mk(prevUrl, `下载 ${idx} 预览图`, "preview", idx, "ghost"));
+    });
+    const rd = d.created_by_run || (d.payload && d.payload.run_id) || "";
+    actBox.innerHTML = parts.length
+      ? parts.join("")
+      : `<span class="hint">该版本报告无可下载的指数成果（运行编号：${escH(rd || "—")}）</span>`;
+    box.style.display = "";
   }
 
   function diffText(d) {
@@ -891,6 +926,7 @@
     if (!btn) return;
     const act = btn.dataset.v2Act, id = btn.dataset.id;
     if (!(act.startsWith("f-") || act.startsWith("r-"))) return;
+    if (act === "r-dl") return;   // 原生下载链接：交给浏览器按 href 下载
     try {
       if (act === "f-open") { await openFlow(id); return; }
       if (act === "f-resume") { await api(`/api/flow/runs/${encodeURIComponent(id)}/resume`, { method: "POST" }); setStatus("#v2-f-status", "已断点恢复"); }
@@ -899,6 +935,7 @@
       else if (act === "r-open") {
         const d = await api(`/api/reports/${encodeURIComponent(id)}`);
         q("#v2-r-diff-out").textContent = reportText(d);
+        reportDetail(d);
         return;
       } else if (act === "r-confirm") {
         const reviewer = prompt("复核人（可留空）") || "";
@@ -1234,8 +1271,14 @@
     const indices = splitList(q("#v2-mr-indices").value);
     if (!before && !cur) throw new Error("至少填写前期或当前场景");
     if (!indices.length) throw new Error("指数必填");
+    const projId = ((q("#v2-mr-project") || {}).value || "").trim();
+    const scopeSel = ((q("#v2-mr-scope") || {}).value || "zone").trim();
+    const zoneId = ((q("#v2-mr-zone") || {}).value || "").trim();
+    const geoTxt = ((q("#v2-mr-geo") || {}).value || "").trim();
+    const parcelId = q("#v2-mr-parcel").value.trim();
     const body = {
-      parcel_id: q("#v2-mr-parcel").value.trim(),
+      project_id: projId || undefined,
+      parcel_id: parcelId || undefined,
       name: q("#v2-mr-name").value.trim(),
       implementation_date: q("#v2-mr-date").value || undefined,
       indices,
@@ -1243,6 +1286,23 @@
       after: after ? { scene_id: after, date: sceneDateOf(after) } : undefined,
       current: cur ? { scene_id: cur, date: sceneDateOf(cur) } : undefined,
     };
+    if (scopeSel === "full") {
+      body.scope = "full";
+    } else if (scopeSel === "geometry") {
+      if (!geoTxt) throw new Error("范围模式为显式几何时必须填写评价范围 GeoJSON");
+      try { body.geometry = JSON.parse(geoTxt); }
+      catch (e) { throw new Error("评价范围几何不是合法 JSON：" + e.message); }
+      body.scope = "geometry";
+    } else {
+      const zid = zoneId || (projId ? parcelId : "");
+      if (projId && !zid) throw new Error("按项目分区评价时须填写分区编号");
+      if (projId) {
+        body.scope = "zone";
+        body.zone_id = zid;
+      } else if (zoneId) {
+        body.zone_id = zoneId;
+      }
+    }
     if (ctrl) {
       const c = { scene_id: ctrl, date: sceneDateOf(ctrl) };
       const geoTxt = ((q("#v2-mr-control-geo") || {}).value || "").trim();

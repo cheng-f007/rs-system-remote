@@ -1,0 +1,69 @@
+{
+  "run_id": "run_20261216_122523_7998",
+  "project_id": "P12c55b0e3f",
+  "scene_id": "SAMPLE_P1",
+  "index": "NDVI",
+  "isolation_key": "NDVI",
+  "manifest": {
+    "files": [
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round4_20261216\\03_results\\__runs__\\P12c55b0e3f\\run_20261216_122523_7998\\SAMPLE_P1\\NDVI\\NDVI.clr",
+        "rel": "NDVI.clr",
+        "size": 240,
+        "sha256": "d525ca5a07905e8d6fcab5ee6a508c4a3c9c091100016bfb48b626346924903e"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round4_20261216\\03_results\\__runs__\\P12c55b0e3f\\run_20261216_122523_7998\\SAMPLE_P1\\NDVI\\NDVI.tif",
+        "rel": "NDVI.tif",
+        "size": 1612,
+        "sha256": "b95284c2b71d357b6d41da6b1800843dee1387a6d2f97e4b525bf084bbd48387"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round4_20261216\\03_results\\__runs__\\P12c55b0e3f\\run_20261216_122523_7998\\SAMPLE_P1\\NDVI\\NDVI_class.lyrx",
+        "rel": "NDVI_class.lyrx",
+        "size": 5931,
+        "sha256": "3147e9ceb84dea111ce7d6a1d09d47acbd3deddb8169ecac9430efc88cd3d9b8"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round4_20261216\\03_results\\__runs__\\P12c55b0e3f\\run_20261216_122523_7998\\SAMPLE_P1\\NDVI\\NDVI_class.png",
+        "rel": "NDVI_class.png",
+        "size": 88,
+        "sha256": "cda36e9960f1fc19988e8296c2c9bafa1ab7fb50405d5cefa8484c800b03298f"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round4_20261216\\03_results\\__runs__\\P12c55b0e3f\\run_20261216_122523_7998\\SAMPLE_P1\\NDVI\\NDVI_class.qml",
+        "rel": "NDVI_class.qml",
+        "size": 970,
+        "sha256": "ec8e588029c05e8cf2d7a5498df5012df1de3085361df4018ffe194e05cecc24"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round4_20261216\\03_results\\__runs__\\P12c55b0e3f\\run_20261216_122523_7998\\SAMPLE_P1\\NDVI\\NDVI_class.tif",
+        "rel": "NDVI_class.tif",
+        "size": 2454,
+        "sha256": "72e6ec202d2bd49f503ce047045e85beae41d6806fd4cc8feb133d2817f9c4db"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round4_20261216\\03_results\\__runs__\\P12c55b0e3f\\run_20261216_122523_7998\\SAMPLE_P1\\NDVI\\NDVI_preview.png",
+        "rel": "NDVI_preview.png",
+        "size": 88,
+        "sha256": "cda36e9960f1fc19988e8296c2c9bafa1ab7fb50405d5cefa8484c800b03298f"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round4_20261216\\03_results\\__runs__\\P12c55b0e3f\\run_20261216_122523_7998\\SAMPLE_P1\\NDVI\\NDVI_symbology.json",
+        "rel": "NDVI_symbology.json",
+        "size": 971,
+        "sha256": "310360fb4a34b0a18030f1a1c6eca3b2474538ba5a8cdbf45e3b095316cdb6e7"
+      },
+      {
+        "path": "G:\\rs_system\\rs-system-optimized\\docs\\e2e\\sample_pack_round4_20261216\\03_results\\__runs__\\P12c55b0e3f\\run_20261216_122523_7998\\SAMPLE_P1\\NDVI\\stats.json",
+        "rel": "stats.json",
+        "size": 5471,
+        "sha256": "acf74b9e7db339838345770dbafdf76beb885510ef17752eda23aaef755ec246"
+      }
+    ],
+    "count": 9,
+    "total_bytes": 17825,
+    "archive_hint": null
+  },
+  "digest": "daf38f6d22bc2b2aa8f5c7f01b353be08527ff640194860080418fd77875873e"
+}

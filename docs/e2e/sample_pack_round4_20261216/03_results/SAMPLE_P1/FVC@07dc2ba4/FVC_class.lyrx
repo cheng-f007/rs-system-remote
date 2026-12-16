@@ -1,0 +1,176 @@
+{
+  "type": "CIMLayerDocument",
+  "layerDefinitions": [
+    {
+      "id": "{4F081E2B-CDE8-41CF-BAA3-071CF5DE2BFB}",
+      "type": "CIMRasterLayer",
+      "name": "FVC",
+      "layerType": "ArcGISSRasterLayer",
+      "dataConnection": {
+        "type": "CIMStandardDataConnection",
+        "workspaceConnectionString": "",
+        "dataset": "FVC_class.tif",
+        "datasetType": "esriDTRasterDataset",
+        "workspaceType": "CIMWorkspaceTypeFileSystem"
+      },
+      "visibility": true,
+      "displayCacheType": "Permanent",
+      "maxScale": 0,
+      "minScale": 0,
+      "blendMode": "Normal",
+      "colorizer": {
+        "type": "CIMRasterClassifyColorizer",
+        "classificationField": "",
+        "classificationMethod": "CIMClassificationMethodManual",
+        "breakCount": 5,
+        "colorRamp": {
+          "type": "CIMLinearContinuousColorRamp",
+          "colorSpace": {
+            "type": "CIMsRGBColorSpace"
+          },
+          "fromColor": {
+            "type": "CIMRGBColor",
+            "r": 215,
+            "g": 48,
+            "b": 39,
+            "alphaValue": 100
+          },
+          "toColor": {
+            "type": "CIMRGBColor",
+            "r": 26,
+            "g": 152,
+            "b": 80,
+            "alphaValue": 100
+          }
+        },
+        "breaks": [
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": -3.4028234663852886e+38,
+            "upperBound": 0.2,
+            "label": "低覆盖 <20%",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 215,
+                    "g": 48,
+                    "b": 39,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": 0.2,
+            "upperBound": 0.4,
+            "label": "中低 20-40%",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 244,
+                    "g": 109,
+                    "b": 67,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": 0.4,
+            "upperBound": 0.6,
+            "label": "中 40-60%",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 253,
+                    "g": 174,
+                    "b": 97,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": 0.6,
+            "upperBound": 0.8,
+            "label": "中高 60-80%",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 166,
+                    "g": 217,
+                    "b": 106,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "lowerBound": 0.8,
+            "upperBound": 3.4028234663852886e+38,
+            "label": "高覆盖 >80%",
+            "classBreakType": "CIMBreakClass",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "color": {
+                    "type": "CIMRGBColor",
+                    "r": 26,
+                    "g": 152,
+                    "b": 80,
+                    "alphaValue": 100
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "noDataColor": {
+          "type": "CIMRGBColor",
+          "r": 205,
+          "g": 205,
+          "b": 205,
+          "alphaValue": 100
+        },
+        "resampling": "CIMResamplingNearestNeighbor"
+      }
+    }
+  ],
+  "version": "3.0.0",
+  "build": 33358
+}

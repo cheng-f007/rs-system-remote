@@ -1,0 +1,209 @@
+{
+  "base": "http://127.0.0.1:8901",
+  "started": "2026-12-16 12:28:36",
+  "mode": "native_page_controls_only",
+  "steps": [
+    {
+      "step": "报告页原生表格显示 2025-04 两版已确认报告",
+      "ok": true,
+      "detail": {
+        "apr_rows": [
+          [
+            "二轮四期样包矿",
+            "2025-04",
+            "第 1 版",
+            "已确认",
+            "P12c55b0e3f · 2025-04 监测报告（确认版 v1）",
+            "—",
+            "查看"
+          ],
+          [
+            "二轮四期样包矿",
+            "2025-04",
+            "第 2 版",
+            "已确认",
+            "P12c55b0e3f · 2025-04 监测报告（确认版 v2）",
+            "—",
+            "查看"
+          ]
+        ],
+        "head": [
+          "项目",
+          "期间",
+          "版本",
+          "状态",
+          "标题",
+          "备注",
+          "操作"
+        ]
+      }
+    },
+    {
+      "step": "第 1 版报告详情出现原生 FVC 下载按钮",
+      "ok": true,
+      "detail": {
+        "report_id": "r_20261216_122524_b7a1",
+        "href": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_122524_0774",
+        "native_download_buttons": 9
+      }
+    },
+    {
+      "step": "第 1 版经页面原生按钮下载 FVC 成功且与不可变清单一致",
+      "ok": true,
+      "detail": {
+        "report_id": "r_20261216_122524_b7a1",
+        "run_id": "run_20261216_122524_0774",
+        "href": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_122524_0774",
+        "suggested_filename": "SAMPLE_P4_FVC.tif",
+        "bytes": 1598,
+        "sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+        "manifest_sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+        "manifest_digest": "2379779d004b261679f1d8fb50d6c8022b8eb0850a0e97125d57fc4addb050ee",
+        "saved_as": "docs/e2e/round4_ui_evidence/v1_FVC.tif",
+        "manifest_excerpt": "docs/e2e/round4_ui_evidence/v1_manifest_excerpt.json"
+      }
+    },
+    {
+      "step": "第 2 版报告详情出现原生 FVC 下载按钮",
+      "ok": true,
+      "detail": {
+        "report_id": "r_20261216_122800_ab2b",
+        "href": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_122759_2680",
+        "native_download_buttons": 9
+      }
+    },
+    {
+      "step": "第 2 版经页面原生按钮下载 FVC 成功且与不可变清单一致",
+      "ok": true,
+      "detail": {
+        "report_id": "r_20261216_122800_ab2b",
+        "run_id": "run_20261216_122759_2680",
+        "href": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_122759_2680",
+        "suggested_filename": "SAMPLE_P4_FVC.tif",
+        "bytes": 1575,
+        "sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+        "manifest_sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+        "manifest_digest": "8e48375708b9eeb8b09e431500deb76eba024aa96c085c187c0453fcbbb4de3f",
+        "saved_as": "docs/e2e/round4_ui_evidence/v2_FVC.tif",
+        "manifest_excerpt": "docs/e2e/round4_ui_evidence/v2_manifest_excerpt.json"
+      }
+    },
+    {
+      "step": "两版确认报告下载的 FVC 为不同批次成果",
+      "ok": true,
+      "detail": {
+        "v1": {
+          "run_id": "run_20261216_122524_0774",
+          "sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+          "mean": 0.918
+        },
+        "v2": {
+          "run_id": "run_20261216_122759_2680",
+          "sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+          "mean": 0.9792
+        }
+      }
+    },
+    {
+      "step": "页面请求不存在版本返回 404/410",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "text": "{\"detail\":\"指定运行版本不存在或已归档：run_id=page_nonexistent_r4，场景 SAMPLE_P4，指数 FVC\"}"
+      }
+    },
+    {
+      "step": "全程无异常请求（4xx/5xx）与页面脚本错误",
+      "ok": true,
+      "detail": {
+        "bad_responses": [],
+        "console_errors": []
+      }
+    }
+  ],
+  "versions": [
+    {
+      "report_id": "r_20261216_122524_b7a1",
+      "version": 1,
+      "status": "confirmed",
+      "confirmed_by": "二轮样包验收员",
+      "run_id": "run_20261216_122524_0774",
+      "scene_id": "SAMPLE_P4",
+      "index": "FVC",
+      "download_href": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_122524_0774",
+      "bytes": 1598,
+      "sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+      "suggested_filename": "SAMPLE_P4_FVC.tif",
+      "manifest_sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466",
+      "manifest_digest": "2379779d004b261679f1d8fb50d6c8022b8eb0850a0e97125d57fc4addb050ee",
+      "file": "docs/e2e/round4_ui_evidence/v1_FVC.tif",
+      "manifest_excerpt": "docs/e2e/round4_ui_evidence/v1_manifest_excerpt.json",
+      "detail_screenshot": "docs/e2e/round4_ui_evidence/02_report_v1_detail.png",
+      "stats": {
+        "min": 0,
+        "max": 0.9792,
+        "mean": 0.918,
+        "std": 0.237,
+        "p2": 0,
+        "p50": 0.9792,
+        "p98": 0.9792,
+        "valid_pct": 100,
+        "valid_px": 256,
+        "area_km2": 0.097
+      }
+    },
+    {
+      "report_id": "r_20261216_122800_ab2b",
+      "version": 2,
+      "status": "confirmed",
+      "confirmed_by": "页面验收员B",
+      "run_id": "run_20261216_122759_2680",
+      "scene_id": "SAMPLE_P4",
+      "index": "FVC",
+      "download_href": "/api/download-result/SAMPLE_P4/FVC?run_id=run_20261216_122759_2680",
+      "bytes": 1575,
+      "sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+      "suggested_filename": "SAMPLE_P4_FVC.tif",
+      "manifest_sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6",
+      "manifest_digest": "8e48375708b9eeb8b09e431500deb76eba024aa96c085c187c0453fcbbb4de3f",
+      "file": "docs/e2e/round4_ui_evidence/v2_FVC.tif",
+      "manifest_excerpt": "docs/e2e/round4_ui_evidence/v2_manifest_excerpt.json",
+      "detail_screenshot": "docs/e2e/round4_ui_evidence/03_report_v2_detail.png",
+      "stats": {
+        "min": 0.9792,
+        "max": 0.9792,
+        "mean": 0.9792,
+        "std": 0,
+        "p2": 0.9792,
+        "p50": 0.9792,
+        "p98": 0.9792,
+        "valid_pct": 100,
+        "valid_px": 130,
+        "area_km2": 0.049
+      }
+    }
+  ],
+  "checks": [],
+  "fail": [],
+  "summary": {
+    "reports": [
+      {
+        "report_id": "r_20261216_122524_b7a1",
+        "version": 1,
+        "run_id": "run_20261216_122524_0774",
+        "file": "docs/e2e/round4_ui_evidence/v1_FVC.tif",
+        "sha256": "7abfb230ce29829bae20fcfbe02d6b5b31e01c6da71f232be26c0adb66d76466"
+      },
+      {
+        "report_id": "r_20261216_122800_ab2b",
+        "version": 2,
+        "run_id": "run_20261216_122759_2680",
+        "file": "docs/e2e/round4_ui_evidence/v2_FVC.tif",
+        "sha256": "161fea2cb11c79bd0f2982810793886147bcfe3e4467ca84a6da4382634123e6"
+      }
+    ],
+    "screenshot_report_list": "docs/e2e/round4_ui_evidence/01_report_list.png"
+  },
+  "finished": "2026-12-16 12:28:38",
+  "ok": true
+}

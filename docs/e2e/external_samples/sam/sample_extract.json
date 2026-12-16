@@ -1,0 +1,45 @@
+{
+  "generated": "2026-12-16 12:31:54",
+  "scene": "SYN 320x320 0.8m 合成建筑+植被",
+  "params": {
+    "points_per_side": 16,
+    "tile_size": 1024
+  },
+  "elapsed_s": 12.65,
+  "quality": "ok",
+  "gsd_m": 0.8,
+  "feature_count": 2,
+  "features": [
+    {
+      "BID": 1,
+      "AREA_M2": 800.0,
+      "PERIM_M": 120.0,
+      "COMPACT": 0.6981,
+      "SOLID": 1.0,
+      "RECT": 1.0,
+      "NDVI_MEAN": 0.0312,
+      "BRIGHT": 0.31,
+      "SCORE": 1.0,
+      "QUALITY": "ok",
+      "REGULAR": 1
+    },
+    {
+      "BID": 2,
+      "AREA_M2": 576.0,
+      "PERIM_M": 96.0,
+      "COMPACT": 0.7854,
+      "SOLID": 1.0,
+      "RECT": 1.0,
+      "NDVI_MEAN": 0.0313,
+      "BRIGHT": 0.3101,
+      "SCORE": 1.0,
+      "QUALITY": "ok",
+      "REGULAR": 1
+    }
+  ],
+  "model": {
+    "file": "models/sam_vit_b_01ec64.pth",
+    "sha256": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912"
+  },
+  "crs": "EPSG:32649"
+}

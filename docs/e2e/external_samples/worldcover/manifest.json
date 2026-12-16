@@ -1,0 +1,63 @@
+{
+  "generated": "2026-12-16 12:32:03",
+  "source": "ESA WorldCover v200 2021 10m COG via /vsicurl (真实在线获取)",
+  "tile": "N39E114",
+  "sample_bbox": [
+    116.3,
+    39.92,
+    116.32,
+    39.94
+  ],
+  "grid": "64x64 EPSG:4326 0.0002deg",
+  "online_fetch": {
+    "ok": true,
+    "elapsed_s": 2.69,
+    "summary": {
+      "per_class": {
+        "1": 50,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 2,
+        "6": 50
+      },
+      "source": "worldcover",
+      "tile": "N39E114",
+      "version": "v200",
+      "shape": [
+        64,
+        64
+      ],
+      "n_valid": 2060,
+      "cache_hit": false
+    },
+    "rows": 102,
+    "classes": [
+      1,
+      5,
+      6
+    ],
+    "cache_files": [
+      "N39E114/v200/7bee7011b29c29ab.npy"
+    ]
+  },
+  "cache_reuse": {
+    "ok": true,
+    "elapsed_s": 0.001,
+    "cache_hit": true,
+    "tile": "N39E114",
+    "version": "v200",
+    "rows": 102,
+    "classes": [
+      1,
+      5,
+      6
+    ],
+    "n_valid": 2060
+  },
+  "files": [
+    "N39E114_v200_cache.npy",
+    "wc_cache/N39E114/v200/7bee7011b29c29ab.npy",
+    "manifest.json"
+  ]
+}
