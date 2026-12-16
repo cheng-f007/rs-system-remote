@@ -241,3 +241,22 @@
 | 台账回填 | `tools/backfill_round3_ledger.py` → `docs/RS-System-V2.2独立复验台账-已回填-20261216.xlsx`：既有单元格 0 改动；sheet1 追加 G~L（V01~V07）、sheet2 追加 J~M 与第 11~15 行记录、sheet3 追加说明、sheet4~9 追加 2 列（命中 21 行：开发任务 12/整改复验 2/综合验收 7）；原件备份 `_review_work/round3/backup/` |
 | 未实测/受阻（不标通过） | 两源真实在线下载、桌面 Office/GIS 人工打开、真实 `data/` 迁移回退、实机调度唤醒/性能签认、目标机 SAM 自检、旧样包 2 个缺日期图斑人工核对、未逐项签认条款、生产首次运行/报告/归档后的复查 |
 | 下一项编号 | **R3-01 独立复验确认**（V01~V07）；随后 R-01 外部环境外验补做 |
+
+## 四轮 R3 整改批次（2026-12-16，V2.2 三轮验收后整改 R3-01~R3-04，代码提交 3886d04）
+
+| 项 | 内容 |
+|---|---|
+| 依据与范围 | 三轮验收与整改交接包（结论、整改指令、新增四项实测日志、回归分组记录、附件 `tests/test_r3_business.py` 原样纳入未改断言）；完整报告 `docs/复验整改与复测报告-20261216-四轮R3系列.md`、变更 `docs/变更清单-20261216-四轮R3系列.md` |
+| 基线复现 | 隔离副本 `2720773` 归档 + 原样 `tests/test_r3_business.py`：**3 failed, 1 passed in 2.32s**（交接包原始 3 failed/1 passed）；日志 `docs/e2e/round4_pytest_baseline.txt` |
+| R3-02 精确取件 | `backend/app.py::_load_run_manifest/_resolve_manifest_artifact/_normalize_result_kind/_legacy_result_path`、`api_download_result/api_result_image/api_result_file`：按不可变清单精确取主指数/分类/预览并校验 SHA-256；缺主文件 410 不替代、摘要失配 409、清单无此图层 410、不存在版本 404；`flow._adapter_report` 输出三类 `download_urls`；`test_r3_missing_primary` 及两版/缺件/失配/不存在版本补测通过 |
+| R3-01 像元校验 | `backend/flow.py::_verify_band_pixels/_check_scene_bands_detail/_cache_band_record/_ensure_product_assets`：1024 分块读像元，首次下载/补齐/缓存首次登记均校验；仅 trust+pixel_verified 写可信摘要，损坏标 stale 阻断重取；正常缓存复用不重复读；`test_r3_truncated_pixel_block` 通过；实测 `docs/e2e/round4_r3_pixel_check.json`（all_ok=true，1200×1200 4 块、截尾 4096 报错、损坏不写可信摘要、重取恢复） |
+| R3-03 范围三模式 | `backend/app.py::api_v15_reclamation` 显式 zone/explicit_geometry/full_extent；不匹配 404、跨项目 409、缺范围/几何无效/与分区不一致/零重叠 400；`backend/mine_reclamation.py::compute_indicators` 输出 scope/scope_mode；`test_r3_unmatched_zone` 与补测（跨项目、带孔、空区、显式 full、导出字段）通过 |
+| R3-04 页面两版下载 | `frontend/index.html#v2-r-detail`、`frontend/v2.js::reportDetail`：原生按钮每指数原始/分类/预览；真实浏览器（`tools/verify_round4_ui.py`，8901 端口）8 步全过：v1 `r_20261216_122524_b7a1`/`run_20261216_122524_0774`（1598B，SHA-256 `7abfb230…6466`，均值 0.918）、v2 `r_20261216_122800_ab2b`/`run_20261216_122759_2680`（1575B，SHA-256 `161fea2c…123e6`，均值 0.9792）；`docs/e2e/ui_real_page_round4_20261216.json`、`docs/e2e/round4_ui_evidence/` |
+| 新增四例与补测 | 新增四例 **4 passed in 2.02s**；补测 `tests/test_round4_extra.py` 5 例 + 新增四例 **9 passed in 3.12s**；`docs/e2e/round4_pytest_new_batch.txt`、`round4_pytest_extra.txt` |
+| 选定回归 | V01~V07+原五例+正向+样包+相关 14 文件 **95 passed, 2 warnings in 33.28s**；`docs/e2e/round4_pytest_selected.txt` |
+| 完整回归 | **919 passed / 6 skipped / 0 failed（178.53s）**；6 skipped=GF 合成夹具 3+副本无 SAM 权重 2+WorldCover 无端到端 TIF 1；`docs/e2e/round4_pytest_full.txt`、`round4_pytest_batches.json` |
+| 四期样包重建与独立复算 | `docs/e2e/sample_pack_round4_20261216/`：306 文件全部可打开、0 失配、18 项断言全过；`tools/verify_round4_sample_pack.py` → `docs/e2e/round4_sample_pack_check.json`（ok=true）：NDVI/FVC/BSI 四期独立复算与分区表/期望一致（FVC 0.244792/0.489583/0.734375/0.917969）；导出 17 项；确认版报告 `r_20261216_122524_b7a1`（PDF 113203B SHA-256 `98562700…7482`、DOCX 3836B SHA-256 `9582954e…22d1cf`）；整批归档 `full_batch` 字节一致；历史样包原件保留未动 |
+| 外部样例 | `docs/e2e/external_samples/`：Sentinel CDSE / Landsat M2M 元数据检索各 3 条（未实际下载）；WorldCover v200 tile N39E114 真实 `/vsicurl` 取样 2.69s、缓存命中 0.001s；SAM 本机合成样例 2 栋（800/576 m²，NDVI≈0.031），本机 `tests/test_buildings_sam.py` 2 passed in 12.76s |
+| 台账回填 | `tools/backfill_round4_ledger.py` → `docs/RS-System-V2.2独立复验台账-已回填-20261216-四轮R3.xlsx`：既有单元格 0 改动；sheet1 追加 M~P（7 行）、sheet2 追加 N~Q 与第 16~23 行（8 行记录）、sheet3 追加第 10 行、sheet4~9 追加 2 列（命中 13 行：开发任务 7/整改复验 2/综合验收 4）；底稿备份 `_review_work/round4/backup/` |
+| 未实测/受阻（不标通过） | 两源真实在线下载闭环（仅元数据检索）、真实 `data/` 迁移回退、桌面 Office/GIS 人工打开、实机调度唤醒与 E2E-13 性能签认、目标机 SAM 依赖自检、管理/制度签认、旧样包 2 个缺日期图斑人工核对、生产数据无历史运行/报告/归档样本可核、未逐项人工签认 |
+| 下一项编号 | **R4-01 独立复验确认**（R3-01~R3-04 及本轮回归/样包/页面证据）；随后外部环境外验补做 |
