@@ -15,19 +15,33 @@ import threading
 import time
 
 from .. import config
+from ..indices import registry as _index_registry
 from . import landsat, sentinel
 
-# 逻辑波段 -> 指数依赖（只列真实物理波段，共享波段自动去重）
+# 逻辑波段 -> 指数依赖（只列真实物理波段，共享波段自动去重）。
+# R5-02：映射以 registry.needs_for 为唯一来源生成，覆盖全部指数与矿山模板
+# （BSI/SAVI/NDBSI/NDBI/IBI/MNDWI/AWEI/NDWI/WET/EVI2/TVDI/UTFVI 等），
+# 避免模板声明需要但下载计划漏列（如 BSI 缺 blue/swir1、RSEI 缺 swir2）。
+# 若新增指数只需在 registry.ORDER/SPECS 登记，此处自动同步。
 INDEX_BANDS = {
-    "ndvi": ("red", "nir"),
-    "fvc": ("red", "nir"),
-    "ndmi": ("nir", "swir1"),
-    "ndre": ("nir", "re"),             # 红边指数：需 B05→re（registry needs nir+re）
-    "ndwi": ("green", "nir"),
-    "rsei": ("red", "nir", "green", "swir1"),
-    "evi": ("red", "nir", "blue"),
-    "lst": ("st",),
+    name.lower(): tuple(_index_registry.needs_for(name))
+    for name in _index_registry.ORDER
 }
+# 公式变体入口（NDWI 选 McFeeters G-NIR 时经 registry 动态补 SPEC，不在 ORDER）
+INDEX_BANDS.setdefault("ndwi_nir", ("green", "nir"))
+
+
+def _bands_for_index(index) -> tuple:
+    """解析指数名/别名/变体到物理波段依赖；未知返回空元组。"""
+    key = str(index or "").strip().lower()
+    if key in INDEX_BANDS:
+        return tuple(INDEX_BANDS[key])
+    entry = _index_registry.search_entry(str(index or "").strip())
+    if entry:
+        if entry.lower() in INDEX_BANDS:
+            return tuple(INDEX_BANDS[entry.lower()])
+        return tuple(_index_registry.needs_for(entry))
+    return ()
 # 质量/预览辅助资产（不是可选装饰，是 M02 两步质量的必需项）
 QUALITY_BANDS = {"scl": ("scl",), "qa": ("qa",)}
 RESOLUTION_M = {"sentinel": {"blue": 10, "green": 10, "red": 10, "nir": 10,
@@ -57,7 +71,7 @@ def required_bands(indices: list | tuple, with_quality: bool = True,
     """求所需物理波段并集（有序、去重）。NDVI+FVC 仅红+近红，加 NDMI 只补 swir1。"""
     bands = []
     for idx in indices or []:
-        for b in INDEX_BANDS.get(str(idx).lower(), ()):
+        for b in _bands_for_index(idx):
             if b not in bands:
                 bands.append(b)
     if with_quality:
@@ -72,7 +86,7 @@ def needs_red_edge(indices: list | tuple) -> bool:
 
     仅 NDRE 等红边指数需要；其余指数保持原下载体积不变。
     """
-    return any("re" in INDEX_BANDS.get(str(i).lower(), ())
+    return any("re" in _bands_for_index(i)
                for i in (indices or []))
 
 
@@ -347,9 +361,13 @@ class DownloadJob:
                         self.product_id, self.args.get("fmt", "bands"), root,
                         self.update, bool(self.args.get("need_red_edge")))
                 else:
+                    # 参数顺序须与 download_landsat(product_id, fmt, dest_root,
+                    # product_name, update) 一致（旧代码把 update 与 product_name
+                    # 对调，真实流程走 DownloadJob 下载 Landsat 时报
+                    # 'function' object has no attribute 'strip'）。
                     result = download_landsat(
                         self.product_id, self.args.get("fmt", "bands"), root,
-                        self.update, self.args.get("product_name"))
+                        self.args.get("product_name"), self.update)
                 if self.state == "cancelled":
                     raise TaskCancelled(self.product_id)
                 self.result = result

@@ -281,11 +281,17 @@ def mine_boundary_quality(raster_path: str, geojson: dict, kind: str = "scl",
             snow = np.isin(v, list(SCL_SNOW))
             valid = ~(invalid | cloud | shadow | snow)
         elif kind == "qa":
+            # R4-03：Landsat Collection 2 QA_PIXEL 位定义（USGS LSDS-1330），与
+            # indices.utils.build_cloud_mask 保持一致：
+            # bit0=Fill, bit1=Dilated Cloud, bit2=Cirrus, bit3=Cloud, bit4=Cloud Shadow,
+            # bit5=Snow, bit6=Clear。旧实现把 bit3-4 当作 2 位云置信、bit5-6 当作云影
+            # 置信，导致 Clear 位(bit6=1) 被误判为云影，晴空像元(21824)统计成 100% 云影、
+            # 有效率 0%，真实 Landsat 场景质量复核被整体拒绝。
             v = data[mask].astype("uint16")
             invalid = (v & (1 << 0)) != 0                       # Fill
-            cloud = ((v >> 3) & 0b11) >= 2                      # 云（中/高置信）
-            shadow = ((v >> 5) & 0b11) >= 2                     # 云影
-            snow = ((v >> 7) & 0b11) >= 2                       # 雪/冰
+            cloud = (((v >> 1) & 1) != 0) | (((v >> 2) & 1) != 0) | (((v >> 3) & 1) != 0)
+            shadow = ((v >> 4) & 1) != 0                        # 云影
+            snow = ((v >> 5) & 1) != 0                          # 雪/冰
             valid = ~(invalid | cloud | shadow | snow)
         else:
             return _unknown_quality(f"未知质量波段类型：{kind}")

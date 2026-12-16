@@ -513,9 +513,13 @@ class M2MClient:
         # 旧逻辑 `os.listdir(out_dir) 非空即跳过` 有严重缺陷：此前下载/解压失败
         # 残留的空子目录或 .part 会让目录非空，却不含任何波段，直接跳到
         # register_scene 抛「缺少红/近红外波段，已找到 []」，且重试永远重复失败。
+        # R5-02 收尾：仅检查 red+nir 会把缺少 blue/swir1/swir2 的残缺目录误判为
+        # 完整而跳过整包，导致 BSI/NDBSI/WET 等指数无法补齐。改为核对精简后应保留
+        # 的全部波段（blue/green/red/nir/swir1/swir2/st/qa）齐全才跳过。
         from ..indexer import scan_bands as _scan_bands
         _existing = _scan_bands(out_dir) if os.path.isdir(out_dir) else {}
-        if "red" in _existing and "nir" in _existing:
+        _expected_core = {"blue", "green", "red", "nir", "swir1", "swir2", "st", "qa"}
+        if _expected_core <= set(_existing or ()):
             self.update(0.8, f"目录已存在完整波段，跳过下载（{dir_name}）")
             archive_path = None
         else:

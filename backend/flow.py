@@ -1372,6 +1372,61 @@ def _adapter_process(ctx: dict) -> dict:
                            for r in ok]}
 
 
+def _reproject_zones_to_profile(zones: list, profile: dict):
+    """R4-03：把项目分区/边界几何（默认 EPSG:4326）投影到成果栅格 CRS 后再栅格化。
+
+    v15_zone_statistics / v15_detect_changes 的 rasterize_zone 直接使用 profile 的
+    transform（米制 UTM），传入 WGS84 经纬度几何会被烧成空掩膜：真矿区流程出现
+    valid_pixels=0 的分区统计与 0 图斑。此处在不修改原始 zones 的前提下返回投影副本。
+    """
+    import numpy as np
+    from shapely.geometry import shape as _shape
+    rc = (profile or {}).get("crs")
+    raster_crs_txt = (rc.to_string() if hasattr(rc, "to_string")
+                      else (str(rc).strip() if rc else ""))
+    info = {"raster_crs": raster_crs_txt or None, "total": len(zones or []),
+            "reprojected": 0, "copied": 0, "errors": []}
+    out = []
+    if not raster_crs_txt:
+        return [dict(z) for z in (zones or [])], info
+    try:
+        from pyproj import CRS as _CRS, Transformer as _Tr
+        from shapely import transform as _shp_tr
+        dst = _CRS.from_user_input(raster_crs_txt)
+    except Exception as e:
+        info["errors"].append(f"栅格 CRS 无法识别：{e}")
+        return [dict(z) for z in (zones or [])], info
+    for z in zones or []:
+        zz = dict(z)
+        g = z.get("geometry")
+        if g is None and isinstance(z.get("geojson"), dict):
+            g = _shape(z["geojson"])
+        if g is None or getattr(g, "is_empty", True):
+            out.append(zz)
+            continue
+        try:
+            src = _CRS.from_user_input(z.get("crs") or "EPSG:4326")
+            if not src.equals(dst):
+                tr = _Tr.from_crs(src, dst, always_xy=True)
+
+                def _fn(coords, _tr=tr):
+                    x, y = _tr.transform(coords[:, 0], coords[:, 1])
+                    return np.column_stack([x, y])
+
+                g2 = _shp_tr(g, _fn)
+                if g2 is not None and not g2.is_empty:
+                    g = g2
+                    info["reprojected"] += 1
+            zz["geometry"] = g
+            zz["crs"] = raster_crs_txt
+            info["copied"] += 1
+        except Exception as e:
+            info["errors"].append(f"{z.get('zone_id')}: {type(e).__name__}: {e}")
+            zz["geometry"] = g
+        out.append(zz)
+    return out, info
+
+
 def _project_zone_rows(run: dict, cfg: dict):
     """取项目分区（带完整几何）；项目未配置分区时用监测边界作为单区并记录来源。"""
     from shapely.geometry import shape as _shape, box as _box
@@ -1382,10 +1437,13 @@ def _project_zone_rows(run: dict, cfg: dict):
             gj = z.get("geojson")
             if not gj:
                 continue
+            zcrs = (z.get("crs") or (((gj.get("crs") or {}).get("properties") or {}).get("name")
+                                      if isinstance(gj, dict) else None))
             zones.append({"zone_id": z.get("zone_id"),
                           "zone_name": z.get("name"),
                           "land_type": z.get("type"),
                           "version": z.get("version"),
+                          "crs": zcrs or "EPSG:4326",
                           "geometry": _shape(gj)})
     except Exception:
         zones = []
@@ -1396,12 +1454,14 @@ def _project_zone_rows(run: dict, cfg: dict):
     if gj:
         zones.append({"zone_id": "boundary",
                       "zone_name": clip.get("name") or "监测范围",
-                      "land_type": "监测范围", "geometry": _shape(gj)})
+                      "land_type": "监测范围", "crs": "EPSG:4326",
+                      "geometry": _shape(gj)})
         return zones, "boundary"
     bbox = cfg.get("bbox")
     if bbox:
         zones.append({"zone_id": "boundary", "zone_name": "监测范围",
-                      "land_type": "监测范围", "geometry": _box(*bbox)})
+                      "land_type": "监测范围", "crs": "EPSG:4326",
+                      "geometry": _box(*bbox)})
         return zones, "bbox"
     return [], "none"
 
@@ -1613,9 +1673,11 @@ def _adapter_stats(ctx: dict) -> dict:
     common = None
     if len(arrays) > 1:
         common = np.logical_and.reduce([np.isfinite(a) for a in arrays.values()])
+    # R4-03：分区几何投影到成果栅格 CRS 后再栅格化统计（真矿区 UTM 网格）
+    zones_grid, zones_proj = _reproject_zones_to_profile(zones, prof0)
     try:
         report = mining.v15_zone_statistics(
-            arrays, prof0, zones, unit="m2", project=run.get("project_id"),
+            arrays, prof0, zones_grid, unit="m2", project=run.get("project_id"),
             batch=run["run_id"], stats_meta=meta, common_valid=common,
             all_touched=False)
     except Exception as e:
@@ -1754,6 +1816,7 @@ def _adapter_stats(ctx: dict) -> dict:
     out = {
         "report": report, "summary": summary, "files": files,
         "zones_source": zsrc,
+        "zones_projection": zones_proj,
         "zones": [{"zone_id": z.get("zone_id"),
                    "zone_name": z.get("zone_name")} for z in zones],
         "zone_count": len(zones), "record_count": len(records),
@@ -1826,6 +1889,8 @@ def _adapter_patches(ctx: dict) -> dict:
         after[idx] = ca2
         before[idx] = pa2
     zones, zsrc = _project_zone_rows(run, cfg)
+    # R4-03：分区几何投影到图斑栅格 CRS；否则 WGS84 几何在 UTM 网格上被烧成空掩膜
+    zones_grid, zones_proj = _reproject_zones_to_profile(zones, prof0)
     from . import mining
     from . import mine_patches
     out_dir = os.path.join(config.get_results_root(), "mining", "flow",
@@ -1836,7 +1901,7 @@ def _adapter_patches(ctx: dict) -> dict:
     periods = [str(prev.get("period") or ""), str(run.get("period") or "")]
     try:
         res = mining.v15_detect_changes(
-            before, after, prof0, zones=zones or None,
+            before, after, prof0, zones=zones_grid or None,
             config=cfg.get("patch_config"), project=run.get("project_id"),
             batch=run["run_id"], out_dir=out_dir, periods=periods)
     except Exception as e:
@@ -1880,6 +1945,7 @@ def _adapter_patches(ctx: dict) -> dict:
                                  float(t.d), float(t.e), float(t.f)]}
     return {"patches": _patches_jsonable(patches), "count": len(patches),
             "files": files, "profile": profile_out, "zones_source": zsrc,
+            "zones_projection": zones_proj,
             "previous_run_id": prev["run_id"], "previous_period": prev["period"],
             "baseline_provenance": _baseline_provenance(run, prev, cur_results, prev_results),
             "rule_summary": res.get("rule_summary"),
