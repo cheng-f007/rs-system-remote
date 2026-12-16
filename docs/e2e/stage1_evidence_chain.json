@@ -1,0 +1,49 @@
+{
+  "schema": "rs-system-stage1-evidence-chain-v1",
+  "generated": "2026-12-16",
+  "baseline_commit": "0b6524f",
+  "purpose": "界面选参→计划波段→实际资产→缓存复用→成果文件→复算结果的对应记录",
+  "stages": [
+    {
+      "stage": "1_界面选参",
+      "field": "indices + params{index:{formula}}",
+      "source": "POST /api/download/plan body.params；流程 run.params/cfg.params",
+      "evidence": "tests/test_stage1_download.py::test_variant_plan"
+    },
+    {
+      "stage": "2_计划波段",
+      "field": "necessary / need_download / cached",
+      "source": "jobs.build_asset_plan（params 贯穿，registry.needs_for 解析）",
+      "evidence": "docs/e2e/stage1_pytest_accept.txt；tests/test_stage1_extra.py::test_s1_formula_bands_match_registry"
+    },
+    {
+      "stage": "3_实际资产",
+      "field": "两源真实下载 45 文件（七轮归档）",
+      "source": "docs/e2e/round7_external_download.json",
+      "evidence": "附件验收意见第1节；历史归档未改动"
+    },
+    {
+      "stage": "4_缓存复用",
+      "field": "blue/swir1 补齐后 requests=0",
+      "source": "round7/ext/run_bsi_replenish.py → bsi_replenish_result.json",
+      "evidence": "docs/e2e/round7_external_multi_period.json（bsi_replenish_summary）"
+    },
+    {
+      "stage": "5_成果文件",
+      "field": "NDVI/FVC/BSI TIF + 分区统计报告",
+      "source": "round7/r4_03/mp/03_results；/api/mining/v15/zonal-stats",
+      "evidence": "docs/e2e/stage1_pytest_accept.txt::test_project_zonal_utm（200 像元）"
+    },
+    {
+      "stage": "6_复算结果",
+      "field": "原波段抽样 245760 值，最大绝对误差 0",
+      "source": "附件验收意见第1节（独立核验，未重做）",
+      "evidence": "RS-System-数据下载与指数处理专项验收意见.md"
+    }
+  ],
+  "not_recomputed_this_round": [
+    "联网下载（沿用七轮归档）",
+    "完整原波段复算（沿用附件独立核验）",
+    "全部注册指数逐项真实复算（未提供条件，保留待验）"
+  ]
+}

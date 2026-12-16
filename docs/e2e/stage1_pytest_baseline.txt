@@ -1,0 +1,74 @@
+NDWI ndwi ['green', 'scl', 'swir1'] ['green', 'nir', 'scl']
+FEVI evi2 ['blue', 'nir', 'red', 'scl'] ['nir', 'red', 'scl']
+FAWEI non_shadow ['blue', 'green', 'nir', 'scl', 'swir1', 'swir2'] ['green', 'nir', 'scl', 'swir1', 'swir2']
+Fflow NDWI ['green', 'swir1', 'scl']
+FFzonal HTTP 200 [0, 0, 0, 0]
+F
+================================== FAILURES ===================================
+________________________ test_variant_plan[NDWI-ndwi] _________________________
+tests\test_stage1_download.py:15: in test_variant_plan
+    assert actual==expected
+E   AssertionError: assert {'green', 'scl', 'swir1'} == {'green', 'nir', 'scl'}
+E     
+E     Extra items in the left set:
+E     'swir1'
+E     Extra items in the right set:
+E     'nir'
+E     Use -v to get more diff
+_________________________ test_variant_plan[EVI-evi2] _________________________
+tests\test_stage1_download.py:15: in test_variant_plan
+    assert actual==expected
+E   AssertionError: assert {'blue', 'nir', 'red', 'scl'} == {'nir', 'red', 'scl'}
+E     
+E     Extra items in the left set:
+E     'blue'
+E     Use -v to get more diff
+_____________________ test_variant_plan[AWEI-non_shadow] ______________________
+tests\test_stage1_download.py:15: in test_variant_plan
+    assert actual==expected
+E   AssertionError: assert {'blue', 'gre...ir1', 'swir2'} == {'green', 'ni...ir1', 'swir2'}
+E     
+E     Extra items in the left set:
+E     'blue'
+E     Use -v to get more diff
+_______________________________ test_flow_ndwi ________________________________
+tests\test_stage1_download.py:31: in test_flow_ndwi
+    with pytest.raises(Planned):flow._ensure_product_assets({'run':{'params':cfg['params'],'config':cfg}},dict(source='sentinel',product_id='S'),cfg)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\flow.py:920: in _ensure_product_assets
+    plan = jobs.build_asset_plan(
+tests\test_stage1_download.py:27: in inspect
+    assert set(plan['necessary'])=={'green','nir','scl'}
+E   AssertionError: assert {'green', 'scl', 'swir1'} == {'green', 'nir', 'scl'}
+E     
+E     Extra items in the left set:
+E     'swir1'
+E     Extra items in the right set:
+E     'nir'
+E     Use -v to get more diff
+__________________________ test_transient_batch_save __________________________
+tests\test_stage1_download.py:44: in test_transient_batch_save
+    obj=batch.create_batch(items=[{'scene_id':'S','index':'NDVI','project_id':'P'}])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\batch.py:267: in create_batch
+    _save_unlocked(store)
+backend\batch.py:77: in _save_unlocked
+    os.replace(tmp, BATCHES_PATH)
+tests\test_stage1_download.py:41: in once
+    raise PermissionError(13,'simulated transient lock')
+E   PermissionError: [Errno 13] simulated transient lock
+___________________________ test_project_zonal_utm ____________________________
+tests\test_stage1_download.py:73: in test_project_zonal_utm
+    assert counts==[200]*4
+E   assert [0, 0, 0, 0] == [200, 200, 200, 200]
+E     
+E     At index 0 diff: 0 != 200
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/test_stage1_download.py::test_variant_plan[NDWI-ndwi] - Assertio...
+FAILED tests/test_stage1_download.py::test_variant_plan[EVI-evi2] - Assertion...
+FAILED tests/test_stage1_download.py::test_variant_plan[AWEI-non_shadow] - As...
+FAILED tests/test_stage1_download.py::test_flow_ndwi - AssertionError: assert...
+FAILED tests/test_stage1_download.py::test_transient_batch_save - PermissionE...
+FAILED tests/test_stage1_download.py::test_project_zonal_utm - assert [0, 0, ...
+6 failed in 1.86s

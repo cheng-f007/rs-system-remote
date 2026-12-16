@@ -1,0 +1,1374 @@
+{
+  "schema": "rs-system-stage1-support-matrix-v1",
+  "generated": "2026-12-16",
+  "baseline_commit": "0b6524f",
+  "sources": {
+    "sentinel": [
+      "blue",
+      "green",
+      "nir",
+      "nir2",
+      "re",
+      "red",
+      "scl",
+      "swir1",
+      "swir2"
+    ],
+    "landsat": [
+      "blue",
+      "green",
+      "nir",
+      "qa",
+      "red",
+      "st",
+      "swir1",
+      "swir2"
+    ],
+    "gf": [
+      "blue",
+      "green",
+      "nir",
+      "red"
+    ],
+    "lutan": [
+      "blue",
+      "green",
+      "nir",
+      "red"
+    ]
+  },
+  "quality_layers": {
+    "sentinel": "scl",
+    "landsat": "qa",
+    "gf": null,
+    "lutan": null
+  },
+  "rules": [
+    "波段依赖唯一来源为 backend/indices/registry.py::needs_for(index, params)",
+    "选景/下载计划/缓存补齐/计算共用同一份最终参数（D01）",
+    "NDWI 原始 McFeeters=green/nir，默认 MNDWI=green/swir1",
+    "EVI2 免蓝、AWEInsh 免蓝；按公式参数解析，不按变体名硬查默认表",
+    "质量层保留：Sentinel-2=scl，Landsat=qa",
+    "缺热红外(st)：Sentinel-2/GF/吕梁不支持 LST、TVDI、UTFVI",
+    "缺红边(re)：Landsat/GF/吕梁不支持 NDRE"
+  ],
+  "rows": [
+    {
+      "index": "NDVI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "red",
+        "nir"
+      ],
+      "registry_needs_for": [
+        "red",
+        "nir"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "red",
+        "scl"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        },
+        "lutan": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        }
+      }
+    },
+    {
+      "index": "FVC",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "red",
+        "nir"
+      ],
+      "registry_needs_for": [
+        "red",
+        "nir"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "red",
+        "scl"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        },
+        "lutan": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        }
+      }
+    },
+    {
+      "index": "SAVI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "red",
+        "nir"
+      ],
+      "registry_needs_for": [
+        "red",
+        "nir"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "red",
+        "scl"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        },
+        "lutan": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        }
+      }
+    },
+    {
+      "index": "EVI",
+      "formula": "evi",
+      "formula_label": "EVI 三波段标准式",
+      "needs": [
+        "blue",
+        "red",
+        "nir"
+      ],
+      "registry_needs_for": [
+        "blue",
+        "red",
+        "nir"
+      ],
+      "plan_bands_with_quality": [
+        "blue",
+        "nir",
+        "red",
+        "scl"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        },
+        "lutan": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        }
+      }
+    },
+    {
+      "index": "EVI",
+      "formula": "evi2",
+      "formula_label": "EVI2 两波段免蓝",
+      "needs": [
+        "red",
+        "nir"
+      ],
+      "registry_needs_for": [
+        "red",
+        "nir"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "red",
+        "scl"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        },
+        "lutan": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        }
+      }
+    },
+    {
+      "index": "NDWI",
+      "formula": "mndwi",
+      "formula_label": "MNDWI（NDWI 默认式）",
+      "needs": [
+        "green",
+        "swir1"
+      ],
+      "registry_needs_for": [
+        "green",
+        "swir1"
+      ],
+      "plan_bands_with_quality": [
+        "green",
+        "scl",
+        "swir1"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        }
+      }
+    },
+    {
+      "index": "NDWI",
+      "formula": "ndwi",
+      "formula_label": "NDWI（McFeeters G-NIR）",
+      "needs": [
+        "green",
+        "nir"
+      ],
+      "registry_needs_for": [
+        "green",
+        "nir"
+      ],
+      "plan_bands_with_quality": [
+        "green",
+        "nir",
+        "scl"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        },
+        "lutan": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        }
+      }
+    },
+    {
+      "index": "BSI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "blue",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "registry_needs_for": [
+        "blue",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "plan_bands_with_quality": [
+        "blue",
+        "nir",
+        "red",
+        "scl",
+        "swir1"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        }
+      }
+    },
+    {
+      "index": "LST",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "st"
+      ],
+      "registry_needs_for": [
+        "st"
+      ],
+      "plan_bands_with_quality": [
+        "scl",
+        "st"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": false,
+          "missing_bands": [
+            "st"
+          ],
+          "quality_layer": "scl",
+          "note": "不支持：缺 st"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "st"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 st"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "st"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 st"
+        }
+      }
+    },
+    {
+      "index": "TVDI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "red",
+        "nir",
+        "st"
+      ],
+      "registry_needs_for": [
+        "red",
+        "nir",
+        "st"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "red",
+        "scl",
+        "st"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": false,
+          "missing_bands": [
+            "st"
+          ],
+          "quality_layer": "scl",
+          "note": "不支持：缺 st"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "st"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 st"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "st"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 st"
+        }
+      }
+    },
+    {
+      "index": "RSEI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "registry_needs_for": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "plan_bands_with_quality": [
+        "blue",
+        "green",
+        "nir",
+        "red",
+        "scl",
+        "swir1",
+        "swir2"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        }
+      }
+    },
+    {
+      "index": "NDBI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "nir",
+        "swir1"
+      ],
+      "registry_needs_for": [
+        "nir",
+        "swir1"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "scl",
+        "swir1"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        }
+      }
+    },
+    {
+      "index": "IBI",
+      "formula": "xu2008",
+      "formula_label": "IBI Xu2008 比值式",
+      "needs": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "registry_needs_for": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "plan_bands_with_quality": [
+        "green",
+        "nir",
+        "red",
+        "scl",
+        "swir1"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        }
+      }
+    },
+    {
+      "index": "IBI",
+      "formula": "asi_v1",
+      "formula_label": "IBI ASI-v1",
+      "needs": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "registry_needs_for": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "plan_bands_with_quality": [
+        "green",
+        "nir",
+        "red",
+        "scl",
+        "swir1"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        }
+      }
+    },
+    {
+      "index": "UTFVI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "st"
+      ],
+      "registry_needs_for": [
+        "st"
+      ],
+      "plan_bands_with_quality": [
+        "scl",
+        "st"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": false,
+          "missing_bands": [
+            "st"
+          ],
+          "quality_layer": "scl",
+          "note": "不支持：缺 st"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "st"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 st"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "st"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 st"
+        }
+      }
+    },
+    {
+      "index": "NDMI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "nir",
+        "swir1"
+      ],
+      "registry_needs_for": [
+        "nir",
+        "swir1"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "scl",
+        "swir1"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        }
+      }
+    },
+    {
+      "index": "MSAVI2",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "red",
+        "nir"
+      ],
+      "registry_needs_for": [
+        "red",
+        "nir"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "red",
+        "scl"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        },
+        "lutan": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        }
+      }
+    },
+    {
+      "index": "NDRE",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "nir",
+        "re"
+      ],
+      "registry_needs_for": [
+        "nir",
+        "re"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "re",
+        "scl"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": false,
+          "missing_bands": [
+            "re"
+          ],
+          "quality_layer": "qa",
+          "note": "不支持：缺 re"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "re"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 re"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "re"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 re"
+        }
+      }
+    },
+    {
+      "index": "AWEI",
+      "formula": "shadow",
+      "formula_label": "AWEIsh 阴影型",
+      "needs": [
+        "blue",
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "registry_needs_for": [
+        "blue",
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "plan_bands_with_quality": [
+        "blue",
+        "green",
+        "nir",
+        "scl",
+        "swir1",
+        "swir2"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        }
+      }
+    },
+    {
+      "index": "AWEI",
+      "formula": "non_shadow",
+      "formula_label": "AWEInsh 非阴影型",
+      "needs": [
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "registry_needs_for": [
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "plan_bands_with_quality": [
+        "green",
+        "nir",
+        "scl",
+        "swir1",
+        "swir2"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        }
+      }
+    },
+    {
+      "index": "AWEI_NSH",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "registry_needs_for": [
+        "green",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "plan_bands_with_quality": [
+        "green",
+        "nir",
+        "scl",
+        "swir1",
+        "swir2"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        }
+      }
+    },
+    {
+      "index": "NDBSI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "registry_needs_for": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "plan_bands_with_quality": [
+        "blue",
+        "green",
+        "nir",
+        "red",
+        "scl",
+        "swir1"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        }
+      }
+    },
+    {
+      "index": "WET",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "registry_needs_for": [
+        "blue",
+        "green",
+        "red",
+        "nir",
+        "swir1",
+        "swir2"
+      ],
+      "plan_bands_with_quality": [
+        "blue",
+        "green",
+        "nir",
+        "red",
+        "scl",
+        "swir1",
+        "swir2"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1",
+            "swir2"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1/swir2"
+        }
+      }
+    },
+    {
+      "index": "EVI2",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "red",
+        "nir"
+      ],
+      "registry_needs_for": [
+        "red",
+        "nir"
+      ],
+      "plan_bands_with_quality": [
+        "nir",
+        "red",
+        "scl"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        },
+        "lutan": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": null,
+          "note": "可用"
+        }
+      }
+    },
+    {
+      "index": "MNDWI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "green",
+        "swir1"
+      ],
+      "registry_needs_for": [
+        "green",
+        "swir1"
+      ],
+      "plan_bands_with_quality": [
+        "green",
+        "scl",
+        "swir1"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        }
+      }
+    },
+    {
+      "index": "IBI_ASI",
+      "formula": null,
+      "formula_label": "默认",
+      "needs": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "registry_needs_for": [
+        "green",
+        "red",
+        "nir",
+        "swir1"
+      ],
+      "plan_bands_with_quality": [
+        "green",
+        "nir",
+        "red",
+        "scl",
+        "swir1"
+      ],
+      "sources": {
+        "sentinel": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "scl",
+          "note": "可用"
+        },
+        "landsat": {
+          "supported": true,
+          "missing_bands": [],
+          "quality_layer": "qa",
+          "note": "可用"
+        },
+        "gf": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        },
+        "lutan": {
+          "supported": false,
+          "missing_bands": [
+            "swir1"
+          ],
+          "quality_layer": null,
+          "note": "不支持：缺 swir1"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "indices": 22,
+    "formula_variants": 8,
+    "total_rows": 26
+  }
+}
