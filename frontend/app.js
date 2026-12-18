@@ -5022,6 +5022,13 @@ async function initDashboard() {
     const schedList = Array.isArray(schedules) ? schedules : [];
     const running = taskList.filter((t) => ["running", "cancelling"].includes(t.status)).length;
 
+    // RS-12：统一口径看板统计（终态分母 + 业务时区）需先声明再引用，
+    // 否则下方 kpi.today_count / successRate 访问未初始化的 const dash 会抛
+    // ReferenceError: Cannot access 'dash' before initialization，被 catch 后
+    // 误显示为「看板数据汇总失败」。
+    const dash = hist.dashboard || {};
+    const kpi = dash.kpi || {};
+
     // KPI
     setText("#kpi-scenes", String(sceneList.length));
     const optical = sceneList.filter((s) => s.kind !== "sar").length;
@@ -5039,8 +5046,6 @@ async function initDashboard() {
     setText("#kpi-today", String(todayCount));
     // RS-12：优先使用后端统一口径的看板统计（终态分母 + 业务时区）。
     // 取消/中断不计成功；旧算法 done/total 会把取消算进分母且时区用 UTC。
-    const dash = hist.dashboard || {};
-    const kpi = dash.kpi || {};
     const successRate = dash.kpi ? Number(kpi.success_rate || 0)
       : (total > 0 ? Math.max(0, Math.min(100,
           ((total - Number(stats.failed || 0) - Number(stats.running || 0)) / total) * 100)) : 0);
