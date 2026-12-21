@@ -3713,7 +3713,11 @@ async def api_boundary_import(project_id: str, file: UploadFile = File(...),
     """M01-02：SHP/ZIP/GeoJSON/KML 导入。解析失败必须报错，不静默当成空边界。"""
     data = await file.read()
     try:
-        gj = projects_mod.parse_boundary_file(data, file.filename or "boundary", crs)
+        parsed = projects_mod.parse_boundary_file(data, file.filename or "boundary", crs)
+        # parse_boundary_file 返回的是包装字典 {geojson, bbox, area_km2, ...}，
+        # add_boundary 需要的是裸 GeoJSON。此前直接传整个包装字典，导致
+        # normalize_geojson 见不到 type 字段而误报「GeoJSON 结构不合法」。
+        gj = parsed["geojson"]
     except Exception as e:
         raise HTTPException(400, f"边界文件解析失败：{e}")
     try:
