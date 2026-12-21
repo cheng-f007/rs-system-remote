@@ -1452,13 +1452,16 @@ def _resolve_manifest_artifact(run_dir: str, index_name: str, kind: str) -> dict
     rec, err = _load_run_manifest(run_dir)
     if err:
         raise HTTPException(409, f"指定运行版本成果无法校验：{err}")
-    expected_rel = f"{index_name}{R3_RESULT_SUFFIX[kind]}"
+    # 参数变体目录名带 @hash，清单内文件名用基础入口名；两种都接受
+    base_name = str(index_name).split("@", 1)[0]
+    expected_rels = {f"{n}{R3_RESULT_SUFFIX[kind]}" for n in (index_name, base_name)}
     items = (rec.get("manifest") or {}).get("files") or []
     item = next((x for x in items
-                 if str(x.get("rel", "")).replace("\\", "/") == expected_rel), None)
+                 if str(x.get("rel", "")).replace("\\", "/") in expected_rels), None)
     if item is None:
         raise HTTPException(
-            410, f"该运行版本清单中不存在 {expected_rel}（类型：{kind}），拒绝以其他图层替代")
+            410, f"该运行版本清单中不存在 {sorted(expected_rels)}（类型：{kind}），拒绝以其他图层替代")
+    expected_rel = str(item["rel"]).replace("\\", "/")
     path = os.path.join(run_dir, expected_rel)
     base = os.path.realpath(run_dir)
     try:
@@ -1487,9 +1490,16 @@ def _legacy_result_path(d: str, index_name: str, kind: str) -> str:
     """未指定 run_id 时定位当前视图成果；仅接受可证明类型的精确命名映射。"""
     if kind not in R3_RESULT_SUFFIX:
         raise HTTPException(400, f"未知成果类型：{kind}")
-    exact = os.path.join(d, f"{index_name}{R3_RESULT_SUFFIX[kind]}")
-    if os.path.isfile(exact):
-        return exact
+    # 参数变体目录名形如 RSEI@abc123，但成果文件名用基础入口名 RSEI.tif /
+    # RSEI_preview.png。前端把 result_key（含 @）当 index_name 传接口，
+    # 直接拼 f"{index_name}{suffix}" 会找不到文件导致预览 404 破图。
+    base_name = str(index_name).split("@", 1)[0]
+    candidates = [index_name, base_name]
+    for name in candidates:
+        exact = os.path.join(d, f"{name}{R3_RESULT_SUFFIX[kind]}")
+        if os.path.isfile(exact):
+            return exact
+    exact = os.path.join(d, f"{base_name}{R3_RESULT_SUFFIX[kind]}")
     # 旧命名只接受 stats.json 中明确标明类型的路径映射（不遍历任意 TIFF）
     sp = os.path.join(d, "stats.json")
     if os.path.isfile(sp):
@@ -1504,7 +1514,8 @@ def _legacy_result_path(d: str, index_name: str, kind: str) -> str:
         p = st.get(k) if k else None
         if p:
             base = os.path.basename(str(p))
-            if base == f"{index_name}{R3_RESULT_SUFFIX[kind]}":
+            # 兼容参数变体：stats 里记的是基础名（RSEI_preview.png）
+            if base in {f"{n}{R3_RESULT_SUFFIX[kind]}" for n in candidates}:
                 cand = os.path.join(d, base)
                 if os.path.isfile(cand):
                     return cand

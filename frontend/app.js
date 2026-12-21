@@ -2414,7 +2414,11 @@ function resultCard(sid, it) {
           <em></em>${escH(c.label)}<b>${escH(c.pct)}%</b>${
           c.area_km2 != null ? `<i>${escH(c.area_km2)}km²</i>` : ""}</span>`).join("")}</div>`
     : "";
-  const warns = (it.quality && it.quality.warnings) || [];
+  // 算法层告警（如 FVC 自动端元不可靠）写在 stats.json 顶层 warning/notes，
+  // 不只在 quality.warnings 里；必须一并显示，否则用户看到异常图却不知原因。
+  const warns = [...((it.quality && it.quality.warnings) || []),
+                 ...(it.warning ? [it.warning] : []),
+                 ...(Array.isArray(it.notes) ? it.notes : [])];
   const warnHtml = warns.length
     ? `<div class="r-warn" title="结果可信度提示">⚠ ${escH(warns.join("；"))}</div>` : "";
   const lines = [];
