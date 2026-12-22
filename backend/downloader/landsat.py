@@ -27,6 +27,10 @@ API = "https://m2m.cr.usgs.gov/api/api/json/stable"
 # Landsat 8-9 OLI/TIRS Collection 2：L2 地表反射率 / L1 表观反射率（TOA）
 DATASET_L2 = "landsat_ot_c2_l2"
 DATASET_L1 = "landsat_ot_c2_l1"
+# Landsat 7 ETM+ Collection 2：M2M 主通道 OT 数据集只含 L8/9，
+# 必须额外查 ETM 数据集才能覆盖 2018 年及更早的 L7 场景（如 2018-09-03）。
+DATASET_ETM_L2 = "landsat_etm_c2_l2"
+DATASET_ETM_L1 = "landsat_etm_c2_l1"
 DATASET = DATASET_L2            # 兼容旧代码
 # M2M 限速状态全局共享：原实现用实例级 _last_call，每次新建 client 归零，
 # 且 login/search/logout 各自 sleep 1.6s（单次检索固定多花 ~4.8s）。改为模块级
@@ -67,8 +71,32 @@ def is_l1(name_or_level: str | None) -> bool:
     return bool(re.search(r"_L1[A-Z]{2}_", s)) or s.startswith("L1")
 
 
+def is_etm(name_or_product: str | None) -> bool:
+    """是否为 Landsat 7 ETM+ 产品（LE07/LT05/LT04 等旧编号）。"""
+    s = str(name_or_product or "").upper()
+    return s.startswith(("LE07", "LT05", "LT04", "LT03", "LT02", "LT01"))
+
+
 def dataset_of(name_or_level: str | None) -> str:
-    return DATASET_L1 if is_l1(name_or_level) else DATASET_L2
+    """单景数据集判定：按产品名精确判定传感器与级别（L7 走 ETM，L8/9 走 OT）。
+
+    传纯级别字符串（"L1"/"L2"）时无传感器信息，按 OT 处理（兼容旧调用）。
+    """
+    l1 = is_l1(name_or_level)
+    if is_etm(name_or_level):
+        return DATASET_ETM_L1 if l1 else DATASET_ETM_L2
+    return DATASET_L1 if l1 else DATASET_L2
+
+
+def dataset_of_multi(name_or_level: str | None) -> list[str]:
+    """M2M 检索用的数据集列表：OT(L8/9) + ETM(L7)，覆盖全部陆地卫星。
+
+    单一下载仍用 dataset_of()（按产品名精确判定级别），只有检索需要跨传感器
+    并集。顺序：OT 在前、ETM 在后，保证同日场景 L8/9 优先、顺序稳定。
+    """
+    if is_l1(name_or_level):
+        return [DATASET_L1, DATASET_ETM_L1]
+    return [DATASET_L2, DATASET_ETM_L2]
 
 
 def pc_collection_of(name_or_level: str | None) -> str:
@@ -349,66 +377,88 @@ class M2MClient:
     def search(self, bbox, start, end, max_cloud=20.0, limit=50,
                level="L2") -> list:
         x1, y1, x2, y2 = bbox
-        payload = {
-            "datasetName": dataset_of(level),
-            "maxResults": int(limit),
-            "startingNumber": 1,
-            "sceneFilter": {
-                "spatialFilter": {
-                    "filterType": "mbr",
-                    "lowerLeft": {"latitude": y1, "longitude": x1},
-                    "upperRight": {"latitude": y2, "longitude": x2},
-                },
-                "acquisitionFilter": {"start": start, "end": end},
-                "cloudCoverFilter": {"min": 0, "max": float(max_cloud),
-                                     "includeUnknown": False},
+        scene_filter = {
+            "spatialFilter": {
+                "filterType": "mbr",
+                "lowerLeft": {"latitude": y1, "longitude": x1},
+                "upperRight": {"latitude": y2, "longitude": x2},
             },
+            "acquisitionFilter": {"start": start, "end": end},
+            "cloudCoverFilter": {"min": 0, "max": float(max_cloud),
+                                 "includeUnknown": False},
         }
         self.update(0.3, "正在检索 Landsat 场景…")
-        data = self._call("scene-search", payload)
+        # 主通道 OT 数据集只含 L8/9，额外查 ETM 数据集覆盖 L7（2018 年及更早）。
+        # 两个数据集各自独立请求：单个失败不影响另一个；全部失败才抛出，交由上层降级备用通道。
         items = []
-        for s in data.get("results", []):
-            disp = s.get("displayId", "")
-            date = ""
-            m = re.search(r"_(\d{8})_", disp)
-            if m:
-                d = m.group(1)
-                date = f"{d[:4]}-{d[4:6]}-{d[6:]}"
-            bounds = s.get("spatialBounds") or {}
-            sb = None
-            footprint = None
-            if bounds.get("coordinates"):
-                xs, ys = [], []
-                for ring in bounds["coordinates"]:
-                    for c in ring:
-                        xs.append(c[0]); ys.append(c[1])
-                if xs:
-                    sb = {"west": min(xs), "south": min(ys),
-                          "east": max(xs), "north": max(ys)}
-                # M2M 的 spatialBounds 就是景 footprint 外环（多边形）
-                outer = bounds["coordinates"]
-                if (isinstance(outer, list) and outer and
-                        isinstance(outer[0][0], (list, tuple))):
-                    footprint = {"type": "Polygon", "coordinates": outer}
-            browse = browse_full = None
-            for b in (s.get("browse") or []):
-                if b.get("thumbnailPath"):
-                    browse = b["thumbnailPath"]
-                if b.get("browsePath"):
-                    browse_full = b["browsePath"]  # rrb 大图（约126KB，用于地图叠加）
-            items.append({
-                "id": s.get("entityId"),
-                "name": disp,
-                "product_id": disp,      # 备用通道按产品名定位同一个场景
-                "date": date,
-                "cloud": round(s["cloudCover"], 2) if s.get("cloudCover") is not None else None,
-                "size": None,
-                "source": "landsat",
-                "browse": browse,        # LandsatLook 官方缩略图（匿名可访问）
-                "browse_full": browse_full,  # 高分辨率快视图（地图叠加预览用）
-                "bounds": sb,
-                "footprint": footprint,
-            })
+        seen = set()
+        success = 0
+        last_err = None
+        for dataset in dataset_of_multi(level):
+            payload = {
+                "datasetName": dataset,
+                "maxResults": int(limit),
+                "startingNumber": 1,
+                "sceneFilter": scene_filter,
+            }
+            try:
+                data = self._call("scene-search", payload)
+                success += 1
+            except Exception as e:
+                last_err = e
+                continue
+            for s in data.get("results", []):
+                disp = s.get("displayId", "")
+                key = str(disp or s.get("entityId") or "").strip()
+                if not key or key in seen:
+                    continue
+                seen.add(key)
+                date = ""
+                m = re.search(r"_(\d{8})_", disp)
+                if m:
+                    d = m.group(1)
+                    date = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+                bounds = s.get("spatialBounds") or {}
+                sb = None
+                footprint = None
+                if bounds.get("coordinates"):
+                    xs, ys = [], []
+                    for ring in bounds["coordinates"]:
+                        for c in ring:
+                            xs.append(c[0]); ys.append(c[1])
+                    if xs:
+                        sb = {"west": min(xs), "south": min(ys),
+                              "east": max(xs), "north": max(ys)}
+                    # M2M 的 spatialBounds 就是景 footprint 外环（多边形）
+                    outer = bounds["coordinates"]
+                    if (isinstance(outer, list) and outer and
+                            isinstance(outer[0][0], (list, tuple))):
+                        footprint = {"type": "Polygon", "coordinates": outer}
+                browse = browse_full = None
+                for b in (s.get("browse") or []):
+                    if b.get("thumbnailPath"):
+                        browse = b["thumbnailPath"]
+                    if b.get("browsePath"):
+                        browse_full = b["browsePath"]  # rrb 大图（约126KB，用于地图叠加）
+                items.append({
+                    "id": s.get("entityId"),
+                    "name": disp,
+                    "product_id": disp,      # 备用通道按产品名定位同一个场景
+                    "date": date,
+                    "cloud": round(s["cloudCover"], 2) if s.get("cloudCover") is not None else None,
+                    "size": None,
+                    "source": "landsat",
+                    "browse": browse,        # LandsatLook 官方缩略图（匿名可访问）
+                    "browse_full": browse_full,  # 高分辨率快视图（地图叠加预览用）
+                    "bounds": sb,
+                    "footprint": footprint,
+                })
+        if success == 0 and last_err is not None:
+            raise last_err
+        # 跨数据集按日期降序合并，保证顺序稳定（同日 OT 优先，因其在数据集列表中靠前）。
+        # 不在此处按 limit 截断：两数据集各返回至多 limit 条，合并后若超限由上层
+        # 的 X-Search-Truncated 提示引导缩小时间窗，避免较早期的 L7 被直接截掉。
+        items.sort(key=lambda it: str(it.get("date") or ""), reverse=True)
         return items
 
     def _download_one(self, entity_id, update, p0, p1, root, name=None,
@@ -507,7 +557,6 @@ class M2MClient:
         entity_id = product_id
         dir_name = _safe_dir_name(product_name, entity_id)
         out_dir = os.path.join(root, dir_name)
-        level = "L1" if is_l1(dir_name) else "L2"
 
         # 目录已有【完整波段】时才跳过下载近 1GB 的整包。
         # 旧逻辑 `os.listdir(out_dir) 非空即跳过` 有严重缺陷：此前下载/解压失败
@@ -528,9 +577,10 @@ class M2MClient:
                 self.update(0.04, f"清理上次失败的残留目录（{dir_name}）…")
                 import shutil as _shutil
                 _shutil.rmtree(out_dir, ignore_errors=True)
+            # 用产品名判定数据集：L7(LE07) 需走 ETM 数据集，仅传 level 会错用 OT
             archive_path = self._download_one(entity_id, update, 0.05, 0.8, root,
                                               name=dir_name,
-                                              dataset=dataset_of(level))
+                                              dataset=dataset_of(dir_name))
             if not os.path.isdir(out_dir) or not os.listdir(out_dir):
                 self.update(0.82, "解压产品包…")
                 os.makedirs(out_dir, exist_ok=True)
@@ -780,6 +830,7 @@ def download_planet(product_id: str, update, fmt: str = "bands",
                     dest_root: str | None = None,
                     product_name: str | None = None) -> dict:
     """备用通道：从 Planetary Computer 镜像逐文件下载 Landsat C2 L1/L2（无需 USGS 权限）"""
+    from .checksum import reusable_asset
     from .http_utils import parallel_download, stream_download
 
     coll = pc_collection_of(product_name or product_id)
@@ -820,7 +871,7 @@ def download_planet(product_id: str, update, fmt: str = "bands",
                 size = int(size) if size is not None else None
             except Exception:
                 size = None
-            if os.path.exists(dest) and size and os.path.getsize(dest) == size:
+            if size and reusable_asset(dest, size):
                 update(0.08 + 0.8 * (i + 1) / n,
                        f"已存在，跳过 {key}（{i + 1}/{n}）")
                 continue
